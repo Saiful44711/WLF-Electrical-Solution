@@ -279,8 +279,11 @@ function calculatePowerAndAVR(input) {
   function kw(n) { return Math.round((n + 1e-9) * 100) / 100; }
   var motorPowerKW = Number(input.motorPowerKW);
   if (!(motorPowerKW > 0)) throw new Error('Motor Power (kW) must be a positive number.');
-  var hasDriver = !(input.hasDriver === false || input.hasDriver === 'no' || input.hasDriver === 'No');
-  var k2 = num(input.k2, 0.1, 'Driver power factor'), k3 = num(input.k3, 0.05, 'Brake power factor'), k4 = num(input.k4, 0.05, 'General equipment power factor');
+  // every lift has a drive (inverter), so the driver load G2 is always counted
+  var k2 = num(input.k2, 0.1, 'Inverter factor k2'), k3 = num(input.k3, 0.05, 'Brake factor k3'), k4 = num(input.k4, 0.05, 'General equipment factor k4');
+  var brakeW = num(input.brakeW, 0, 'Brake power (W)');
+  var pf = num(input.powerFactor, 0.9, 'Power factor');
+  if (!(pf > 0 && pf <= 1)) throw new Error('Power factor must be more than 0 and not more than 1.');
   var carQty = num(input.carLightQty, 0), carW = num(input.carLightW, 15);
   var shaftQty = num(input.shaftLightQty, 0), shaftW = num(input.shaftLightW, 15);
   var mrQty = num(input.machineRoomLightQty, 0), mrW = num(input.machineRoomLightW, 15);
@@ -290,16 +293,20 @@ function calculatePowerAndAVR(input) {
   var acQty = num(input.acQty, 0), acW = num(input.acW, 0);
   var otherW = num(input.otherW, 0);
   var g = {
-    g1: kw(motorPowerKW), g2: hasDriver ? kw(motorPowerKW * k2) : 0, g3: kw(motorPowerKW * k3), g4: kw(motorPowerKW * k4),
+    g1: kw(motorPowerKW), g2: kw(motorPowerKW * k2), g3: brakeW > 0 ? kw(brakeW / 1000) : kw(motorPowerKW * k3), g4: kw(motorPowerKW * k4),
     g5: kw(carQty * carW / 1000), g6: kw(shaftQty * shaftW / 1000), g7: kw(mrQty * mrW / 1000), g8: kw(sockQty * sockW / 1000),
     g9: kw((carFanQty * carFanW + mrFanQty * mrFanW) / 1000), g10: kw(acQty * acW / 1000), g11: kw(otherW / 1000)
   };
   var total = kw(g.g1 + g.g2 + g.g3 + g.g4 + g.g5 + g.g6 + g.g7 + g.g8 + g.g9 + g.g10 + g.g11);
-  var suggestGenerator = total * 2.5 * 0.75;   // generator rule kept from earlier versions: 2.5 x total, then x 0.75
+  // Generator: the inverter limits the motor current to 150 %, so the motor and inverter count 1.5 times; every other load counts once.
+  // The sum is divided by the power factor (default 0.9) and shown as the next whole kVA up.
+  var peakRaw = (g.g1 + g.g2) * 1.5 + (g.g3 + g.g4 + g.g5 + g.g6 + g.g7 + g.g8 + g.g9 + g.g10 + g.g11);
+  var peakKW = kw(peakRaw);
+  var suggestGenerator = Math.ceil(peakRaw / pf - 1e-9);
   return {
     g1: g.g1, g2: g.g2, g3: g.g3, g4: g.g4, g5: g.g5, g6: g.g6, g7: g.g7, g8: g.g8, g9: g.g9, g10: g.g10, g11: g.g11,
     carFanKW: kw(carFanQty * carFanW / 1000), machineRoomFanKW: kw(mrFanQty * mrFanW / 1000),
-    totalPowerKW: total, suggestGeneratorKVA: round3_(suggestGenerator)
+    totalPowerKW: total, brakeFromNameplate: brakeW > 0, peakKW: peakKW, powerFactor: pf, suggestGeneratorKVA: suggestGenerator
   };
 }
 /* v2.7.5: Traffic calculation (ISO 8100-32 up-peak method) as in the reference "Traffic calculation" */

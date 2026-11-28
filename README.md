@@ -1,4 +1,11 @@
-# WLF Electrical Solution v2.7.5
+# WLF Electrical Solution v2.7.6
+
+## v2.7.6 Total Power and speed (28 Nov 2026)
+
+- **Total Power**: the "Is there a motor driver?" question is gone (every lift has an inverter, so G2 is always counted). Brake power (W) can be entered from the brake nameplate; when it is empty, k3 estimates it. k2, k3 and k4 sit in an "Estimate" section with clear labels.
+- **Generator suggestion**: the inverter limits the motor current to 150 %, so generator load = (G1 + G2) x 1.5 + G3 to G11. Generator kVA = that load / power factor (default 0.9, changeable), rounded up to the next whole kVA. Reference example: 15.43 kW total, 21.65 kW load, 25 kVA.
+- **Speed**: Technical Support counts (refreshed every minute by every signed-in person), the team lists and the support dashboard read the person's access once per query instead of three times per request row. Measured with 20,000 requests: counts 1.1 s to 7 ms, team list 2.3 s to 0.15 s, dashboard 10.6 s to 0.6 s. Results are identical (checked call by call for six kinds of user).
+- SQL: run `supabase/UPDATE_V276.sql` (after V275). Edge Function: redeploy `wlf-maintenance` (index.ts from this package, only the version changed).
 
 ## v2.7.5 Calculations, login screen, motor QR (28 Nov 2026)
 

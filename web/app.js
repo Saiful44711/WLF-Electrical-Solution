@@ -440,7 +440,7 @@ function calcTravelTime() {
 function calcPower() {
   var v = function (id) { return $(id).value; };
   var input = {
-    motorPowerKW: v('pw-motor'), hasDriver: v('pw-driver') !== 'no', k2: v('pw-k2'), k3: v('pw-k3'), k4: v('pw-k4'),
+    motorPowerKW: v('pw-motor'), brakeW: v('pw-brake-w'), powerFactor: v('pw-pf'), k2: v('pw-k2'), k3: v('pw-k3'), k4: v('pw-k4'),
     carLightQty: v('pw-car-qty'), carLightW: v('pw-car-w'), shaftLightQty: v('pw-shaft-qty'), shaftLightW: v('pw-shaft-w'),
     machineRoomLightQty: v('pw-mr-qty'), machineRoomLightW: v('pw-mr-w'), socketQty: v('pw-sock-qty'), socketW: v('pw-sock-w'),
     carFanQty: v('pw-carfan-qty'), carFanW: v('pw-carfan-w'), machineRoomFanQty: v('pw-mrfan-qty'), machineRoomFanW: v('pw-mrfan-w'),
@@ -450,7 +450,7 @@ function calcPower() {
     var kw = function (n) { return n.toFixed(2) + ' kW'; };
     $('pwResult').innerHTML = kvHtml([
       ['1 · Motor, G1', kw(r.g1)],
-      ['2 · Motor driver, G2', kw(r.g2)],
+      ['2 · Inverter, G2', kw(r.g2)],
       ['3 · Electromechanical brake, G3', kw(r.g3)],
       ['4 · General equipment, G4', kw(r.g4)],
       ['5 · Cabin lighting, G5', kw(r.g5)],
@@ -461,8 +461,9 @@ function calcPower() {
       ['10 · Air conditioning, G10', kw(r.g10)],
       ['11 · Other uses, G11', kw(r.g11)],
       ['Total consumed power', kw(r.totalPowerKW), true],
+      ['Generator load (motor and inverter × 1.5)', kw(r.peakKW)],
       ['Suggested generator', r.suggestGeneratorKVA + ' kVA', true]
-    ]) + '<p class="note">Total = G1 + G2 + G3 + G4 + G5 + G6 + G7 + G8 + G9 + G10 + G11. Generator = total &times; 2.5 &times; 0.75.</p>';
+    ]) + '<p class="note">Total = G1 + G2 + G3 + G4 + G5 + G6 + G7 + G8 + G9 + G10 + G11. The inverter limits the motor current to 150 %, so the generator load = (G1 + G2) &times; 1.5 + G3 to G11. Generator = that load &divide; power factor (' + r.powerFactor + '), rounded up to the next whole kVA.</p>';
     track('Power Calculation', JSON.stringify(input));
   }).withFailureHandler(fail).calculatePowerAndAVR(T(), input);
 }

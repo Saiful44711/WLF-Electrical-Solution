@@ -210,19 +210,20 @@
             <div class="card">
               <div class="card-head">
                 <div class="card-icon ci-rose"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
-                <div><h3>Total consumed power</h3><p>Motor power plus the driver, brake, equipment, lighting, sockets and other loads. Every factor can be changed.</p></div>
+                <div><h3>Total consumed power</h3><p>Motor power plus the inverter, brake, equipment, lighting, sockets and other loads, and the generator to suggest. Every factor can be changed.</p></div>
               </div>
-              <h4 class="calc-sub">1 · Motor, driver, brake and equipment</h4>
+              <h4 class="calc-sub">1 · Motor and brake (from the nameplates)</h4>
               <div class="row">
                 <div class="field"><label for="pw-motor">Motor power G1 (kW)</label><input type="number" inputmode="decimal" id="pw-motor" step="any" min="0" placeholder="e.g. 11.3"></div>
-                <div class="field"><label for="pw-driver">Is there a motor driver?</label><select id="pw-driver"><option value="yes">Yes</option><option value="no">No</option></select></div>
-                <div class="field"><label for="pw-k2">Driver factor k2</label><input type="number" inputmode="decimal" id="pw-k2" step="any" min="0" value="0.1"></div>
+                <div class="field"><label for="pw-brake-w">Brake power (W), if known</label><input type="number" inputmode="decimal" id="pw-brake-w" step="any" min="0" placeholder="leave empty to estimate"></div>
               </div>
+              <h4 class="calc-sub">Estimate (as a fraction of motor kW, used when the value is not entered)</h4>
               <div class="row">
-                <div class="field"><label for="pw-k3">Brake factor k3</label><input type="number" inputmode="decimal" id="pw-k3" step="any" min="0" value="0.05"></div>
-                <div class="field"><label for="pw-k4">General equipment factor k4</label><input type="number" inputmode="decimal" id="pw-k4" step="any" min="0" value="0.05"></div>
+                <div class="field"><label for="pw-k2">Inverter loss k2</label><input type="number" inputmode="decimal" id="pw-k2" step="any" min="0" value="0.1"></div>
+                <div class="field"><label for="pw-k3">Brake k3 (only if brake power is empty)</label><input type="number" inputmode="decimal" id="pw-k3" step="any" min="0" value="0.05"></div>
+                <div class="field"><label for="pw-k4">General equipment k4</label><input type="number" inputmode="decimal" id="pw-k4" step="any" min="0" value="0.05"></div>
               </div>
-              <p class="note">G2 = G1 &times; k2, G3 = G1 &times; k3, G4 = G1 &times; k4. General equipment is the floor and cabin cassettes in the control panel.</p>
+              <p class="note">G2 = G1 &times; k2, G4 = G1 &times; k4, and G3 = brake power or G1 &times; k3. General equipment is the floor and cabin cassettes in the control panel.</p>
               <h4 class="calc-sub">2 · Lighting and sockets (quantity and watts of one)</h4>
               <div class="row">
                 <div class="field"><label for="pw-car-qty">Cabin lights, qty</label><input type="number" inputmode="decimal" id="pw-car-qty" step="1" min="0"></div><div class="field"><label for="pw-car-w">Watts of one</label><input type="number" inputmode="decimal" id="pw-car-w" step="any" min="0" value="15"></div>
@@ -240,6 +241,10 @@
               <div class="row">
                 <div class="field"><label for="pw-ac-qty">Air conditioning, qty</label><input type="number" inputmode="decimal" id="pw-ac-qty" step="1" min="0"></div><div class="field"><label for="pw-ac-w">Watts of one</label><input type="number" inputmode="decimal" id="pw-ac-w" step="any" min="0"></div>
                 <div class="field"><label for="pw-other">Other loads (W)</label><input type="number" inputmode="decimal" id="pw-other" step="any" min="0" value="0"></div>
+              </div>
+              <h4 class="calc-sub">4 · Generator</h4>
+              <div class="row">
+                <div class="field"><label for="pw-pf">Power factor</label><input type="number" inputmode="decimal" id="pw-pf" step="any" min="0.1" max="1" value="0.9"></div>
               </div>
               <button class="btn" data-onclick="calcPower()">Calculate</button>
               <div id="pwResult" style="margin-top:18px;"></div>
