@@ -10,7 +10,7 @@ var sections=['Sales','R&I Electrical','R&I Mechanical','Production','QM','Insta
 var teamSections={commissioning:'Commissioning',aftersales:'After Sales',installation:'Installation',production:'Production',qc:'QM',maintenance:'Factory Maintenance'};
 function roleFor(section){return section==='R&I Electrical'||section==='R&I Mechanical'?'R&I':'User';}
 function label(u){if(!u)return '';var n=u.name||u.email||'';return u.empId?n+' ('+u.empId+')':n;}
-var calculators={calculateTravelTime:'calc:travel',calculatePowerAndAVR:'calc:power',calculateSpeedSlip:'calc:speed',calculateMotorPower:'calc:motor',calculateEnergyBill:'calc:energy',calculateSolarSizing:'calc:solar'};
+var calculators={calculateTravelTime:'calc:travel',calculatePowerAndAVR:'calc:power',calculateSpeedSlip:'calc:speed',calculateMotorPower:'calc:motor',calculateTraffic:'calc:traffic',calculateEnergyBill:'calc:energy',calculateSolarSizing:'calc:solar'};
 function superUser(u){return !!u&&u.status==='Approved'&&u.role==='Super Admin';}
 function approved(u){return !!u&&u.status==='Approved'&&roles.indexOf(u.role)>=0;}
 function read(u,key){

@@ -78,10 +78,10 @@ async function projectPpt(project,people) {
     add(page,'WLF ELECTRICAL SOLUTION   /   R&I PROJECT MANAGER',{x:.6,y:.38,w:12,h:.24,fontSize:12,color:palette.accent});
     /* Walton Lift logo, top right, on a white card so the blue letters stay readable on the dark slide (logo is 512 x 377) */
     if(logo){
-      page.addShape(deck.ShapeType.roundRect,{x:11.55,y:.26,w:1.4,h:1.0,fill:{color:'FFFFFF'},line:{color:'FFFFFF'},rectRadius:.08});
-      page.addImage({data:logo,x:11.68,y:.32,w:1.14,h:.84});
+      page.addShape(deck.ShapeType.roundRect,{x:12.18,y:.22,w:.95,h:.7,fill:{color:'FFFFFF'},line:{color:'FFFFFF'},rectRadius:.06});
+      page.addImage({data:logo,x:12.26,y:.27,w:.79,h:.58});
     }
-    add(page,title,{x:.6,y:.88,w:logo?10.7:12.1,h:.75,fontSize:28,bold:true,fit:'shrink'});
+    add(page,title,{x:.6,y:.88,w:logo?11.4:12.1,h:.75,fontSize:28,bold:true,fit:'shrink'});
     add(page,subtitle,{x:.6,y:1.64,w:12,h:.32,fontSize:13,color:palette.soft,fit:'shrink'});
     return page;
   }

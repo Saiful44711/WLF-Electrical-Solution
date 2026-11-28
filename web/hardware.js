@@ -814,41 +814,98 @@ const WlfHardware = (() => {
       input.after(button);
     });
   }
+  /* v2.7.5: some labels (for example gearless machine nameplates) carry a dense QR code with several fields. Pick the serial number out of it when it is labelled. */
+  function serialFromScan(raw) {
+    const text = String(raw || '').trim();
+    const key = /^(?:s\/?n|sn|serial(?:\s*(?:no|number|nr))?|serialnumber|sno|ser\.?\s*no)$/i;
+    try {
+      const url = new URL(text);
+      for (const [k, v] of url.searchParams) if (key.test(k.trim()) && v.trim()) return v.trim();
+    } catch (e) { /* not a web address */ }
+    try {
+      const data = JSON.parse(text);
+      if (data && typeof data === 'object') for (const k of Object.keys(data)) if (key.test(k.trim()) && String(data[k]).trim()) return String(data[k]).trim();
+    } catch (e) { /* not JSON */ }
+    for (const line of text.split(/[\r\n;|]+/)) {
+      const m = line.match(/^\s*([A-Za-z][A-Za-z .\/]{0,20}?)\s*[:=]\s*(.+?)\s*$/);
+      if (m && key.test(m[1].trim())) return m[2].trim();
+    }
+    return text;
+  }
+  function putScanned(input, raw, warn) {
+    const value = serialFromScan(raw);
+    if (input.tagName === 'TEXTAREA' && input.value.trim()) input.value = (input.value.trim().replace(/,\s*$/, '') + ', ' + value).slice(0, input.maxLength > 0 ? input.maxLength : 200);
+    else input.value = value.slice(0, input.maxLength > 0 ? input.maxLength : 80);
+    input.dispatchEvent(new Event('input', {bubbles: true}));
+    input.focus();
+    if (warn && String(raw).trim() !== value) warn.textContent = 'Scanned text: ' + String(raw).trim().slice(0, 300) + '. The serial number was taken from it: ' + value + '. Check it.';
+    else if (warn && value.length > 40) warn.textContent = 'Scanned text is long: ' + value + '. If it is not just the serial number, edit the field.';
+  }
   async function scanInto(f, input) {
     const warn = el('hwSerialWarn');
     if (!canScan()) { warn.textContent = 'This browser cannot scan barcodes. Use Chrome on an Android phone, or type or paste the number.'; return; }
     let stream = null, stopped = false;
     const stop = () => { stopped = true; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
     const node = openDialog('Scan serial number', `<video id="hwScanVideo" class="hw-scan-video" playsinline muted autoplay></video>
-      <p class="note overview-status" id="hwScanNote" role="status">Starting the camera…</p><div class="overview-actions"><button class="btn ghost" type="button" id="hwScanStop">Cancel</button></div>`);
+      <label class="hw-scan-zoom" id="hwScanZoomBox" hidden>Zoom <input type="range" id="hwScanZoom" min="1" max="1" step="0.1" value="1"></label>
+      <p class="note overview-status" id="hwScanNote" role="status">Starting the camera…</p>
+      <div class="overview-actions"><label class="btn ghost hw-scan-photo">Take or choose a photo<input type="file" id="hwScanPhoto" accept="image/*" capture="environment" hidden></label><button class="btn ghost" type="button" id="hwScanStop">Cancel</button></div>`);
     node.addEventListener('close', stop, {once: true});
     el('hwScanStop').onclick = () => { stop(); closeDialog(); };
+    const detector = new BarcodeDetector();
+    /* a full-size photo has far more detail than a camera preview frame: it reads a dense QR code that the live view cannot */
+    el('hwScanPhoto').onchange = async e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const note = el('hwScanNote');
+      note.textContent = 'Reading the photo…';
+      try {
+        const bitmap = await createImageBitmap(file);
+        let found = await detector.detect(bitmap);
+        if (!found.length) {   // try again on a larger copy of the centre, then on a smaller copy of the whole picture
+          for (const [crop, scale] of [[0.7, 1.5], [1, 0.5]]) {
+            const w = Math.round(bitmap.width * crop), hgt = Math.round(bitmap.height * crop), c = document.createElement('canvas');
+            c.width = Math.min(4096, Math.round(w * scale)); c.height = Math.min(4096, Math.round(hgt * scale));
+            c.getContext('2d').drawImage(bitmap, Math.round((bitmap.width - w) / 2), Math.round((bitmap.height - hgt) / 2), w, hgt, 0, 0, c.width, c.height);
+            found = await detector.detect(c);
+            if (found.length) break;
+          }
+        }
+        const value = found.map(x => String(x.rawValue || '').trim()).find(Boolean);
+        if (!value) { note.textContent = 'No QR code or barcode was found in the photo. Take it closer and in good light, with the code filling a third of the picture, or type the number.'; return; }
+        stop(); closeDialog(); putScanned(input, value, warn);
+      } catch (err) { note.textContent = 'Could not read the photo: ' + (err && err.message ? err.message : err); }
+    };
     try {
-      stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}}, audio: false});
+      /* ask for a sharp picture: the default preview is often 640 x 480, too small for a dense QR code */
+      stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false});
       if (stopped) { stop(); return; }
       const video = el('hwScanVideo');
       video.srcObject = stream;
       await video.play().catch(() => {});
-      el('hwScanNote').textContent = 'Point the camera at the barcode or QR code on the label.';
-      const detector = new BarcodeDetector();
+      const track = stream.getVideoTracks()[0];
+      try {
+        const caps = track.getCapabilities ? track.getCapabilities() : {};
+        if (caps.focusMode && caps.focusMode.includes('continuous')) await track.applyConstraints({advanced: [{focusMode: 'continuous'}]});
+        if (caps.zoom && caps.zoom.max > caps.zoom.min) {
+          const range = el('hwScanZoom');
+          range.min = caps.zoom.min; range.max = caps.zoom.max; range.step = caps.zoom.step || 0.1; range.value = caps.zoom.min;
+          el('hwScanZoomBox').hidden = false;
+          range.oninput = () => track.applyConstraints({advanced: [{zoom: Number(range.value)}]}).catch(() => {});
+        }
+      } catch (err) { /* focus and zoom are optional */ }
+      el('hwScanNote').textContent = 'Point the camera at the barcode or QR code on the label. Hold still 15 to 25 cm away. If it does not read, use "Take or choose a photo".';
       while (!stopped) {
         let found = [];
         try { found = await detector.detect(video); } catch (err) { /* frame not ready yet */ }
         const value = found.map(x => String(x.rawValue || '').trim()).find(Boolean);
-        if (value) {
-          stop(); closeDialog();
-          if (input.tagName === 'TEXTAREA' && input.value.trim()) input.value = (input.value.trim().replace(/,\s*$/, '') + ', ' + value).slice(0, input.maxLength > 0 ? input.maxLength : 200);
-          else input.value = value.slice(0, input.maxLength > 0 ? input.maxLength : 80);
-          input.dispatchEvent(new Event('input', {bubbles: true}));
-          input.focus();
-          return;
-        }
+        if (value) { stop(); closeDialog(); putScanned(input, value, warn); return; }
         await new Promise(r => setTimeout(r, 200));
       }
     } catch (err) {
       stop();
       const note = el('hwScanNote');
-      if (note) note.textContent = /denied|permission|NotAllowed/i.test(String(err && (err.name + err.message))) ? 'Camera permission was refused. Allow the camera for this site, or type the number.' : 'Could not use the camera: ' + cleanError(err);
+      if (note) note.textContent = /denied|permission|NotAllowed/i.test(String(err && (err.name + err.message))) ? 'Camera permission was refused. Allow the camera for this site, or type the number.' : 'Could not use the camera: ' + (err && err.message ? err.message : err) + '. You can still use "Take or choose a photo".';
     }
   }
 

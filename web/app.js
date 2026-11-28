@@ -438,23 +438,31 @@ function calcTravelTime() {
 }
 
 function calcPower() {
+  var v = function (id) { return $(id).value; };
   var input = {
-    motorPowerKW: $('pw-motor').value, k2: $('pw-k2').value, k3: $('pw-k3').value,
-    brakePowerBothW: $('pw-brake').value, tubeLightQty: $('pw-tube').value,
-    panelLightQty: $('pw-panel').value, spotLightQty: $('pw-spot').value,
-    crossFlowFanQty: $('pw-fan').value, othersFixedW: $('pw-others').value
+    motorPowerKW: v('pw-motor'), hasDriver: v('pw-driver') !== 'no', k2: v('pw-k2'), k3: v('pw-k3'), k4: v('pw-k4'),
+    carLightQty: v('pw-car-qty'), carLightW: v('pw-car-w'), shaftLightQty: v('pw-shaft-qty'), shaftLightW: v('pw-shaft-w'),
+    machineRoomLightQty: v('pw-mr-qty'), machineRoomLightW: v('pw-mr-w'), socketQty: v('pw-sock-qty'), socketW: v('pw-sock-w'),
+    carFanQty: v('pw-carfan-qty'), carFanW: v('pw-carfan-w'), machineRoomFanQty: v('pw-mrfan-qty'), machineRoomFanW: v('pw-mrfan-w'),
+    acQty: v('pw-ac-qty'), acW: v('pw-ac-w'), otherW: v('pw-other')
   };
   calculatorRun().withSuccessHandler(function (r) {
+    var kw = function (n) { return n.toFixed(2) + ' kW'; };
     $('pwResult').innerHTML = kvHtml([
-      ['Drive power', r.drivePowerW + ' W'],
-      ['Brake power', r.brakePowerW + ' W'],
-      ['Shaft lighting', r.shaftLightW + ' W'],
-      ['Car light', r.carLightW + ' W'],
-      ['Car fan', r.carFanW + ' W'],
-      ['Others', r.othersFixedW + ' W'],
-      ['Total power', r.totalPowerKW + ' kW', true],
+      ['1 · Motor, G1', kw(r.g1)],
+      ['2 · Motor driver, G2', kw(r.g2)],
+      ['3 · Electromechanical brake, G3', kw(r.g3)],
+      ['4 · General equipment, G4', kw(r.g4)],
+      ['5 · Cabin lighting, G5', kw(r.g5)],
+      ['6 · Shaft lighting, G6', kw(r.g6)],
+      ['7 · Machine room lighting, G7', kw(r.g7)],
+      ['8 · Sockets, G8', kw(r.g8)],
+      ['9 · Ventilation fans, G9', kw(r.g9)],
+      ['10 · Air conditioning, G10', kw(r.g10)],
+      ['11 · Other uses, G11', kw(r.g11)],
+      ['Total consumed power', kw(r.totalPowerKW), true],
       ['Suggested generator', r.suggestGeneratorKVA + ' kVA', true]
-    ]);
+    ]) + '<p class="note">Total = G1 + G2 + G3 + G4 + G5 + G6 + G7 + G8 + G9 + G10 + G11. Generator = total &times; 2.5 &times; 0.75.</p>';
     track('Power Calculation', JSON.stringify(input));
   }).withFailureHandler(fail).calculatePowerAndAVR(T(), input);
 }
@@ -495,12 +503,54 @@ function calcSpeedSlip() {
 }
 
 function calcMotorPower() {
-  var input = { ratedRpm: $('mp-rpm').value, torque: $('mp-torque').value };
+  var input = { ratedRpm: $('mp-rpm').value, torque: $('mp-torque').value, nameplateKW: $('mp-plate').value, frequency: $('mp-freq').value, poles: $('mp-poles').value };
   calculatorRun().withSuccessHandler(function (r) {
-    $('mpResult').innerHTML = kvHtml([['Motor power required', r.motorPowerKW.toFixed(2) + ' kW', true]]) +
-      '<p class="note">Motor power (kW) = Torque (Nm) &times; RPM &divide; 9550.</p>';
+    var rows = [['Motor power from torque and speed', r.motorPowerKW.toFixed(2) + ' kW', true]];
+    var verdict = '';
+    if (r.nameplateKW !== undefined) {
+      rows.push(['Nameplate power', r.nameplateKW + ' kW'], ['Difference from the nameplate', (r.differencePercent > 0 ? '+' : '') + r.differencePercent + ' %']);
+      verdict = r.verdict === 'match' ? '<div class="msg success" style="display:block">The nameplate matches: the calculated power is within 2 % of ' + esc(String(r.nameplateKW)) + ' kW.</div>'
+        : r.verdict === 'close' ? '<div class="msg info" style="display:block">Close: within 5 % of the nameplate. Check that rated (not maximum) torque and speed were used.</div>'
+        : '<div class="msg error" style="display:block">Does not match: more than 5 % away from the nameplate ' + esc(String(r.nameplateKW)) + ' kW. Check the values, or the nameplate may have been changed.</div>';
+    }
+    if (r.syncRpm !== undefined) rows.push(['Speed from frequency and poles', r.syncRpm + ' RPM'], ['Difference from rated speed', (r.rpmDifferencePercent > 0 ? '+' : '') + r.rpmDifferencePercent + ' %']);
+    $('mpResult').innerHTML = kvHtml(rows) + verdict +
+      '<p class="note">Motor power (kW) = Torque (Nm) &times; RPM &divide; 9550. Speed of a gearless (synchronous) motor = 120 &times; frequency &divide; poles.</p>';
     track('Motor Power Justification', JSON.stringify(input));
   }).withFailureHandler(fail).calculateMotorPower(T(), input);
+}
+
+function calcTraffic() {
+  var v = function (id) { return $(id).value; };
+  var input = { building: v('tr-building'), floors: v('tr-floors'), peoplePerFloor: v('tr-people'), load: v('tr-load'), speed: v('tr-speed'), travel: v('tr-travel'),
+    lifts: v('tr-lifts'), doorType: v('tr-door'), doorWidth: v('tr-width'), preOpen: v('tr-pre'), doorOpenSpeed: v('tr-open'), doorCloseSpeed: v('tr-close'), accel: v('tr-acc') };
+  calculatorRun().withSuccessHandler(function (r) {
+    var verdict = function (ok, text) { return '<div class="msg ' + (ok ? 'success' : 'error') + '" style="display:block"><b>' + (ok ? 'PASS' : 'FAIL') + '</b> · ' + esc(text) + '</div>'; };
+    $('trResult').innerHTML =
+      verdict(r.okCapacity, 'People carried in 5 minutes: ' + r.fiveMinutePercent + ' % (must be at least ' + r.minPercent + ' %)') +
+      verdict(r.okInterval, 'Average interval at the main floor: ' + r.interval + ' s (must be at most ' + r.maxInterval + ' s)') +
+      kvHtml([
+        ['Total people in the building', r.totalPeople + ' persons'],
+        ['Average distance between floors', r.avgFloorDistance + ' m'],
+        ['Cabin run time to the highest stop at rated speed', r.runTimeToTop + ' s'],
+        ['Cabin utilization factor', r.occupancy + ' %'],
+        ['Passengers per trip', r.passengersPerTrip + ' persons'],
+        ['Highest return floor', r.highestReturnFloor],
+        ['Average stops per trip', r.stops],
+        ['Time between two stops at rated speed', r.timeBetweenStops + ' s'],
+        ['Door closing time', r.doorClose + ' s'],
+        ['Door opening time', r.doorOpen + ' s'],
+        ['Time from start until level at the next stop', r.floorRunTime + ' s' + (r.reachedRatedSpeed ? '' : ' (rated speed is not reached between two floors)')],
+        ['Time spent at each stop', r.stopTime + ' s'],
+        ['Passenger transfer time', r.transferTime + ' s'],
+        ['Round trip time', r.roundTrip + ' s'],
+        ['One lift, people in 5 minutes', r.fiveMinuteOne + ' persons'],
+        ['Group, people in 5 minutes', r.fiveMinuteGroup + ' persons'],
+        ['Group, people in 5 minutes (% of the building)', r.fiveMinutePercent + ' %', true],
+        ['Average interval at the main floor', r.interval + ' s', true]
+      ]) + '<p class="note">ISO 8100-32 up-peak method. The lifts of the group are of the same type and there is no traffic between floors.</p>';
+    track('Traffic Calculation', JSON.stringify(input));
+  }).withFailureHandler(fail).calculateTraffic(T(), input);
 }
 
 /* ---------------- account ---------------- */

@@ -196,3 +196,9 @@ html[data-theme=dark] .clog-deleted{background:#3f1717;color:#fca5a5}
 
 /* v2.7.4: Components Data for a person who may only see the change log */
 #tab-components.log-only > :not(#componentLogCard){display:none!important}
+
+/* v2.7.5: calculation sub-headings, scan dialog */
+.calc-sub{margin:16px 0 6px;font-size:14px;font-weight:700;color:var(--text)}
+.hw-scan-zoom{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--muted)}
+.hw-scan-zoom input{flex:1}
+.hw-scan-photo{cursor:pointer}

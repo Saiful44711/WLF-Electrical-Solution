@@ -1,4 +1,14 @@
-# WLF Electrical Solution v2.7.4
+# WLF Electrical Solution v2.7.5
+
+## v2.7.5 Calculations, login screen, motor QR (28 Nov 2026)
+
+- **Total Power** follows the reference sheet: motor kW, driver/UPS/other allowances (k2 0.10, k3 0.05, k4 0.05, changeable), cabin, shaft and machine-room light, sockets, cabin fan, machine-room fan, AC and other load. Each line is rounded to 2 decimals, the total is the sum of the lines. Only the Generator suggestion is shown (no AVR).
+- **Motor Power**: P = T x n / 9550 with an optional nameplate kW check (match within 2 %, close within 5 %, otherwise differs) and an optional frequency/poles check of the rated rpm.
+- **Traffic Calculation** (new, ISO 8100-32): office, hotel, residence; handling capacity, interval and round-trip time with PASS/FAIL. Tick "Traffic Calculation" (given automatically to everyone who had Travel Time).
+- **Login screen** describes the modules, not every calculation.
+- **Project PPTX**: the Walton logo is smaller.
+- **Motor serial Scan**: Full HD camera request, continuous focus, zoom slider, and "Take or choose a photo" (decodes the full-resolution photo). The serial is read from labelled QR text.
+- SQL: run `supabase/UPDATE_V275.sql` (after V274). Edge Function: redeploy `wlf-maintenance` (index.ts from this package, only the version changed).
 
 ## v2.7.4 Who sees what (28 Nov 2026)
 

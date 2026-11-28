@@ -265,45 +265,142 @@ function calculateTravelTime(input) {
     totalTime: round2_(totalTime), warning: warning
   };
 }
+/* v2.7.5: Total Power follows the reference "Total consumed power calculation in the elevator":
+   G1 motor, G2 = G1 x k2 driver, G3 = G1 x k3 brake, G4 = G1 x k4 general equipment, G5 cabin light, G6 shaft light,
+   G7 machine room light, G8 sockets, G9 ventilation fans, G10 air conditioning, G11 other.
+   Each line is rounded to 2 decimals (as printed) and the total is the sum of the printed lines. */
 function calculatePowerAndAVR(input) {
-  function num(v, def) {
+  function num(v, def, label) {
     if (v === '' || v === null || v === undefined) return def;
     var n = Number(v);
-    if (isNaN(n) || n < 0) throw new Error('All values must be zero or positive numbers.');
+    if (isNaN(n) || n < 0) throw new Error((label || 'All values') + ' must be zero or a positive number.');
     return n;
   }
+  function kw(n) { return Math.round((n + 1e-9) * 100) / 100; }
   var motorPowerKW = Number(input.motorPowerKW);
   if (!(motorPowerKW > 0)) throw new Error('Motor Power (kW) must be a positive number.');
-  var k2 = num(input.k2, 0.95), k3 = num(input.k3, 0.95);
-  var brakePowerBothW = num(input.brakePowerBothW, 0);
-  var tubeLightQty = num(input.tubeLightQty, 0), panelLightQty = num(input.panelLightQty, 0);
-  var spotLightQty = num(input.spotLightQty, 0), crossFlowFanQty = num(input.crossFlowFanQty, 0);
-  var othersFixedW = num(input.othersFixedW, 500);
-
-  var drivePowerW = motorPowerKW * k2 * 1000;
-  var brakePowerW = brakePowerBothW * k3;
-  var shaftLightW = tubeLightQty * 10;
-  var carLightW = panelLightQty * 24 + spotLightQty * 5;
-  var carFanW = crossFlowFanQty * 25;
-  var totalPowerKW = (drivePowerW + brakePowerW + shaftLightW + carLightW + carFanW + othersFixedW) / 1000;
-  var suggestAVR = totalPowerKW * 2.5;
-  var suggestGenerator = suggestAVR * 0.75;
-
+  var hasDriver = !(input.hasDriver === false || input.hasDriver === 'no' || input.hasDriver === 'No');
+  var k2 = num(input.k2, 0.1, 'Driver power factor'), k3 = num(input.k3, 0.05, 'Brake power factor'), k4 = num(input.k4, 0.05, 'General equipment power factor');
+  var carQty = num(input.carLightQty, 0), carW = num(input.carLightW, 15);
+  var shaftQty = num(input.shaftLightQty, 0), shaftW = num(input.shaftLightW, 15);
+  var mrQty = num(input.machineRoomLightQty, 0), mrW = num(input.machineRoomLightW, 15);
+  var sockQty = num(input.socketQty, 0), sockW = num(input.socketW, 300);
+  var carFanQty = num(input.carFanQty, 0), carFanW = num(input.carFanW, 25);
+  var mrFanQty = num(input.machineRoomFanQty, 0), mrFanW = num(input.machineRoomFanW, 0);
+  var acQty = num(input.acQty, 0), acW = num(input.acW, 0);
+  var otherW = num(input.otherW, 0);
+  var g = {
+    g1: kw(motorPowerKW), g2: hasDriver ? kw(motorPowerKW * k2) : 0, g3: kw(motorPowerKW * k3), g4: kw(motorPowerKW * k4),
+    g5: kw(carQty * carW / 1000), g6: kw(shaftQty * shaftW / 1000), g7: kw(mrQty * mrW / 1000), g8: kw(sockQty * sockW / 1000),
+    g9: kw((carFanQty * carFanW + mrFanQty * mrFanW) / 1000), g10: kw(acQty * acW / 1000), g11: kw(otherW / 1000)
+  };
+  var total = kw(g.g1 + g.g2 + g.g3 + g.g4 + g.g5 + g.g6 + g.g7 + g.g8 + g.g9 + g.g10 + g.g11);
+  var suggestGenerator = total * 2.5 * 0.75;   // generator rule kept from earlier versions: 2.5 x total, then x 0.75
   return {
-    drivePowerW: round2_(drivePowerW), brakePowerW: round2_(brakePowerW),
-    shaftLightW: round2_(shaftLightW), carLightW: round2_(carLightW),
-    carFanW: round2_(carFanW), othersFixedW: round2_(othersFixedW),
-    totalPowerKW: round4_(totalPowerKW),
-    suggestAVRKVA: round3_(suggestAVR), suggestGeneratorKVA: round3_(suggestGenerator)
+    g1: g.g1, g2: g.g2, g3: g.g3, g4: g.g4, g5: g.g5, g6: g.g6, g7: g.g7, g8: g.g8, g9: g.g9, g10: g.g10, g11: g.g11,
+    carFanKW: kw(carFanQty * carFanW / 1000), machineRoomFanKW: kw(mrFanQty * mrFanW / 1000),
+    totalPowerKW: total, suggestGeneratorKVA: round3_(suggestGenerator)
+  };
+}
+/* v2.7.5: Traffic calculation (ISO 8100-32 up-peak method) as in the reference "Traffic calculation" */
+var TRAFFIC_BUILDINGS = {'Office': {min: 12, max: 30}, 'Hotel': {min: 12, max: 40}, 'Residence': {min: 6, max: 60}};
+var TRAFFIC_LOAD_FACTOR = [[300, 83], [400, 82], [450, 82], [630, 79], [750, 76], [800, 76], [1000, 70], [1200, 69], [1500, 66], [1600, 64], [2000, 62], [2500, 58]];
+var TRAFFIC_TRANSFER = [[900, 1.1], [1000, 1.0], [1100, 1.0], [1200, 0.9]];
+function trafficTable_(table, x) {
+  var best = table[0], d = Infinity;
+  for (var i = 0; i < table.length; i++) { var k = Math.abs(table[i][0] - x); if (k < d) { d = k; best = table[i]; } }
+  return best[1];
+}
+function calculateTraffic(input) {
+  function pos(v, label, whole) {
+    var n = Number(v);
+    if (!(n > 0) || (whole && Math.floor(n) !== n)) throw new Error(label + ' must be a positive' + (whole ? ' whole' : '') + ' number.');
+    return n;
+  }
+  function nonneg(v, def, label) {
+    if (v === '' || v === null || v === undefined) return def;
+    var n = Number(v);
+    if (isNaN(n) || n < 0) throw new Error(label + ' must be zero or a positive number.');
+    return n;
+  }
+  var building = String(input.building || 'Residence');
+  if (!TRAFFIC_BUILDINGS[building]) throw new Error('Choose the building type.');
+  var N = pos(input.floors, 'Number of floors served', true);
+  var Np = pos(input.peoplePerFloor, 'Number of people on the floor');
+  var Q = pos(input.load, 'Actual load (kg)');
+  var V = pos(input.speed, 'Cabin speed (m/s)');
+  var D = pos(input.travel, 'Travel distance to the highest serviced floor (m)');
+  var L = pos(input.lifts, 'Number of elevators in the group', true);
+  var SO = pos(input.doorWidth, 'Door width (mm)');
+  var Vo = pos(input.doorOpenSpeed, 'Door opening speed (m/s)');
+  var Vc = pos(input.doorCloseSpeed, 'Door closing speed (m/s)');
+  var an = pos(input.accel, 'Acceleration (m/s²)');
+  var tpre = nonneg(input.preOpen, 0, 'Pre-opening door time');
+  var coef = /cent(er|re)/i.test(String(input.doorType)) ? 2 : 1;   // centre opening doors open from two sides (2); telescopic / side opening (1)
+  var tsd = nonneg(input.startDelay, 0.6, 'Delay after the door is closed');
+  var mp = nonneg(input.passengerMass, 75, 'Standard passenger mass');
+  if (!(mp > 0)) throw new Error('Standard passenger mass must be positive.');
+  var tcd = nonneg(input.doorDelay, 2, 'Delay before the door closes');
+  var F = trafficTable_(TRAFFIC_LOAD_FACTOR, Q);
+  var tp = trafficTable_(TRAFFIC_TRANSFER, SO);
+  var U = N * Np;
+  var df = D / N;
+  var Pcalc = (Q / mp) * (F / 100);
+  var sum = 0; for (var i = 1; i <= N - 1; i++) sum += Math.pow(i / N, Pcalc);
+  var H = N - sum;
+  var S = N * (1 - Math.pow(1 - 1 / N, Pcalc));
+  var tv = df / V;
+  var k = coef;
+  var tc = (SO / 1000) / (Vc * k);
+  var to = (SO / 1000) / (Vo * k);
+  // time to run one floor distance: with or without reaching rated speed
+  var m = df / 2, Vx = Math.sqrt(2 * m * an), tf, reached = Vx > V, t1, m1, m2, t2;
+  if (reached) {
+    t1 = V / an; m1 = (V * t1) / 2; m2 = df - 2 * m1; t2 = m2 / V; tf = 2 * t1 + t2;
+  } else {
+    tf = 2 * Vx / an;
+  }
+  var ts = tc + tsd + tf - tpre + to + tcd - tv;
+  var trt = 2 * H * tv + (S + 1) * ts + 2 * Pcalc * tp;
+  var Ch1 = (300 / trt) * Pcalc;
+  var Ch = Ch1 * L;
+  var pctCh = (Ch / U) * 100;
+  var tint = trt / L;
+  var rule = TRAFFIC_BUILDINGS[building];
+  var okCapacity = pctCh >= rule.min, okWait = tint <= rule.max;
+  return {
+    totalPeople: U, avgFloorDistance: round2_(df), runTimeToTop: round2_(D / V), occupancy: F,
+    passengersPerTrip: round2_(Pcalc), highestReturnFloor: round2_(H), stops: round2_(S), timeBetweenStops: round2_(tv),
+    stopTime: round2_(ts), doorClose: round2_(tc), doorOpen: round2_(to), startDelay: tsd, floorRunTime: round2_(tf), reachedRatedSpeed: reached,
+    transferTime: tp, roundTrip: round2_(trt), fiveMinuteOne: round2_(Ch1), fiveMinuteGroup: round2_(Ch), fiveMinutePercent: round2_(pctCh),
+    interval: round2_(tint), minPercent: rule.min, maxInterval: rule.max, okCapacity: okCapacity, okInterval: okWait, pass: okCapacity && okWait
   };
 }
 function calculateMotorPower(input) {
   var rpm = Number(input.ratedRpm), torque = Number(input.torque);
   if (!(rpm > 0)) throw new Error('Rated RPM must be a positive number.');
   if (!(torque > 0)) throw new Error('Torque must be a positive number.');
-  return { motorPowerKW: round2_(torque * rpm / 9550) };
+  var kw = torque * rpm / 9550;
+  var out = { motorPowerKW: round2_(kw), calculatedKW: round4_(kw) };
+  /* v2.7.5: compare with the kW written on the nameplate, so a customer can see the plate is genuine */
+  var plate = input.nameplateKW === '' || input.nameplateKW == null ? NaN : Number(input.nameplateKW);
+  if (input.nameplateKW !== '' && input.nameplateKW != null) {
+    if (!(plate > 0)) throw new Error('Nameplate kW must be a positive number.');
+    var diff = (kw - plate) / plate * 100;
+    out.nameplateKW = plate; out.differencePercent = round2_(diff);
+    out.verdict = Math.abs(diff) <= 2 ? 'match' : Math.abs(diff) <= 5 ? 'close' : 'differs';
+  }
+  /* synchronous (gearless) motor: rpm = 120 x frequency / poles */
+  var f = input.frequency === '' || input.frequency == null ? NaN : Number(input.frequency);
+  var poles = input.poles === '' || input.poles == null ? NaN : Number(input.poles);
+  if ((input.frequency !== '' && input.frequency != null) || (input.poles !== '' && input.poles != null)) {
+    if (!(f > 0) || !(poles > 0) || Math.floor(poles) !== poles || poles % 2) throw new Error('Frequency must be positive and poles an even whole number.');
+    var sync = 120 * f / poles;
+    out.syncRpm = round2_(sync); out.rpmDifferencePercent = round2_((rpm - sync) / sync * 100);
+  }
+  return out;
 }
-var calculators={calculateSpeedSlip:lcSpeed_,calculateEnergyBill:lcEnergy_,calculateSolarSizing:lcSolar_,calculateTravelTime:calculateTravelTime,calculatePowerAndAVR:calculatePowerAndAVR,calculateMotorPower:calculateMotorPower};
+var calculators={calculateSpeedSlip:lcSpeed_,calculateEnergyBill:lcEnergy_,calculateSolarSizing:lcSolar_,calculateTravelTime:calculateTravelTime,calculatePowerAndAVR:calculatePowerAndAVR,calculateMotorPower:calculateMotorPower,calculateTraffic:calculateTraffic};
 var publicActions=['login','register','ping'];
 var userActions=['getSession','refreshIndex','getComponentDetails','changePassword','logAction'];
 var adminActions=['adminListUsers','adminUpdateUser','adminResetPassword','adminGetComponents','adminSaveComponent','adminDeleteComponent','adminStats'];

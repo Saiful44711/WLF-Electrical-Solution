@@ -3,7 +3,7 @@ function companyLogoURL(){return typeof COMPANY_LOGO_URL==='string'?COMPANY_LOGO
 function calculatorRun() {
   var success=function(){}, failure=function(){};
   var runner={withSuccessHandler:function(fn){success=fn;return runner;},withFailureHandler:function(fn){failure=fn;return runner;}};
-  ['calculateTravelTime','calculatePowerAndAVR','calculateMotorPower','calculateSpeedSlip','calculateEnergyBill','calculateSolarSizing'].forEach(function(action){
+  ['calculateTravelTime','calculatePowerAndAVR','calculateMotorPower','calculateTraffic','calculateSpeedSlip','calculateEnergyBill','calculateSolarSizing'].forEach(function(action){
     runner[action]=function(token,input){Promise.resolve().then(function(){
       if(!SESSION||SESSION.token!==token||!AccessCore.apiCan(SESSION,action))throw new Error('You do not have permission to do this.');
       var result=LiftCore.calculate(action,input);
