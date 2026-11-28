@@ -11,6 +11,7 @@ test('v2.7.6 migration needs v2.7.5, is repeatable and reports the build', async
   t.after(() => h.close());
   for (const file of [...chain, 'UPDATE_V272', 'UPDATE_V273', 'UPDATE_V274']) await h.db.exec(readFileSync('supabase/' + file + '.sql', 'utf8'));
   await assert.rejects(() => h.db.exec(migration), /apply UPDATE_V275\.sql/);
+  await h.db.exec('rollback');   // PGlite keeps the failed BEGIN open; close it before the next script
   await h.db.exec(readFileSync('supabase/UPDATE_V275.sql', 'utf8'));
   assert.equal((await h.db.exec(migration)).at(-1).rows[0].v276_ready, true);
   assert.equal((await h.db.exec(migration)).at(-1).rows[0].v276_ready, true);
