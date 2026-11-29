@@ -132,3 +132,4 @@
 .hw-qr-brand{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:6px}
 .hw-qr-brand img{height:22px;width:auto}
 .hw-qr-brand b{font-size:.8rem;margin:0}
+.hw-field-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:6px 0;border-bottom:1px solid var(--line)}.hw-field-row b{margin-right:auto}

@@ -1,4 +1,4 @@
-/* v2.5.9: Hardware Catalogue, QMS lift records and the catalogue picker used by Raise Damage Demand. v2.6.0: motor-first QMS form with controller/AVR suggestions, serial table, prices. */
+/* v2.5.9: Hardware Database, QMS lift records and the catalogue picker used by Raise Damage Demand. v2.6.0: motor-first QMS form with controller/AVR suggestions, serial table, prices. */
 const WlfHardware = (() => {
   'use strict';
 
@@ -65,7 +65,7 @@ const WlfHardware = (() => {
     (blank != null ? `<option value="">${h(blank)}</option>` : '') +
     values.map(v => `<option value="${h(v)}" ${String(v) === String(current ?? '') ? 'selected' : ''}>${h(v)}</option>`).join('');
 
-  /* ---------------------------------------------------------------- Hardware Catalogue */
+  /* ---------------------------------------------------------------- Hardware Database */
   function groupHtml() {
     const sys = systems();
     return sys.map(s => `<div class="hw-sys"><button type="button" class="hw-sys-btn ${selected.system === s ? 'open' : ''}" data-hw-system="${h(s)}">
@@ -92,7 +92,7 @@ const WlfHardware = (() => {
     const q = el('hwSearch')?.value || '';
     const edit = CAT.canEdit;
     root.innerHTML = `<div class="card hw-card">
-      <div class="hw-head"><div><div class="overview-eyebrow">ONE DATABASE FOR QMS + DAMAGE DEMAND</div><h3>Hardware Catalogue</h3></div>
+      <div class="hw-head"><div><div class="overview-eyebrow">ONE DATABASE FOR QMS + DAMAGE DEMAND</div><h3>Hardware Database</h3></div>
         <div class="hw-toolbar">
           <button class="btn ghost" type="button" id="hwExport">Export Excel</button>
           ${edit ? '<button class="btn ghost" type="button" id="hwImport">Import model data</button><button class="btn ghost" type="button" id="hwMap">Problem suggestions</button><button class="btn" type="button" id="hwNewModel">+ New component model</button>' : ''}
@@ -100,7 +100,7 @@ const WlfHardware = (() => {
       <div class="hw-layout"><nav class="hw-side" aria-label="Control systems and models">${groupHtml()}</nav>
         <div class="hw-main">
           <div class="hw-bar"><b>${selected.model ? h(selected.system) + ' › ' + h(selected.model) : 'Choose a model'}</b>
-            <input id="hwSearch" type="search" placeholder="Search code / name…" value="${h(q)}" aria-label="Search the catalogue">
+            <input id="hwSearch" type="search" placeholder="Search code / name…" value="${h(q)}" aria-label="Search the Hardware Database">
             ${edit && selected.model ? '<button class="btn ghost" type="button" id="hwAddRow">+ Add row</button><button class="btn ghost" type="button" id="hwRename">Rename model</button><button class="btn ghost danger" type="button" id="hwDelModel">Delete model</button>' : ''}</div>
           <div id="hwTable">${catalogueTable(q)}</div>
           <p class="note">Rows with a missing item code show an amber “no code”. Delete is not permanent for saved QMS records: they keep their own copy.${edit ? '' : ' You can view the catalogue; the Super Admin edits it.'}</p>
@@ -182,7 +182,7 @@ const WlfHardware = (() => {
       };
     };
     if (el('hwDelModel')) el('hwDelModel').onclick = () => {
-      openDialog('Delete model', `<p>Delete <b>${h(selected.system)} › ${h(selected.model)}</b> and its ${rowsOf(selected.system, selected.model).length} rows from the catalogue? Saved QMS records keep their own copy.</p>
+      openDialog('Delete model', `<p>Delete <b>${h(selected.system)} › ${h(selected.model)}</b> and its ${rowsOf(selected.system, selected.model).length} rows from the Hardware Database? Saved QMS records keep their own copy.</p>
         <p class="note overview-status" id="hwDialogStatus" role="status"></p>
         <div class="overview-actions"><button class="btn danger" type="button" id="hwConfirm">Delete model</button><button class="btn ghost" type="button" id="hwCancel">Cancel</button></div>`);
       el('hwCancel').onclick = closeDialog;
@@ -310,8 +310,8 @@ const WlfHardware = (() => {
     const status = el('hwStatus');
     try {
       status.textContent = 'Preparing Excel…';
-      await WlfExports.excel([{name: 'Hardware Catalogue', headers: CSV_HEAD,
-        rows: CAT.rows.map(r => [r.system, r.model, r.grp, r.hardware, r.spec, r.itemCode, r.itemName, r.brand, r.supplier, r.value ?? ''])}], 'Hardware-Catalogue');
+      await WlfExports.excel([{name: 'Hardware Database', headers: CSV_HEAD,
+        rows: CAT.rows.map(r => [r.system, r.model, r.grp, r.hardware, r.spec, r.itemCode, r.itemName, r.brand, r.supplier, r.value ?? ''])}], 'Hardware-Database');
       status.textContent = 'Excel downloaded.';
     } catch (err) { status.textContent = cleanError(err); }
   }
@@ -334,7 +334,7 @@ const WlfHardware = (() => {
     };
   }
 
-  /* ---------------------------------------------------------------- v2.7.4: Hardware Catalogue change log (the Super Admin chooses who may see it) */
+  /* ---------------------------------------------------------------- v2.7.4: Hardware Database change log (the Super Admin chooses who may see it) */
   let hlog = {from: '', to: '', q: '', rows: [], total: 0, error: ''};
   const logAllowed = () => { const u = SESSION || {}; return u.role === 'Super Admin' || (u.permissions || []).includes('catalogue:log'); };
   function paintCatalogueLog() {
@@ -344,19 +344,19 @@ const WlfHardware = (() => {
     const changes = r => (r.changes || []).map(c => r.action === 'Edited'
       ? `<li><b>${h(c.field)}</b>: <s>${h(c.old || '—')}</s> → ${h(c.new || '—')}</li>`
       : `<li><b>${h(c.field)}</b>: ${h(r.action === 'Deleted' ? c.old : c.new)}</li>`).join('');
-    card.innerHTML = `<form class="card" id="hwLogForm"><div class="hw-head"><div><div class="overview-eyebrow">WHO CHANGED THE CATALOGUE</div><h3>Hardware Catalogue change log</h3></div></div>
+    card.innerHTML = `<form class="card" id="hwLogForm"><div class="hw-head"><div><div class="overview-eyebrow">WHO CHANGED THE CATALOGUE</div><h3>Hardware Database change log</h3></div></div>
       <div class="overview-filters"><label>From<input type="date" name="from" value="${h(hlog.from)}"></label><label>To<input type="date" name="to" value="${h(hlog.to)}"></label>
         <label>Search<input type="search" name="q" value="${h(hlog.q)}" placeholder="Model, user, item…" autocomplete="off"></label>
         <button type="submit" class="btn ghost">Show</button><button type="button" class="btn ghost" id="hwLogExcel" ${hlog.rows.length ? '' : 'disabled'}>Excel</button></div>
       ${hlog.error ? `<div class="msg error">${h(hlog.error)}</div>` : hlog.rows.length ? `<div class="tbl-wrap" tabindex="0"><table class="tbl" id="hwLogTable"><thead><tr><th>When (Dhaka)</th><th>User</th><th>Change</th><th>Item</th><th>Fields</th></tr></thead><tbody>${hlog.rows.map(r =>
         `<tr><td>${h(when(r.at, true))}</td><td>${h(r.who)}</td><td><span class="clog-${h(String(r.action).toLowerCase())}">${h(r.action)}</span></td><td>${h(r.label)}</td><td><ul class="clog-changes">${changes(r)}</ul></td></tr>`).join('')}</tbody></table></div>`
-        : '<p class="note">No catalogue changes in this period.</p>'}
+        : '<p class="note">No Hardware Database changes in this period.</p>'}
       <p class="note">${Number(hlog.total) || 0} ${Number(hlog.total) === 1 ? 'change' : 'changes'}${Number(hlog.total) > hlog.rows.length ? ' · showing the newest ' + hlog.rows.length : ''}</p></form>`;
     el('hwLogForm').onsubmit = e => { e.preventDefault(); loadCatalogueLog(Object.fromEntries(new FormData(e.currentTarget))); };
     el('hwLogExcel').onclick = async () => {
-      await WlfExports.excel([{name: 'Catalogue change log', headers: ['When (Dhaka)', 'User', 'Change', 'Item', 'Field', 'Old value', 'New value'],
+      await WlfExports.excel([{name: 'Database change log', headers: ['When (Dhaka)', 'User', 'Change', 'Item', 'Field', 'Old value', 'New value'],
         rows: hlog.rows.flatMap(r => ((r.changes || []).length ? r.changes : [{field: '', old: '', new: ''}]).map(c => [when(r.at, true), r.who, r.action, r.label, c.field, c.old, c.new]))}],
-        'WLF-Hardware-Catalogue-Change-Log-' + hlog.from + '-to-' + hlog.to);
+        'WLF-Hardware-Database-Change-Log-' + hlog.from + '-to-' + hlog.to);
     };
   }
   async function loadCatalogueLog(state) {
@@ -397,7 +397,7 @@ const WlfHardware = (() => {
   /* NICE controllers use an ARD, not a UPS: the same stored number (key "ups", so old records keep working) is shown as ARD */
   const isNice = system => /NICE/i.test(String(system || ''));
   const serialsOf = system => SERIALS.map(([k, t]) => [k, k === 'ups' && isNice(system) ? 'ARD SL' : t]);
-  const serialRequired = k => k === 'avr' ? !!(draft && draft.pick.avrModel) : k !== 'battery';   /* AVR SL only when an AVR model is chosen; Battery SL is optional (up to 5 batteries) */
+  const serialRequired = k => k === 'avr' ? !!(draft && draft.pick.avrModel && draft.pick.avrModel !== 'N/A') : k !== 'battery';   /* AVR SL only when an AVR model is chosen; Battery SL is optional (up to 5 batteries) */
   let draft = null;
 
   function pieces(system) {
@@ -421,12 +421,13 @@ const WlfHardware = (() => {
   const savedPaidGroups = parts => [...new Set(parts.filter(p => p.section === 'paid').map(p => p.grp || p.hardware))];
 
   function newDraft() { return {id: crypto.randomUUID(), revision: 0, liftId: '', project: '', address: '', deliveryDate: '', motorType: '', liftType: '',
-    system: '', controllerModel: '', serials: {}, selection: null, parts: [], pick: {}, specialNote: ''}; }
+    system: '', controllerModel: '', serials: {}, selection: null, parts: [], pick: {}, specialNote: '', extra: {}}; }
 
   function draftFromRecord(rec) {
     const d = {...newDraft(), id: rec.id, revision: rec.revision, liftId: rec.liftId, project: rec.project, address: rec.address || '', deliveryDate: rec.deliveryDate || '',
       motorType: rec.motorType || '', liftType: rec.liftType || '', system: rec.system, controllerModel: rec.controllerModel,
-      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, selection: rec.selection || null, parts: rec.parts || [], pick: {}, specialNote: rec.specialNote || ''};
+      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}};
+    if (rec.extra?.paidNa) d.pickPaid = ['N/A'];
     return d;
   }
 
@@ -472,12 +473,12 @@ const WlfHardware = (() => {
       const model = system + ' ' + size + ' kW';
       return modelsOf(system).includes(model)
         ? `<button type="button" class="chip hw-chip ${draft.system === system && draft.controllerModel === model ? 'on' : ''}" data-suggest-ctrl="${h(system)}" data-model="${h(model)}">${h(model)}</button>`
-        : `<span class="note">${h(model)} is not in the catalogue yet.</span>`;
+        : `<span class="note">${h(model)} is not in the Hardware Database yet.</span>`;
     };
     const avrModel = s.avr ? 'AVR ' + s.avr + ' KVA' : '';
     const avr = !avrModel ? '<span class="note">No AVR is listed for this motor.</span>'
       : modelsOf('AVR').includes(avrModel) ? `<button type="button" class="chip hw-chip ${draft.pick.avrModel === avrModel ? 'on' : ''}" data-suggest-avr="${h(avrModel)}">${h(avrModel)}</button>`
-      : `<span class="note">${h(avrModel)} is not in the catalogue yet.</span>`;
+      : `<span class="note">${h(avrModel)} is not in the Hardware Database yet.</span>`;
     return `<div class="hw-suggest-box"><div class="overview-eyebrow">SUGGESTED CONTROLLERS (CHOOSE ONE TO FILL THE CONTROL SYSTEM)</div><div class="hw-chips">${ctrl('MOT', s.mot)}${ctrl('NICE3000+', s.nice)}</div>
       <div class="overview-eyebrow">SUGGESTED AVR</div><div class="hw-chips">${avr}</div>
       ${s.sdb ? `<p class="note">SDB main breaker <b>${h(s.sdb)}</b> is recorded with the lift from Component Selection.</p>` : ''}</div>`;
@@ -508,13 +509,14 @@ const WlfHardware = (() => {
   /* v2.6.7: the AVR model sits in the control system section. v2.7.0: the item table is no longer shown on the input page;
      every item of the chosen model is still saved with the lift and shown in the output tables. */
   const avrModelNow = () => draft.pick.avrModel ?? savedPart('avr')?.model ?? '';
+  const NA = 'N/A';
   function avrBlock() {
     const model = avrModelNow();
-    const rows = model ? rowsOf('AVR', model).filter(usable) : [];
-    return `<div class="hw-grid"><label>AVR model<select name="avrModel">${optionList(modelsOf('AVR'), model, '— none —')}</select></label></div>
+    const rows = model && model !== NA ? rowsOf('AVR', model).filter(usable) : [];
+    return `<div class="hw-grid"><label>AVR model *<select name="avrModel"><option value="" ${model ? '' : 'selected'}>Select…</option><option value="N/A" ${model === NA ? 'selected' : ''}>N/A (this project has no AVR)</option>${modelsOf('AVR').map(m => `<option value="${h(m)}" ${m === model ? 'selected' : ''}>${h(m)}</option>`).join('')}</select></label></div>
       <p class="note">${draft.selection ? 'The AVR model follows the selected motor; you can change it by hand.' : 'Select a motor to get the suggested AVR model, or choose the AVR model by hand.'}</p>
-      ${!model ? '' : rows.length ? `<p class="note hw-avr-count">${h(model)}: ${rows.length} item${rows.length === 1 ? '' : 's'} from the Hardware Catalogue are saved with this lift and shown in the output.</p>`
-        : `<p class="note">${h(model)} has no items in the Hardware Catalogue yet. The model name is recorded; the Super Admin fills in the items later.</p>`}`;
+      ${!model ? '' : model === NA ? '<p class="note">N/A: no AVR is recorded for this lift.</p>' : rows.length ? `<p class="note hw-avr-count">${h(model)}: ${rows.length} item${rows.length === 1 ? '' : 's'} from the Hardware Database are saved with this lift and shown in the output.</p>`
+        : `<p class="note">${h(model)} has no items in the Hardware Database yet. The model name is recorded; the Super Admin fills in the items later.</p>`}`;
   }
   /* the AVR model follows the motor: suggested size from Component Selection, if that size is in the catalogue */
   function autoAvr() {
@@ -530,7 +532,7 @@ const WlfHardware = (() => {
   function syncAvrSerial(f) {
     const input = f.elements['sl-avr'];
     if (!input) return;
-    const need = !!f.elements.avrModel.value && !draft.serialsHidden;
+    const need = !!f.elements.avrModel.value && f.elements.avrModel.value !== 'N/A' && !draft.serialsHidden;
     input.required = need;
     const label = input.closest('label');
     if (label) label.firstChild.textContent = 'AVR SL' + (need ? ' *' : '');
@@ -552,7 +554,7 @@ const WlfHardware = (() => {
         <label>Lift ID *<input name="liftId" required maxlength="80" value="${h(d.liftId)}" ${record && !record.canEdit ? 'readonly' : ''}></label>
         <label>Project name *<input name="project" required maxlength="180" value="${h(d.project)}"></label>
         <label>Address *<input name="address" required maxlength="240" value="${h(d.address)}"></label>
-        <label>Delivery date *<input type="date" name="deliveryDate" required value="${h(d.deliveryDate)}"></label>
+        <label>Production date *<input type="date" name="deliveryDate" required value="${h(d.deliveryDate)}"></label>
         <label>Motor type *<select name="motorType" required>${optionList(['Gearless', 'Gear'], d.motorType, 'Select…')}</select></label>
         <label>Lift type *<select name="liftType" required>${optionList(['Passenger', 'Cargo'], d.liftType, 'Select…')}</select></label></div>`)}
       ${sec('2 · Motor selection (same inputs as Component Selection)', motorBlock() + '<div id="hwSuggest">' + suggestHtml() + '</div>')}
@@ -574,19 +576,85 @@ const WlfHardware = (() => {
       ${sec('6 · Paid feature information', paidBlock(d))}
       ${sec('7 · Special note', `<p class="note">Optional. Anything else to record about this lift. It is saved with the lift and shown as its own table in the output.</p>
         <label>Special note (optional)<textarea name="specialNote" maxlength="500" rows="3" placeholder="Special note about this lift">${h(d.specialNote)}</textarea></label>`)}
+      ${QF.length || isSuper() ? sec('8 · Additional information', customHtml(d)) : ''}
       <p class="note overview-status" id="qmsLiftStatus" role="status"></p>
       <div class="overview-actions"><button class="btn" type="submit">${record ? 'Save changes' : 'Save lift record'}</button>
         ${record ? '<button class="btn ghost" type="button" id="qmsLiftCancel">Cancel</button>' : '<button class="btn ghost" type="reset" id="qmsLiftReset">Clear form</button>'}</div></form>`;
   }
 
+  /* v2.8.0: extra input fields added by the Super Admin (the built-in fields never change) */
+  let QF = [];
+  const isSuper = () => (SESSION || {}).role === 'Super Admin';
+  async function loadQmsFields() { try { QF = (await rpc('getQmsFields', [T()])) || []; } catch (err) { QF = []; } }
+  function customHtml(d) {
+    const one = x => {
+      const v = d.extra?.[x.id] ?? '';
+      const req = x.required ? 'required' : '';
+      const input = x.kind === 'select'
+        ? `<select name="qx-${h(x.id)}" ${req}><option value="">${x.required ? 'Select…' : '— none —'}</option>${(x.options || []).map(o => `<option ${o === v ? 'selected' : ''}>${h(o)}</option>`).join('')}</select>`
+        : `<input name="qx-${h(x.id)}" type="${x.kind === 'date' ? 'date' : 'text'}" maxlength="200" value="${h(v)}" ${req}>`;
+      return `<label>${h(x.label)}${x.required ? ' *' : ''}${input}</label>`;
+    };
+    return `${QF.length ? `<div class="hw-grid">${QF.map(one).join('')}</div>` : '<p class="note">No extra field yet.</p>'}
+      ${isSuper() ? '<div class="hw-toolbar"><button class="btn ghost" type="button" id="qmsFieldsManage">Add, edit or delete extra fields</button></div>' : ''}`;
+  }
+  function customValues(f) {
+    const out = {};
+    for (const x of QF) { const v = (f.elements['qx-' + x.id]?.value ?? '').trim(); if (v) out[x.id] = v; }
+    return out;
+  }
+  function bindCustomFields(f, repaint) {
+    const b = el('qmsFieldsManage');
+    if (!b) return;
+    b.onclick = () => manageFields(async () => { readDraft(); repaint(true); });
+  }
+  function manageFields(after) {
+    const view = () => `<p class="note">These extra input fields appear at the end of the QMS Input form. The built-in fields cannot be changed here. A deleted field disappears from the form; lifts that already hold a value keep it.</p>
+      <div class="hw-fields-list">${QF.map(x => `<div class="hw-field-row"><b>${h(x.label)}</b> <small>${h(x.kind)}${x.required ? ' · required' : ''}${x.options?.length ? ' · ' + h(x.options.join(', ')) : ''}</small>
+        <button type="button" class="btn ghost" data-qf-edit="${h(x.id)}">Edit</button><button type="button" class="btn danger" data-qf-del="${h(x.id)}">Delete</button></div>`).join('') || '<p class="note">No extra field yet.</p>'}</div>
+      <form id="qmsFieldForm" class="hw-grid"><input type="hidden" name="id">
+        <label>Field name<input name="label" maxlength="80" required></label>
+        <label>Type<select name="kind"><option value="text">Text</option><option value="select">Choose from a list</option><option value="date">Date</option></select></label>
+        <label>List items (one per line, for “Choose from a list”)<textarea name="options" rows="3" maxlength="1500"></textarea></label>
+        <label class="hw-check"><input type="checkbox" name="required"> Mandatory</label>
+        <div class="overview-actions"><button class="btn" type="submit" id="qmsFieldSave">Add field</button><button class="btn ghost" type="button" id="qmsFieldClose">Close</button></div></form>
+      <p class="note overview-status" id="hwDialogStatus" role="status"></p>`;
+    const node = openDialog('Extra input fields', view());
+    const paint = () => { node.innerHTML = `<h2 id="hwDialogTitle">Extra input fields</h2>${view()}`; wire(); };
+    const wire = () => {
+      const form = el('qmsFieldForm'), st = el('hwDialogStatus');
+      el('qmsFieldClose').onclick = async () => { closeDialog(); await after(); };
+      node.querySelectorAll('[data-qf-edit]').forEach(b => b.onclick = () => {
+        const x = QF.find(y => y.id === b.dataset.qfEdit);
+        form.elements.id.value = x.id; form.elements.label.value = x.label; form.elements.kind.value = x.kind;
+        form.elements.options.value = (x.options || []).join('\n'); form.elements.required.checked = !!x.required;
+        el('qmsFieldSave').textContent = 'Save field'; form.elements.label.focus();
+      });
+      node.querySelectorAll('[data-qf-del]').forEach(b => b.onclick = async () => {
+        try { await rpc('deleteQmsField', [T(), {id: b.dataset.qfDel}]); await loadQmsFields(); paint(); }
+        catch (err) { st.textContent = cleanError(err); }
+      });
+      form.onsubmit = async ev => {
+        ev.preventDefault();
+        try {
+          await rpc('saveQmsField', [T(), {id: form.elements.id.value || undefined, label: form.elements.label.value, kind: form.elements.kind.value,
+            options: form.elements.options.value.split(/\r?\n/).map(x => x.trim()).filter(Boolean), required: form.elements.required.checked}]);
+          await loadQmsFields(); paint();
+        } catch (err) { st.textContent = cleanError(err); }
+      };
+    };
+    wire();
+  }
+
   function paidBlock(d) {
     const groups = paidGroups(d.system);
     if (!d.system) return '<p class="note">Select the control system first. The paid features follow it.</p>';
-    if (!groups.length) return '<p class="note">No paid feature is set up for ' + h(d.system) + ' yet. The Super Admin adds them in the Hardware Catalogue under the model “Paid feature”.</p>';
     const on = new Set(d.pickPaid ?? savedPaidGroups(d.parts));
+    const naChip = `<button type="button" class="chip hw-chip ${on.has(NA) ? 'on' : ''}" aria-pressed="${on.has(NA)}" data-paid-chip="${NA}">N/A</button>`;
+    if (!groups.length) return `<p class="note">No paid feature is set up for ${h(d.system)} yet (the Super Admin adds them in the Hardware Database under the model “Paid feature”). Select N/A to continue.</p><div class="hw-chips" role="group" aria-label="Paid features">${naChip}</div>`;
     const chosen = g => d.pickPaidKw?.[g.name] ?? d.parts.find(p => p.section === 'paid' && (p.grp || p.hardware) === g.name)?.catalogueId ?? '';
-    return `<p class="note">Select the paid features of this lift. Every selected feature is listed in the output table with all its items.</p>
-      <div class="hw-chips" role="group" aria-label="Paid features">${groups.map(g => `<button type="button" class="chip hw-chip ${on.has(g.name) ? 'on' : ''}" aria-pressed="${on.has(g.name)}" data-paid-chip="${h(g.name)}">${h(g.name)}</button>`).join('')}</div>
+    return `<p class="note">Select at least one paid feature of this lift, or N/A if it has none. Every selected feature is listed in the output table with all its items.</p>
+      <div class="hw-chips" role="group" aria-label="Paid features">${groups.map(g => `<button type="button" class="chip hw-chip ${on.has(g.name) ? 'on' : ''}" aria-pressed="${on.has(g.name)}" data-paid-chip="${h(g.name)}">${h(g.name)}</button>`).join('')}${naChip}</div>
       ${groups.filter(g => on.has(g.name) && g.choose).map(g => `<label class="hw-paid-pick">${h(g.name)} · choose one<select name="paidkw:${h(g.name)}" required>
         <option value="">Select…</option>${g.rows.map(r => `<option value="${h(r.id)}" ${r.id === chosen(g) ? 'selected' : ''}>${h([r.spec, r.itemCode ? '· ' + r.itemCode : '· no code'].join(' '))}</option>`).join('')}</select></label>`).join('')}`;
   }
@@ -603,6 +671,7 @@ const WlfHardware = (() => {
     draft.pick.avrModel = f.elements.avrModel ? f.elements.avrModel.value : draft.pick.avrModel;
     draft.pickOther = [...f.querySelectorAll('input[name=other]:checked')].map(x => x.value);
     if (f.elements.specialNote) draft.specialNote = f.elements.specialNote.value.trim();
+    if (QF.length) draft.extra = customValues(f);
     if (f.querySelector('[data-paid-chip]')) draft.pickPaid ??= savedPaidGroups(draft.parts);
     f.querySelectorAll('select[name^="paidkw:"]').forEach(s => { (draft.pickPaidKw ??= {})[s.name.slice(7)] = s.value; });
   }
@@ -622,7 +691,7 @@ const WlfHardware = (() => {
     const add = (key, section) => { if (draft.pick[key]) items.push({catalogueId: draft.pick[key], section}); };
     add('lop', 'lop'); add('cop0', 'cop'); add('cop1', 'cop'); add('faceplate', 'faceplate'); add('transom', 'transom'); add('cable', 'cable');
     draft.pick.avrModel ??= savedPart('avr')?.model || '';
-    if (draft.pick.avrModel) {
+    if (draft.pick.avrModel && draft.pick.avrModel !== NA) {
       const all = rowsOf('AVR', draft.pick.avrModel), use = all.filter(usable);
       if (use.length) use.forEach(r => items.push({catalogueId: r.id, section: 'avr'}));   /* every item of the model */
       else if (all[0]) items.push({catalogueId: all[0].id, section: 'avr'});   /* model not filled in the catalogue yet: the model is recorded */
@@ -658,12 +727,13 @@ const WlfHardware = (() => {
     bindSuggest(f, repaint);
     if (el('hwLayoutFile')) bindLayout(f, repaint);
     bindSerialTools(f);
+    bindCustomFields(f, repaint);
     f.querySelectorAll('[data-other-all]').forEach(b => b.onclick = () => f.querySelectorAll('input[name=other]').forEach(c => { c.checked = true; }));
     f.querySelectorAll('[data-other-none]').forEach(b => b.onclick = () => f.querySelectorAll('input[name=other]').forEach(c => { c.checked = false; }));
     f.querySelectorAll('[data-paid-chip]').forEach(b => b.onclick = () => {
       readDraft();
       const set = new Set(draft.pickPaid); const g = b.dataset.paidChip;
-      if (set.has(g)) set.delete(g); else set.add(g);
+      if (set.has(g)) set.delete(g); else if (g === 'N/A') { set.clear(); set.add(g); } else { set.delete('N/A'); set.add(g); }
       draft.pickPaid = [...set];
       repaint(true);
     });
@@ -676,21 +746,26 @@ const WlfHardware = (() => {
       const status = el('qmsLiftStatus');
       const button = f.querySelector('[type=submit]');
       try {
-        for (const [k, t] of [['liftId', 'Lift ID'], ['project', 'Project name'], ['address', 'Address'], ['motorType', 'Motor type'], ['liftType', 'Lift type'], ['deliveryDate', 'Delivery date'], ['system', 'Control system'], ['controllerModel', 'Controller model']])
+        for (const [k, t] of [['liftId', 'Lift ID'], ['project', 'Project name'], ['address', 'Address'], ['motorType', 'Motor type'], ['liftType', 'Lift type'], ['deliveryDate', 'Production date'], ['system', 'Control system'], ['controllerModel', 'Controller model']])
           if (!draft[k]) { jumpTo(f.elements[k]); throw new Error('Enter or select: ' + t + '.'); }
         if (!draft.serialsHidden) for (const [k, t] of serialsOf(draft.system)) if (serialRequired(k) && !draft.serials[k]) { jumpTo(f.elements['sl-' + k]); throw new Error('Enter the ' + t + '.'); }
+        if (!draft.pick.avrModel) { jumpTo(f.elements.avrModel); throw new Error('Select the AVR model, or N/A if this project has no AVR.'); }
+        if (pieces(draft.system).other.length && !(draft.pickOther || []).length) { jumpTo(f.querySelector('input[name=other]')); throw new Error('Select at least one item in 5 · Other components.'); }
+        if (draft.system && !(draft.pickPaid ?? savedPaidGroups(draft.parts)).length) { jumpTo(f.querySelector('[data-paid-chip]')); throw new Error('Select at least one paid feature, or N/A.'); }
+        for (const x of QF) if (x.required && !(f.elements['qx-' + x.id]?.value || '').trim()) { jumpTo(f.elements['qx-' + x.id]); throw new Error('Enter or select: ' + x.label + '.'); }
         const items = buildItems();
         button.disabled = true;
         status.textContent = 'Saving…';
         const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, liftId: draft.liftId, project: draft.project, address: draft.address,
           deliveryDate: draft.deliveryDate, motorType: draft.motorType, liftType: draft.liftType, system: draft.system, controllerModel: draft.controllerModel,
-          serials: draft.serials, selection: draft.selection, specialNote: draft.specialNote, items}]);
+          serials: draft.serials, selection: draft.selection, specialNote: draft.specialNote, items,
+          extra: {fields: customValues(f), avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
         savedPopup(record ? 'Lift record updated' : 'Lift record saved', saved);
         if (record) { showLift(saved, 'Changes saved.'); return; }
         draft = newDraft();
         el('qmsPanel').innerHTML = qmsForm(null);
         bindQmsForm(null);
-        el('qmsLiftStatus').textContent = 'Lift ' + saved.liftId + ' saved. Find it under QMS Data.';
+        el('qmsLiftStatus').textContent = 'Lift ' + saved.liftId + ' saved.' + (el('qmsTabData') ? ' Find it under QMS Data.' : '');
         window.scrollTo(0, 0);
       } catch (err) {
         status.textContent = cleanError(err);
@@ -732,7 +807,7 @@ const WlfHardware = (() => {
       {key: 'roping', label: 'Roping', pdf: v.roping, ...(v.roping ? (m => ({ok: !m, note: m}))(inList(idx, r => lnorm(r.p) === lnorm(v.roping))) : {ok: false, note: 'Not found in the PDF'})},
       {key: 'motorBrand', label: 'Motor brand', pdf: v.motorBrand, ...(v.motorBrand ? (m => ({ok: !m, note: m}))(inList(idx, r => lnorm(r.b) === lnorm(v.motorBrand))) : {ok: false, note: 'Not found in the PDF'})},
       {key: 'motorModel', label: 'Motor model', pdf: v.motorModel, ...(v.motorModel ? (m => ({ok: !m, note: m}))(inList(idx, r => sameModel(r.m, v.motorModel))) : {ok: false, note: 'Not found in the PDF'})},
-      {key: 'avr', label: 'AVR model', pdf: v.avrKva ? v.avrKva + ' KVA' : '', ok: !!avrModel && modelsOf('AVR').includes(avrModel), note: !avrModel ? 'Not found in the PDF' : (modelsOf('AVR').includes(avrModel) ? '' : 'Not in the Hardware Catalogue'), value: avrModel}];
+      {key: 'avr', label: 'AVR model', pdf: v.avrKva ? v.avrKva + ' KVA' : '', ok: !!avrModel && modelsOf('AVR').includes(avrModel), note: !avrModel ? 'Not found in the PDF' : (modelsOf('AVR').includes(avrModel) ? '' : 'Not in the Hardware Database'), value: avrModel}];
   }
   function bindLayout(f, repaint) {
     const box = el('hwLayoutReview');
@@ -792,7 +867,7 @@ const WlfHardware = (() => {
   }
 
   /* ---- v2.6.9: camera scan for serial numbers (barcode / QR) and a warning when one number is typed twice */
-  const canScan = () => typeof BarcodeDetector !== 'undefined' && !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia);
+  const canScan = () => typeof BarcodeDetector !== 'undefined';   /* v2.8.0: the gallery picture works even when the camera cannot start */
   function serialWarning(f) {
     const seen = new Map();
     for (const [k, t] of serialsOf(f.elements.system && f.elements.system.value)) {
@@ -846,18 +921,18 @@ const WlfHardware = (() => {
   }
   async function scanInto(f, input) {
     const warn = el('hwSerialWarn');
-    if (!canScan()) { warn.textContent = 'This browser cannot scan barcodes. Use Chrome on an Android phone, or type or paste the number.'; return; }
+    if (!canScan()) { warn.textContent = 'This browser cannot read barcodes or QR codes (Chrome on Android can; iPhone Safari and Firefox cannot). Type or paste the number.'; return; }
     let stream = null, stopped = false;
     const stop = () => { stopped = true; if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; };
     const node = openDialog('Scan serial number', `<video id="hwScanVideo" class="hw-scan-video" playsinline muted autoplay></video>
       <label class="hw-scan-zoom" id="hwScanZoomBox" hidden>Zoom <input type="range" id="hwScanZoom" min="1" max="1" step="0.1" value="1"></label>
       <p class="note overview-status" id="hwScanNote" role="status">Starting the camera…</p>
-      <div class="overview-actions"><label class="btn ghost hw-scan-photo">Take or choose a photo<input type="file" id="hwScanPhoto" accept="image/*" capture="environment" hidden></label><button class="btn ghost" type="button" id="hwScanStop">Cancel</button></div>`);
+      <div class="overview-actions"><label class="btn ghost hw-scan-photo">Take a photo<input type="file" id="hwScanPhoto" accept="image/*" capture="environment" hidden></label><label class="btn ghost hw-scan-photo">Choose from gallery<input type="file" id="hwScanGallery" accept="image/*" hidden></label><button class="btn ghost" type="button" id="hwScanStop">Cancel</button></div>`);
     node.addEventListener('close', stop, {once: true});
     el('hwScanStop').onclick = () => { stop(); closeDialog(); };
     const detector = new BarcodeDetector();
     /* a full-size photo has far more detail than a camera preview frame: it reads a dense QR code that the live view cannot */
-    el('hwScanPhoto').onchange = async e => {
+    const readPicture = async e => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
       const note = el('hwScanNote');
@@ -879,6 +954,8 @@ const WlfHardware = (() => {
         stop(); closeDialog(); putScanned(input, value, warn);
       } catch (err) { note.textContent = 'Could not read the photo: ' + (err && err.message ? err.message : err); }
     };
+    el('hwScanPhoto').onchange = readPicture;
+    el('hwScanGallery').onchange = readPicture;
     try {
       /* ask for a sharp picture: the default preview is often 640 x 480, too small for a dense QR code */
       stream = await navigator.mediaDevices.getUserMedia({video: {facingMode: {ideal: 'environment'}, width: {ideal: 1920}, height: {ideal: 1080}}, audio: false});
@@ -897,7 +974,7 @@ const WlfHardware = (() => {
           range.oninput = () => track.applyConstraints({advanced: [{zoom: Number(range.value)}]}).catch(() => {});
         }
       } catch (err) { /* focus and zoom are optional */ }
-      el('hwScanNote').textContent = 'Point the camera at the barcode or QR code on the label. Hold still 15 to 25 cm away. If it does not read, use "Take or choose a photo".';
+      el('hwScanNote').textContent = 'Point the camera at the barcode or QR code on the label. Hold still 15 to 25 cm away. If it does not read, use "Take a photo" or "Choose from gallery".';
       while (!stopped) {
         let found = [];
         try { found = await detector.detect(video); } catch (err) { /* frame not ready yet */ }
@@ -908,7 +985,7 @@ const WlfHardware = (() => {
     } catch (err) {
       stop();
       const note = el('hwScanNote');
-      if (note) note.textContent = /denied|permission|NotAllowed/i.test(String(err && (err.name + err.message))) ? 'Camera permission was refused. Allow the camera for this site, or type the number.' : 'Could not use the camera: ' + (err && err.message ? err.message : err) + '. You can still use "Take or choose a photo".';
+      if (note) note.textContent = /denied|permission|NotAllowed/i.test(String(err && (err.name + err.message))) ? 'Camera permission was refused. Allow the camera for this site, or type the number.' : 'Could not use the camera: ' + (err && err.message ? err.message : err) + '. You can still use "Choose from gallery".';
     }
   }
 
@@ -956,7 +1033,7 @@ const WlfHardware = (() => {
     const parts = s => rec.parts.filter(p => s.includes(p.section));
     const motor = rec.selection?.categories?.[0];
     const rest = (rec.selection?.categories || []).slice(1);
-    return `<section class="card hw-out"><div class="overview-eyebrow">1 · PROJECT INFORMATION</div>${tbl(['Project', 'Lift ID', 'Address', 'Delivery', 'Motor type', 'Lift type'],
+    return `<section class="card hw-out"><div class="overview-eyebrow">1 · PROJECT INFORMATION</div>${tbl(['Project', 'Lift ID', 'Address', 'Production date', 'Motor type', 'Lift type'],
         [[h(rec.project), h(rec.liftId), h(rec.address), h(when(rec.deliveryDate)), h(rec.motorType), h(rec.liftType)]])}</section>
       <section class="card hw-out"><div class="overview-eyebrow">2 · SELECTED MOTOR</div>${motor ? `<div class="hw-sub"><table class="tbl hw-table"><tbody>
         ${Object.entries({Capacity: rec.selection.inputs?.capacity, Speed: rec.selection.inputs?.speed, 'Usage type': rec.selection.inputs?.usageType, Roping: rec.selection.inputs?.roping})
@@ -969,16 +1046,17 @@ const WlfHardware = (() => {
         : tbl(['Part', 'Serial number'], serialsOf(rec.system).map(([k, t]) => [h(t.replace(/ SL$/, '')), k === 'battery' ? '<span class="hw-battery-out">' + (h(rec.serials?.[k]) || '—') + '</span>' : h(rec.serials?.[k]) || '—']), 'No serial numbers were recorded.')}</section>
       <section class="card hw-out"><div class="overview-eyebrow">5 · COP · LOP · TRANSOM · TRAVELLING CABLE</div>${
         tbl(['Part', 'Model', 'Item code', 'Item name', 'Brand', 'Price (৳)'], parts(['lop', 'cop', 'faceplate', 'transom', 'cable']).map(p => [h(SECTION_NAMES[p.section] + (p.grp && p.section === 'cop' ? ' · ' + p.grp.replace('COP ', '') : '')), h(p.hardware), codeCell(p), h(p.name), h(p.brand), h(money(p.value))]))}</section>
-      <section class="card hw-out" id="hwOutAvr"><div class="overview-eyebrow">6 · AVR${parts(['avr'])[0] ? ' — ' + h(parts(['avr'])[0].model) : ''}</div>${
+      <section class="card hw-out" id="hwOutAvr"><div class="overview-eyebrow">6 · AVR${parts(['avr'])[0] ? ' — ' + h(parts(['avr'])[0].model) : rec.extra?.avrNa ? ' — N/A' : ''}</div>${
         tbl(['Category', 'Hardware', 'Spec', 'Item code', 'Brand', 'Supplier', 'Price (৳)'], parts(['avr']).map(p => [h(p.grp), h([p.hardware, p.name].filter(Boolean).join(' · ') || p.model), h(p.spec), codeCell(p), h(p.brand), h(p.supplier), h(money(p.value))]), 'No AVR was selected.')}</section>
       <section class="card hw-out"><div class="overview-eyebrow">7 · OTHER COMPONENTS</div>${
         tbl(['Category', 'Item code', 'Item name', 'Spec', 'Supplier', 'Brand', 'Price (৳)'], [
           ...parts(['other']).map(p => [h(p.hardware), codeCell(p), h(p.name), h(p.spec), h(p.supplier), h(p.brand), h(money(p.value))]),
           ...(sdbOf(rec.selection) ? [['SDB main breaker rating', '—', '—', h(sdbOf(rec.selection)), '', '', '']] : [])])}</section>
-      <section class="card hw-out"><div class="overview-eyebrow">8 · PAID FEATURE INFORMATION</div>${
+      <section class="card hw-out"><div class="overview-eyebrow">8 · PAID FEATURE INFORMATION${rec.extra?.paidNa && !parts(['paid']).length ? ' — N/A' : ''}</div>${
         tbl(['Category', 'Item code', 'Item name', 'Spec', 'Brand', 'Supplier', 'Price (৳)'], parts(['paid']).map(p => [h(p.grp || p.hardware), codeCell(p), h(p.name), h(p.spec), h(p.brand), h(p.supplier), h(money(p.value))]), 'No paid feature was selected.')}</section>
       <section class="card hw-out"><div class="overview-eyebrow">9 · SPECIAL NOTE</div>${
-        rec.specialNote ? `<p class="hw-paid-note">${h(rec.specialNote)}</p>` : '<p class="note">No special note.</p>'}</section>`;
+        rec.specialNote ? `<p class="hw-paid-note">${h(rec.specialNote)}</p>` : '<p class="note">No special note.</p>'}</section>${
+        (rec.extra?.rows || []).length ? `<section class="card hw-out"><div class="overview-eyebrow">10 · ADDITIONAL INFORMATION</div>${tbl(['Field', 'Value'], rec.extra.rows.map(x => [h(x.label), h(x.value) || '—']))}</section>` : ''}`;
   }
 
   /* ---- QR label (v2.6.8; v2.6.9: no link). The code holds plain text that any scanner can read without sign-in. Serial numbers are never put in it. */
@@ -1058,6 +1136,7 @@ const WlfHardware = (() => {
     el('qmsExcel').onclick = () => downloadLifts([rec], 'QMS-' + rec.liftId, el('qmsLiftStatus'));
     if (edit) el('qmsEdit').onclick = async () => {
       await loadCatalogue();
+      await loadQmsFields();
       if (typeof maybeRefreshIndex === 'function') maybeRefreshIndex();
       draft = draftFromRecord(rec);
       panel.innerHTML = qmsForm(rec);
@@ -1082,7 +1161,7 @@ const WlfHardware = (() => {
     try {
       const data = await rpc('getQmsLifts', [T(), filters]);
       if (run !== qmsRun) return;
-      el('qmsResults').innerHTML = tbl(['Lift ID', 'Project', 'Delivery', 'Controller', 'Updated', ''],
+      el('qmsResults').innerHTML = tbl(['Lift ID', 'Project', 'Production date', 'Controller', 'Updated', ''],
         data.rows.map(r => [`<b>${h(r.liftId)}</b>`, h(r.project), h(when(r.deliveryDate)), h(r.controllerModel), h(when(r.updatedAt)), `<button class="btn ghost" type="button" data-qms-open="${h(r.id)}">Open</button>`]),
         'No lift record matches.');
       status.textContent = message || data.rows.length + ' record(s)' + (data.rows.length >= 60 ? ' (first 60 shown, narrow the search)' : '');
@@ -1135,15 +1214,18 @@ const WlfHardware = (() => {
   async function openQms() {
     const root = el('tab-qms');
     const run = ++qmsRun;
-    root.innerHTML = `<div class="hw-stack"><div class="hw-tabs" role="tablist"><button type="button" class="btn" id="qmsTabInput">QMS Input</button><button type="button" class="btn ghost" id="qmsTabData">QMS Data</button></div>
+    const has = k => isSuper() || ((SESSION || {}).permissions || []).includes(k);
+    const canIn = has('qms:components'), canView = has('qms:view');   /* v2.8.0: entering a lift and seeing saved lifts are separate permissions */
+    root.innerHTML = `<div class="hw-stack"><div class="hw-tabs" role="tablist">${canIn ? '<button type="button" class="btn" id="qmsTabInput">QMS Input</button>' : ''}${canView ? `<button type="button" class="btn ${canIn ? 'ghost' : ''}" id="qmsTabData">QMS Data</button>` : ''}</div>
       <div id="qmsPanel"><div class="card"><p class="note">Loading the catalogue…</p></div></div></div>`;
-    el('qmsTabInput').onclick = () => openInput();
-    el('qmsTabData').onclick = () => openData();
+    if (canIn) el('qmsTabInput').onclick = () => openInput();
+    if (canView) el('qmsTabData').onclick = () => openData();
     try {
       await loadCatalogue(true);
+      await loadQmsFields();
       if (run !== qmsRun) return;
       if (typeof maybeRefreshIndex === 'function') maybeRefreshIndex();
-      openInput();
+      if (canIn) openInput(); else openData();
     } catch (err) {
       if (run === qmsRun) el('qmsPanel').innerHTML = `<div class="card"><p class="note">${h(cleanError(err))}</p></div>`;
     }
@@ -1154,7 +1236,7 @@ const WlfHardware = (() => {
     setTab('input');
     draft = newDraft();
     el('qmsPanel').innerHTML = `<div class="card hw-out"><div class="overview-eyebrow">QMS · PRE-DELIVERY QC INPUT</div><h3>New lift record</h3>
-      <p class="note">Every list comes from the Hardware Catalogue. The item code, name, spec and brand are copied into the record when you save, so later catalogue changes never rewrite an old lift.</p></div>${qmsForm(null)}`;
+      <p class="note">Every list comes from the Hardware Database. The item code, name, spec and brand are copied into the record when you save, so later catalogue changes never rewrite an old lift.</p></div>${qmsForm(null)}`;
     bindQmsForm(null);
   }
 
@@ -1182,7 +1264,7 @@ const WlfHardware = (() => {
       <div class="review-fields"><label>Component model *<select id="hwDemModel" name="hwModel"><option value="">Select…</option>${modelOptions()}</select></label>
       <label>Supplier name *<select id="hwDemSupplier" name="hwSupplier"><option value="">Select…</option></select></label></div>
       <div id="hwDemSuggest"></div><div id="hwDemList"></div>
-      <label class="hw-check"><input type="checkbox" id="hwDemManual" name="hwDemManual"> Not in the catalogue (type it)</label>
+      <label class="hw-check"><input type="checkbox" id="hwDemManual" name="hwDemManual"> Not in the Hardware Database (type it)</label>
       <div id="hwDemManualBox" hidden><label>Supplier name * <small>(choose from the list or type a new one)</small><input name="supplierName" list="hwDemSupplierList" maxlength="120" autocomplete="off"></label>
         <datalist id="hwDemSupplierList">${[...new Set(CAT.rows.map(r => r.supplier).filter(Boolean))].sort().map(x => `<option value="${h(x)}"></option>`).join('')}</datalist>
         <label>Item name *<input name="itemName" maxlength="180"></label>
@@ -1199,9 +1281,9 @@ const WlfHardware = (() => {
       el('hwDemSuggest').innerHTML = state.model && sug.length ? `<div class="hw-suggest"><div class="overview-eyebrow">SUGGESTED FOR THIS PROBLEM</div>
         <div class="hw-chips">${sug.slice(0, 12).map(r => `<button type="button" class="chip hw-pick ${state.picked === r.id ? 'on' : ''}" data-dem-pick="${h(r.id)}">${h(label(r))}${r.spec ? ' ' + h(r.spec) : ''}</button>`).join('')}
         <button type="button" class="chip" id="hwDemAll">${state.showAll ? 'Show suggestions only' : 'Show all ' + rows.length + ' parts'}</button></div></div>` : '';
-      el('hwDemList').innerHTML = state.model ? tbl(['', 'Item code', 'Item name', 'Spec', 'Brand'], shown.map(r => [
+      el('hwDemList').innerHTML = state.model ? tbl(['', 'Item code', 'Item name', 'Spec', 'Brand', 'Price (৳)'], shown.map(r => [
         `<input type="radio" name="hwDemPick" value="${h(r.id)}" ${state.picked === r.id ? 'checked' : ''} aria-label="Select ${h(label(r))}">`,
-        r.itemCode ? h(r.itemCode) : '<span class="hw-nocode">no code</span>', h(r.itemName || r.hardware), h(r.spec), h(r.brand)]), 'No parts for this model and supplier.') : '';
+        r.itemCode ? h(r.itemCode) : '<span class="hw-nocode">no code</span>', h(r.itemName || r.hardware), h(r.spec), h(r.brand), h(money(r.value))]), 'No parts for this model and supplier.') : '';
       document.querySelectorAll('[data-dem-pick]').forEach(b => b.onclick = () => { state.picked = b.dataset.demPick; paint(); });
       document.querySelectorAll('input[name=hwDemPick]').forEach(r => r.onchange = () => { state.picked = r.value; paint(); });
       if (el('hwDemAll')) el('hwDemAll').onclick = () => { state.showAll = !state.showAll; paint(); };
@@ -1246,10 +1328,10 @@ const WlfHardware = (() => {
   document.addEventListener('DOMContentLoaded', () => {
     const anchor = document.querySelector('#nav [data-tab="qms"]');
     if (anchor) anchor.insertAdjacentHTML('afterend',
-      '<button data-tab="catalogue" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Hardware Catalogue</button>');
+      '<button data-tab="catalogue" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v6c0 1.7 3.1 3 7 3s7-1.3 7-3V6M5 12v6c0 1.7 3.1 3 7 3s7-1.3 7-3v-6"/></svg>Hardware Database</button>');
     document.querySelector('.content').insertAdjacentHTML('beforeend', '<section id="tab-catalogue" class="tab-content hidden"></section>');
     if (typeof PAGES !== 'undefined') {
-      PAGES.catalogue = ['Hardware Catalogue', 'One hardware database for QMS and Damage Demand'];
+      PAGES.catalogue = ['Hardware Database', 'One hardware database for QMS and Damage Demand'];
       PAGES.qms = ['QMS', 'Lift-wise component record for QC'];
     }
   });

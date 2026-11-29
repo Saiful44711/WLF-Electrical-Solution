@@ -144,7 +144,7 @@ export function projectSheets(records) {
 export function qmsSheets(records) {
   const lifts=records.map(r=>qmsNormalize(r.lift||r));
   const sheets=[
-    {name:'QMS Lifts',headers:['Lift ID','Project','Address','Delivery date','Motor type','Lift type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
+    {name:'QMS Lifts',headers:['Lift ID','Project','Address','Production date','Motor type','Lift type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
       rows:lifts.map(l=>[l.liftId,l.project,l.address,l.deliveryDate,l.motorType,l.liftType,l.system,l.controllerModel,(l.parts.find(p=>p.section==='avr')||{}).model||'',l.createdName,when(l.createdAt),
         l.updatedName,when(l.updatedAt),l.parts.length,l.specialNote])},
     {name:'QMS Components',headers:['Lift ID','Project','Section','Group','Hardware','Spec','Item code','Item name','Brand','Supplier','Price (BDT)','Serial'],
@@ -262,7 +262,7 @@ export function qmsTables(raw) {
   return {rec,blocks};
 }
 /* One flat sheet for analysis: one row per table row, with the lift columns first. */
-export const qmsFlatHeaders=['Lift ID','Project','Address','Delivery date','Controller','Table no.','Table name','Section','Group / Part / Category','Hardware / Model','Spec / Value','Item code','Item name','Brand','Supplier','Price (BDT)'];
+export const qmsFlatHeaders=['Lift ID','Project','Address','Production date','Controller','Table no.','Table name','Section','Group / Part / Category','Hardware / Model','Spec / Value','Item code','Item name','Brand','Supplier','Price (BDT)'];
 export function qmsFlatRows(raw) {
   const {rec,blocks}=qmsTables(raw), out=[];
   const lead=[rec.liftId,rec.project,rec.address,rec.deliveryDate,rec.controllerModel];

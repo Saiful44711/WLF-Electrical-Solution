@@ -4,6 +4,7 @@ const WlfDamage = (() => {
 
   const el = id => document.getElementById(id);
   const h = value => esc(String(value ?? ''));
+  const priceText = v => Number(v).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
   const teams = ['commissioning', 'aftersales', 'installation', 'maintenance'];
   const teamName = key => (AccessCore.supportTitles[key] || key).replace(/ Team Support Request$/, '');
   const teamChoices = teams.map(key => [key, teamName(key)]);
@@ -25,6 +26,7 @@ const WlfDamage = (() => {
     ['Item name', d => d.itemName],
     ['Item code', d => d.itemCode],
     ['Item model/spec', d => d.itemSpec],
+    ['Item price (BDT)', d => d.itemPrice == null ? '' : d.itemPrice],
     ['Item quantity', d => d.quantity],
     ['Duration (Min)', d => d.durationMinutes],
     ['Request submitted by', d => d.requesterName],
@@ -68,7 +70,7 @@ const WlfDamage = (() => {
     const issue = ticket.damageDemand ? true : draft ? draft.hardwareIssue : ticket.hardwareIssue;
     return `<div class="damage-review-inputs">
       <label for="supportDuration">Duration (Min)</label>
-      <input id="supportDuration" type="number" inputmode="decimal" min="0" max="999999.99" step="0.01" value="${h(duration)}">
+      <input id="supportDuration" type="number" inputmode="decimal" min="0" max="999999.99" step="0.01" required value="${h(duration)}">
       <fieldset id="supportHardware" ${ticket.damageDemand ? 'disabled' : ''}>
         <legend>Hardware Issue?</legend>
         <label><input type="radio" name="support-hardware" value="false" ${issue === false ? 'checked' : ''}> No</label>
@@ -114,7 +116,7 @@ const WlfDamage = (() => {
         return;
       }
       const node = dialog('Raise Damage Demand', `
-        <p class="note">The request details and solution statement will be copied when you submit. The item comes from the Hardware Catalogue.</p>
+        <p class="note">The request details and solution statement will be copied when you submit. The item comes from the Hardware Database.</p>
         <form id="damageCreateForm">
           <label>Confirmation by<input name="confirmedBy" value="${h(SESSION.name)}" readonly></label>
           ${picker.html}
@@ -211,7 +213,7 @@ const WlfDamage = (() => {
           <small>${h(d.requestReference)}</small></td>
         <td>${h(teamName(d.category))}</td><td>${h(d.project || 'Not recorded')}<small>${h(d.lift)}</small></td>
         ${queue ? '' : `<td>${h(d.controllers.join(', ') || 'Not recorded')}</td><td>${h(d.problemCategories.join(', ') || 'Not recorded')}</td>`}
-        <td>${h(d.itemName)}<small>${h([d.itemCode, d.itemSpec].filter(Boolean).join(' · '))}</small></td>
+        <td>${h(d.itemName)}<small>${h([d.itemCode, d.itemSpec, d.itemPrice == null ? '' : '৳ ' + priceText(d.itemPrice)].filter(Boolean).join(' · '))}</small></td>
         <td>${h(d.quantity)}</td><td>${statusBadge(d.status)}${d.supplierConfirmed ? '<small class="supplier-tag">Supplier Confirmed</small>' : d.supplierClaim ? '<small class="supplier-tag">Supplier Claim</small>' : ''}</td><td>${h(time(d.createdAt))}</td>
       </tr>`).join('')}</tbody>
     </table></div>`;
@@ -489,7 +491,7 @@ const WlfDamage = (() => {
         ['Requested at (Dhaka)', time(d.requestedAt)], ['Demand submitted (Dhaka)', time(d.createdAt)],
         ['Confirmation by', d.confirmedBy], ['Duration (Min)', d.durationMinutes],
         ['Item name', d.itemName], ['Item code', d.itemCode],
-        ['Item Model/Spec', d.itemSpec], ['Item Quantity', d.quantity],
+        ['Item Model/Spec', d.itemSpec], ['Item price (৳)', d.itemPrice == null ? 'Not in the Hardware Database' : priceText(d.itemPrice)], ['Item Quantity', d.quantity],
         ...(d.receivedAt ? [['Received by', d.receivedBy], ['Received at (Dhaka)', time(d.receivedAt)]] : [])
       ])}
       <h3>Solution statement</h3><p class="damage-solution">${h(d.solutionStatement)}</p>

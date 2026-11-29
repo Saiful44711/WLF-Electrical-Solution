@@ -242,11 +242,11 @@ const WlfAdmin = (() => {
       };
     } catch (err) { if (run === epoch && card.isConnected) card.innerHTML = `<div class="msg error">${h(cleanError(err))}</div>`; }
   }
-  /* v2.7.4: the Component change log sits at the top of Components Data; a person who has only the log (given by the Super Admin) sees only the log */
+  /* v2.7.4: the Component change log sits below the Components Data table (it grows every day); a person who has only the log (given by the Super Admin) sees only the log */
   function mountComponentLog() {
     const tabNode = el('tab-components');
     if (!tabNode || !SESSION) return;
-    if (!el('componentLogCard')) tabNode.insertAdjacentHTML('afterbegin', '<div id="componentLogCard"></div>');
+    if (!el('componentLogCard')) tabNode.insertAdjacentHTML('beforeend', '<div id="componentLogCard"></div>');
     tabNode.classList.toggle('log-only', SESSION.role !== 'Super Admin');
     componentLog();
   }

@@ -33,14 +33,14 @@ await h.db.exec(fs.readFileSync('supabase/UPDATE_SUPPORT_FORMS_20261107.sql','ut
 await h.db.exec(fs.readFileSync('supabase/UPDATE_DAMAGE_DEMAND_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_WORKSPACE_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_SECTIONS_V230.sql','utf8'));
-await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V277.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
+await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V277.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V278.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V280.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
 await h.db.exec('alter table public.wlf_profiles disable trigger wlf_deletion_guard');
 for(const [name,emp,section] of [['sa','SA-1','R&I Electrical'],['admin','AD-2','Sales'],['rni','RN-3','R&I Electrical'],['rni2','RN-4','R&I Mechanical'],['user','US-5','Commissioning'],['other','OT-6','After Sales'],['pending','PD-7','QM']])await h.db.query('update public.wlf_profiles set employee_id=$2,section=$3 where id=$1',[IDS[name],emp,section]);
 await h.db.query("update public.wlf_profiles set permissions=array['selection','calc:power','calc:speed','calc:travel','calc:motor','calc:traffic','calc:energy','calc:solar','tb:MOT:error','tb:NICE3000+:error','support:commissioning:request','support:aftersales:request','dashboard'] where id=$1",[IDS.admin]);
 await h.db.exec('alter table public.wlf_profiles enable trigger wlf_deletion_guard');
 await h.rpc('other','logAction',['Component Selection','Linked history fixture']);
 const {excelMaintenance,archiveMaintenance}=await import('../supabase/functions/_shared/wlf-excel-edge.mjs');const {reportMaintenance}=await import('../supabase/functions/_shared/wlf-report.mjs');await h.db.query("update public.wlf_profiles set status='Rejected'where id=$1",[IDS.other]);fs.mkdirSync('test-results',{recursive:true});server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');let rel=url.pathname.replace(/^\/wlf\//,'');if(url.pathname==='/wlf/')rel='index.html';if(!url.pathname.startsWith('/wlf/')||rel.includes('..')){res.writeHead(404);res.end();return;}if(rel==='config.js'){res.setHeader('Content-Type','application/javascript');res.end(testConfig);return;}const f=path.join('dist',rel);if(!fs.existsSync(f)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',mime[path.extname(f)]||'text/plain');if(rel==='sw.js'&&shellVersion==='v210'){
- const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-2.7.7-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
+ const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-2.8.0-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
  res.end(rel==='supabase.js'?fs.readFileSync(f,'utf8')+mockRealtime:fs.readFileSync(f));});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
 browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});context=await browser.newContext({viewport:{width:1280,height:900}});await context.addInitScript(()=>{try{if(!localStorage.getItem('wlf-usage-archive'))localStorage.setItem('wlf-usage-archive',String(Date.now()));}catch(_){}});page=await context.newPage();await page.addInitScript(()=>{const open=()=>document.querySelectorAll('#tab-storage details:not([data-forced])').forEach(d=>{d.open=true;d.dataset.forced='1';});new MutationObserver(open).observe(document,{childList:true,subtree:true});});globalThis.consoleErrors=[];page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')globalThis.consoleErrors.push(m.text().slice(0,300));});/* v2.5.1: confirmation popup after each save; count it and press OK */globalThis.savedPopups=[];globalThis.savedLocator=page.locator('#wlfSavedDialog[open]');globalThis.savedHandler=async d=>{globalThis.savedPopups.push(await d.locator('h3').innerText());await d.locator('[data-saved-close]').click();};await page.addLocatorHandler(globalThis.savedLocator,globalThis.savedHandler);globalThis.annSeen=[];globalThis.annLocator=page.locator('#wlfAnnouncePopup[open]');globalThis.annHandler=async d=>{const t=(await d.innerText()).replace(/\s+/g,' ');await page.keyboard.press('Escape');const stillOpen=(await d.count())===1;const box=await d.boundingBox();globalThis.annSeen.push({t,stillOpen,box,vw:page.viewportSize().width});
  if(globalThis.annSeen.length===1){fs.mkdirSync('test-results/v273',{recursive:true});await page.screenshot({path:'test-results/v273/04-announcement-popup.png'});}
@@ -54,7 +54,7 @@ else if(url.pathname==='/functions/v1/wlf-maintenance'){
  if(process.env.WLF_EDGE_DELAY)await new Promise(r=>setTimeout(r,Number(process.env.WLF_EDGE_DELAY)));
  const sql=async(action,payload=p)=>(await h.db.query('select public.wlf_backup_admin($1,$2,$3)result',[action,id,payload])).rows[0].result;
  const excelSql=async(action,payload={})=>sequential(async()=>(await h.db.query('select public.wlf_excel_admin($1,$2,$3) result',[action,id,payload])).rows[0].result);
- if(body.action==='version')data={edge:globalThis.edgeVersion||'2.7.7',driveConfigured:true};
+ if(body.action==='version')data={edge:globalThis.edgeVersion||'2.8.0',driveConfigured:true};
  else if(body.action==='status')data={...await sequential(()=>sql('status')),driveConfigured:true};
  else if(body.action==='excelHistory')data=await excelSql('history');
  else if(body.action==='excelDeleteHistory')data=await excelSql('deleteHistory',p.all?{all:true,confirm:p.confirm}:{id:p.id});
@@ -531,7 +531,7 @@ assert.equal(await page.locator('#qmsLiftForm [name=avr]').count(),0,'there is n
 assert.equal(await page.locator('#hwAvr').locator('xpath=ancestor::fieldset[1]/legend').innerText().then(x=>/^3 · Control system/.test(x)),true,'AVR model is in the control system section');
 await page.locator('#qmsLiftForm [name=avrModel]').selectOption('AVR 30 KVA');
 assert.equal(await page.locator('#hwAvr table').count(),0,'v2.7.0: the AVR item table is not opened on the input page');
-assert.match(await page.locator('#hwAvr').innerText(),/AVR 30 KVA: 15 items from the Hardware Catalogue are saved with this lift and shown in the output/);
+assert.match(await page.locator('#hwAvr').innerText(),/AVR 30 KVA: 15 items from the Hardware Database are saved with this lift and shown in the output/);
 assert.equal(await page.locator('#qmsLiftForm [name=sl-avr]').getAttribute('required')!==null,true,'AVR SL is required once an AVR model is chosen');
 assert.equal(await page.locator('#qmsLiftForm [name=sl-battery]').evaluate(e=>e.tagName),'TEXTAREA');assert.equal(await page.locator('#qmsLiftForm [name=sl-battery]').getAttribute('required'),null,'Battery SL is optional');
 await page.locator('#qmsLiftForm [name=lop]').selectOption({index:1});
@@ -558,6 +558,22 @@ const over=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:
 await page.screenshot({path:'test-results/v260/03-qms-motor-selected-360.png',fullPage:true});
 if(over.sw>over.cw+1||over.wide.length)throw Error('MOBILE-OVERFLOW '+JSON.stringify(over));
 await page.setViewportSize(vp);}
+// v2.8.0: AVR model, Other components and Paid feature are mandatory; Save jumps to the first missing one
+{const avrNow=await page.locator('#qmsLiftForm [name=avrModel]').inputValue();
+ assert.equal((await page.locator('#qmsLiftForm [name=avrModel] option').allInnerTexts()).slice(0,2).join('|'),'Select…|N/A (this project has no AVR)','AVR list: N/A is the first choice');
+ await page.locator('#qmsLiftForm [name=avrModel]').selectOption('');await qmsSubmit();
+ await page.locator('#qmsLiftStatus').filter({hasText:/Select the AVR model, or N\/A/}).waitFor();
+ assert.equal(await page.evaluate(()=>document.activeElement&&document.activeElement.name),'avrModel','focus jumps to the AVR model');
+ await page.locator('#qmsLiftForm [name=avrModel]').selectOption(avrNow);
+ await page.locator('#qmsLiftForm input[name=other]').first().uncheck();await qmsSubmit();
+ await page.locator('#qmsLiftStatus').filter({hasText:/Select at least one item in 5/}).waitFor();
+ assert.equal(await page.evaluate(()=>document.activeElement&&document.activeElement.name),'other','focus jumps to Other components');
+ await page.locator('#qmsLiftForm input[name=other]').first().check();await qmsSubmit();
+ await page.locator('#qmsLiftStatus').filter({hasText:/Select at least one paid feature, or N\/A/}).waitFor();
+ assert.equal(await page.locator('#qmsLiftForm [data-paid-chip="N/A"]').count(),1,'Paid feature has an N/A chip');
+ await page.locator('#qmsLiftForm [data-paid-chip="N/A"]').click();
+ assert.equal(await page.locator('#qmsLiftForm [data-paid-chip="N/A"]').getAttribute('aria-pressed'),'true');
+ fs.mkdirSync('test-results/v280',{recursive:true});await page.locator('#qmsLiftForm').screenshot({path:'test-results/v280/01-qms-input-desktop.png'});}
 // v2.7.3: Save lift record opens the same confirmation pop-up as Technical Support and R&I Activity (it stays until OK)
 await page.removeLocatorHandler(globalThis.savedLocator);
 await qmsSubmit();
@@ -571,6 +587,8 @@ await page.locator('#qmsLiftForm [name=deliveryDate]').fill('2026-11-26');await 
 await page.locator('#qmsLiftForm [name=system]').selectOption('MOT');
 await page.locator('#qmsLiftForm [name=controllerModel]').selectOption('MOT 5.5 kW');
 for(const sel of await page.locator('[data-control-pick]').all()) await sel.selectOption({index:1});
+globalThis.v280Fill=async(form='#qmsLiftForm')=>{await page.locator(form+' [name=avrModel]').selectOption('N/A');const o=page.locator(form+' input[name=other]').first();if(!(await o.isChecked()))await o.check();if((await page.locator(form+' [data-paid-chip="N/A"][aria-pressed=true]').count())===0)await page.locator(form+' [data-paid-chip="N/A"]').click();};
+await v280Fill();
 await fillSerials();
 await qmsSubmit();
 await page.locator('#qmsLiftStatus').filter({hasText:'Lift ID already exists'}).waitFor();
@@ -1215,7 +1233,7 @@ const v259shot=async(name,{phone=true,full=false}={})=>{for(const [w,hh,label] o
 // 1) a normal R&I user sees neither the catalogue nor QMS until the Super Admin ticks it
 await logout();await login('rni');
 assert.equal(await page.locator('#nav [data-tab=catalogue]').isVisible(),false);assert.equal(await page.locator('#nav [data-tab=qms]').isVisible(),false);
-// 2) Super Admin: Hardware Catalogue
+// 2) Super Admin: Hardware Database
 await logout();await login('sa');
 await tab('catalogue');await page.locator('.hw-layout').waitFor();
 await page.locator('[data-hw-system="AVR"]').click();await page.locator('[data-hw-model="AVR 80 KVA"]').click();
@@ -1238,7 +1256,7 @@ await v259shot('06-catalogue-mot');
 // 3) the new AVR item shows up in the QMS form
 await tab('qms');await page.locator('#qmsLiftForm').waitFor();
 await page.locator('#qmsLiftForm [name=avrModel]').selectOption('AVR 80 KVA');
-assert.match(await page.locator('#hwAvr').innerText(),/AVR 80 KVA: 1 item from the Hardware Catalogue/);
+assert.match(await page.locator('#hwAvr').innerText(),/AVR 80 KVA: 1 item from the Hardware Database/);
 // 4) Raise Damage Demand takes the part from the catalogue
 await logout();await login('user');await category();
 for(let i=0;i<4&&!(await page.locator('#supportRequestForm').isVisible());i++){await page.locator('#newSupportRequest').click();await page.locator('#supportRequestForm').waitFor({timeout:4000}).catch(()=>{});}
@@ -1343,20 +1361,20 @@ await tab('account');}
 {const raw=(await sequential(()=>h.db.query('select parts, selection from wlf_private.qms_lifts limit 1'))).rows[0];
 assert.ok(raw.parts.length&&raw.parts.every(p=>p.h&&!p.name&&!p.code),'QMS rows keep references, not copies');assert.ok(!raw.selection||raw.selection.h,'motor data is a reference too');
 await tab('storage');await page.locator('#wlfUsageTable table').waitFor();
-const usageText=await page.locator('#wlfUsageTable').innerText();for(const n of['QMS lift records','Hardware Catalogue','Components Data','Technical Support','Activity log (usage)'])assert.ok(usageText.includes(n),'usage lists '+n);
+const usageText=await page.locator('#wlfUsageTable').innerText();for(const n of['QMS lift records','Hardware Database','Components Data','Technical Support','Activity log (usage)'])assert.ok(usageText.includes(n),'usage lists '+n);
 await page.screenshot({path:'test-results/v260/07-storage-desktop.png',fullPage:true});
 const vp=page.viewportSize();await page.setViewportSize({width:360,height:800});await page.waitForTimeout(300);
 const over=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);await page.screenshot({path:'test-results/v260/07-storage-360.png',fullPage:true});
 if(over>1)throw Error('MOBILE-OVERFLOW-STORAGE '+over);await page.setViewportSize(vp);
 const dc=page.waitForEvent('download');await page.locator('#wlfBackupCatalogue').click();const cat=await dc;await cat.saveAs('test-results/v260/catalogue-backup.json');
 const catJson=JSON.parse(fs.readFileSync('test-results/v260/catalogue-backup.json','utf8'));assert.equal(catJson.kind,'catalogue');assert.ok(catJson.rows.length>300);
-await page.locator('#wlfDataStatus').filter({hasText:'Hardware Catalogue backup downloaded'}).waitFor();
+await page.locator('#wlfDataStatus').filter({hasText:'Hardware Database backup downloaded'}).waitFor();
 const dq=page.waitForEvent('download');await page.locator('#wlfBackupQms').click();const qd=await dq;await qd.saveAs('test-results/v260/qms-backup.json');
 const qmsJson=JSON.parse(fs.readFileSync('test-results/v260/qms-backup.json','utf8'));assert.equal(qmsJson.kind,'qms');assert.ok(qmsJson.rows.length>=1);assert.ok(qmsJson.rows[0].parts[0].code,'the QMS file holds readable data');
 page.once('dialog',d=>d.accept());await page.locator('#wlfDataRestoreFile').setInputFiles('test-results/v260/qms-backup.json');
 await page.locator('#wlfDataStatus').filter({hasText:/QMS restored: 0 lift\(s\) added/}).waitFor();
 page.once('dialog',d=>d.accept());await page.locator('#wlfDataRestoreFile').setInputFiles('test-results/v260/catalogue-backup.json');
-await page.locator('#wlfDataStatus').filter({hasText:/Hardware Catalogue restored: 0 row\(s\) added/}).waitFor();
+await page.locator('#wlfDataStatus').filter({hasText:/Hardware Database restored: 0 row\(s\) added/}).waitFor();
 fs.writeFileSync('test-results/v260/bad-backup.json','{"hello":1}');page.once('dialog',d=>d.accept());await page.locator('#wlfDataRestoreFile').setInputFiles('test-results/v260/bad-backup.json');
 await page.locator('#wlfDataStatus').filter({hasText:'not a WLF'}).waitFor();
 await tab('account');}
@@ -1561,6 +1579,8 @@ fs.mkdirSync('test-results/v265',{recursive:true});
   await page.locator(form+'[name=liftId]').fill(id);await page.locator(form+'[name=project]').fill('Paid Tower');await page.locator(form+'[name=deliveryDate]').fill('2026-11-27');await page.locator(form+'[name=address]').fill('Mirpur');await page.locator(form+'[name=motorType]').selectOption('Gearless');await page.locator(form+'[name=liftType]').selectOption('Passenger');
   await page.locator(form+'[name=system]').selectOption(system);await page.locator(form+'[name=controllerModel]').selectOption({index:1});
   for(const sel of await page.locator('[data-control-pick]').all()) await sel.selectOption({index:1});
+  await page.locator(form+'[name=avrModel]').selectOption('N/A');
+  await page.locator(form+'input[name=other]').first().check();
   for(const [k,v] of Object.entries({motor:'M-1',encoder:'E-1',drive:'D-1',ups:'U-1',cartop:'C-1',cop:'P-1',copDisplay:'CD-1'})) await page.locator(form+'[name=sl-'+k+']').fill(v);};
  const submit=async()=>{const b=page.locator(form+'[type=submit]');await b.scrollIntoViewIfNeeded();await b.focus();await page.waitForTimeout(200);await b.click();};
  await basics('PF-MOT','MOT');
@@ -1569,8 +1589,8 @@ fs.mkdirSync('test-results/v265',{recursive:true});
  await page.locator('[data-other-none]').click();assert.equal(await page.locator(form+'input[name=other]:checked').count(),0,'Clear all unticks them');
  await page.locator('[data-other-all]').click();
  const motChips=await page.locator('[data-paid-chip]').allInnerTexts();
- assert.deepEqual(motChips,['Voice Announcer','Access Controller Card+Finger','Access Controller Card+Finger+Password','Access Controller AI Face','RFID Card','Cloud Monitoring','Remote Alarm','BMS','Regenerative drive']);
- assert.deepEqual(await page.locator(form+'legend').allInnerTexts().then(a=>a.slice(-2)),['6 · Paid feature information','7 · Special note']);
+ assert.deepEqual(motChips,['Voice Announcer','Access Controller Card+Finger','Access Controller Card+Finger+Password','Access Controller AI Face','RFID Card','Cloud Monitoring','Remote Alarm','BMS','Regenerative drive','N/A']);
+ assert.deepEqual(await page.locator(form+'legend').allInnerTexts().then(a=>a.slice(-3)),['6 · Paid feature information','7 · Special note','8 · Additional information']);
  await page.locator('[data-paid-chip="Voice Announcer"]').click();await page.locator('[data-paid-chip="Remote Alarm"]').click();await page.locator('[data-paid-chip="Regenerative drive"]').click();
  assert.equal(await page.locator('[data-paid-chip].on').count(),3);
  assert.equal(await page.locator('select[name^="paidkw:"]').count(),0,'MOT has one Regenerative drive, so no kW choice');
@@ -1727,7 +1747,7 @@ fs.mkdirSync('test-results/v267',{recursive:true});
   const serials=await zip.file('xl/worksheets/sheet3.xml').async('string');for(const t of ['AV-700','BAT-1, BAT-2','D-267'])assert.ok(serials.includes(t),'serials sheet has '+t);
   const lifts=await zip.file('xl/worksheets/sheet1.xml').async('string');for(const t of ['AVR model','AVR 30 KVA','Gearless'])assert.ok(lifts.includes(t),'lifts sheet has '+t);}
  await shot('02-qms-data-filter-desktop');
- await sequential(()=>h.db.query("update public.wlf_profiles set permissions=array(select distinct unnest(permissions||array['qms:components','qms:edit'])) where id=$1",[IDS.admin]));
+ await sequential(()=>h.db.query("update public.wlf_profiles set permissions=array(select distinct unnest(permissions||array['qms:components','qms:view','qms:edit'])) where id=$1",[IDS.admin]));
  await logout();await login('admin');await tab('qms');await page.locator('#qmsTabData').click();
  await page.locator('#qmsSearch [name=liftId]').fill('V7-1');await page.locator('#qmsSearch [type=submit]').click();await page.locator('#qmsExcel').waitFor({timeout:30000});
  const hiddenText=await page.locator('#tab-qms').innerText();
@@ -1747,6 +1767,7 @@ fs.mkdirSync('test-results/v267',{recursive:true});
  assert.equal(await page.locator('#qmsLiftForm [name=sl-drive]').inputValue(),'','stored serials are not sent to the form');
  assert.equal(await page.locator('#qmsLiftForm [name=sl-drive]').getAttribute('required'),null);
  await page.locator('#qmsLiftForm [name=project]').fill('AVR Tower 3');
+ {const o=page.locator('#qmsLiftForm input[name=other]').first();if(await o.count()&&!(await o.isChecked()))await o.check();const n=page.locator('#qmsLiftForm [data-paid-chip="N/A"]');if(await n.count()&&(await page.locator('#qmsLiftForm [data-paid-chip].on').count())===0)await n.click();}
  {const b=page.locator('#qmsLiftForm [type=submit]');await b.scrollIntoViewIfNeeded();await b.focus();await page.waitForTimeout(200);await b.click();}
  await page.locator('.hw-out h3').filter({hasText:'AVR Tower 3'}).waitFor();
  const kept=await h.db.query("select serials from wlf_private.qms_lifts where lift_id='V7-1'");assert.equal(kept.rows[0].serials.drive,'D-267');assert.equal(kept.rows[0].serials.avr,'AV-700');
@@ -1857,9 +1878,15 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  await page.locator('#qmsLiftForm [name="sl-drive"]').fill('B2');
  assert.match(await page.locator('#hwSerialWarn').innerText(),/B2/);
  await page.locator('#qmsLiftForm [name="sl-drive"]').fill('D-1');
+ // v2.8.0: a QR code picture already on the phone is read through "Choose from gallery" (the camera may be refused)
+ await page.evaluate(()=>{window.BarcodeDetector=class{async detect(){return [{rawValue:'S/N: GAL-777'}];}};Object.defineProperty(navigator,'mediaDevices',{value:{getUserMedia:()=>Promise.reject(new DOMException('no camera','NotAllowedError'))},configurable:true});});
+ await page.locator('#qmsLiftForm [name="sl-ups"]').locator('xpath=following-sibling::button[contains(@class,"hw-scan")]').click();
+ await page.locator('#hwScanGallery').waitFor({state:'attached'});
+ await page.locator('#hwScanGallery').setInputFiles({name:'qr.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==','base64')});
+ await page.waitForFunction(()=>document.querySelector('#qmsLiftForm [name="sl-ups"]').value==='GAL-777',null,{timeout:10000});
  await page.evaluate(()=>{delete window.BarcodeDetector;});
  await page.locator('#qmsLiftForm [name="sl-ups"]').locator('xpath=following-sibling::button[contains(@class,"hw-scan")]').click();
- assert.match(await page.locator('#hwSerialWarn').innerText(),/cannot scan barcodes/);
+ assert.match(await page.locator('#hwSerialWarn').innerText(),/cannot read barcodes/);
  await page.locator('#hwSerialWarn').scrollIntoViewIfNeeded();await shot('07-serial-scan-desktop');
  {const vp=page.viewportSize();await page.setViewportSize({width:390,height:844});await page.evaluate(()=>setAppearance('dark'));await page.waitForTimeout(300);
   await page.locator('.hw-laypdf').scrollIntoViewIfNeeded();await shot('08-layout-applied-390-dark');
@@ -1911,14 +1938,14 @@ fs.mkdirSync('test-results/v268',{recursive:true});
 {const shot=async(name)=>{fs.mkdirSync('test-results/v272',{recursive:true});await page.screenshot({path:'test-results/v272/'+name+'.png'});};
  await tab('storage');await page.locator('#wlfSystemTable').waitFor({timeout:30000});
  const sys=async()=>(await page.locator('#wlfSystemTable tbody tr').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
- {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 2\.7\.7/);assert.match(rows[1],/Database 2\.7\.7/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 2\.7\.7/);}
+ {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 2\.8\.0/);assert.match(rows[1],/Database 2\.8\.0/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 2\.8\.0/);}
  await page.locator('#wlfSystemCard').scrollIntoViewIfNeeded();await shot('01-system-status-ok');
- globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v2\.7\.7 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
+ globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v2\.8\.0 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
  await shot('02-system-status-edge-old');globalThis.edgeVersion='';
  // a page error reaches the log with page, account and version; only the Super Admin sees it
  await page.evaluate(()=>WlfReportError('E2E sample error: cannot read x','at test.js:1:1'));await page.waitForTimeout(500);
  await page.locator('#wlfErrorRefresh').click();await page.locator('#wlfErrorTable').waitFor();
- {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/2\.7\.7/);}
+ {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/2\.8\.0/);}
  await page.locator('#wlfErrorCard').scrollIntoViewIfNeeded();await shot('03-error-log');
  page.once('dialog',d=>d.accept());await page.locator('#wlfErrorClear').click();await page.waitForFunction(()=>/No errors in the last 7 days/.test(document.querySelector('#wlfErrorList').innerText));
  // monthly Excel backup by hand: file named by month, own folder per module, never clears
@@ -1972,12 +1999,12 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  // the stored number is the same field, so a NICE lift saved earlier shows its serial as ARD
  await page.locator(form+'[name=system]').selectOption('NICE3000+');await page.locator(form+'[name=sl-ups]').fill('ARD-1');assert.equal(await page.locator(form+'[name=sl-ups]').inputValue(),'ARD-1');}
 
-// v2.7.4: Hardware Catalogue change log, Component log inside Components Data, Announcement under Admin Panel, each given by the Super Admin
+// v2.7.4: Hardware Database change log, Component log inside Components Data, Announcement under Admin Panel, each given by the Super Admin
 {fs.mkdirSync('test-results/v274',{recursive:true});
  await logout();await login('sa');
- // menu order: Announcement directly under Admin Panel; Hardware Catalogue inside Administration (after Recycle Bin)
+ // menu order: Announcement directly under Admin Panel; Hardware Database inside Administration (after Recycle Bin)
  assert.equal(await page.locator('#nav [data-tab=workspace-dashboard] + [data-tab=announcements]').count(),1,'Announcement sits under Admin Panel');
- assert.equal(await page.locator('#nav [data-tab=recycle-bin] + [data-tab=catalogue]').count(),1,'Hardware Catalogue is inside Administration');
+ assert.equal(await page.locator('#nav [data-tab=recycle-bin] + [data-tab=catalogue]').count(),1,'Hardware Database is inside Administration');
  const order=await page.evaluate(()=>[...document.querySelectorAll('#nav > *')].filter(n=>!n.hidden&&!n.classList.contains('hidden')).map(n=>n.dataset.tab||n.textContent.trim()));
  assert.ok(order.indexOf('Administration')<order.indexOf('catalogue'),'catalogue is after the Administration heading: '+order.join(','));
  assert.ok(order.indexOf('announcements')<order.indexOf('Administration'),'announcement is before the Administration heading');
@@ -2062,6 +2089,44 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  for(const t of times)assert.ok(t[1]<5000,'menu '+t[0]+' opened in '+t[1]+' ms');
  assert.ok(mut<60,'the page is quiet when nobody does anything ('+mut+' DOM changes in 3 s)');
  await tab('account');}
+// v2.8.0: Technical Support return / resubmit, QMS view-only account, QMS extra fields (screenshots in test-results/v280)
+{fs.mkdirSync('test-results/v280',{recursive:true});
+ const shot=async(name)=>{await page.screenshot({path:'test-results/v280/'+name+'.png',fullPage:true});};
+ const form=(await sequential(()=>h.rpc('sa','getSupportWorkspace'))).forms.commissioning;
+ const vals=Object.fromEntries(form.fields.filter(f=>!f.autoFill&&!f.dependsOn&&f.type!=='checkbox'&&f.type!=='dependent').map(f=>[f.id,f.type==='multi'?f.options.slice(0,1):f.type==='date'?'2026-11-17':f.type==='number'?'12':f.options?.[0]||'Fixture']));
+ const made=(await sequential(()=>h.rpc('user','createSupportRequest',[{category:'commissioning',formRevision:form.revision,values:{...vals,project:'Return Tower',lift:'8801',controller:'NICE3000+',controller_model:'NICE3000+ 11 kW',problem_category:'MOTCUBE drive error',problem_sub:'H6'},mutationId:crypto.randomUUID()}]))).ticket;
+ await logout();await login('rni').catch(async e=>{throw Error('LOGIN-DIAG '+(await page.locator('#authScreen').innerText()).slice(-700));});await tab('technical');await page.locator('[data-support-category="commissioning"]').click();await page.locator('#supportFilterQuery').fill('Return Tower');await page.waitForLoadState('networkidle').catch(()=>{});await page.waitForTimeout(1500);
+ await page.locator('.support-request').filter({hasText:'Return Tower'}).first().click();
+ await page.locator('#returnComment').waitFor();await page.locator('#returnSupport').click();
+ await page.locator('#supportActionStatus').filter({hasText:/Write what the requester/}).waitFor();
+ await page.locator('#returnComment').fill('Project name is wrong, please correct it.');await shot('01-return-box-desktop');
+ await page.locator('#returnSupport').click();
+ await page.locator('#supportDetail .support-status').filter({hasText:'Returned to requester'}).waitFor().catch(async e=>{throw Error('RETURN-DIAG '+(await page.locator('#supportDetail').innerText()).slice(0,900)+' console='+JSON.stringify((globalThis.consoleErrors||[]).slice(-4)));});
+ assert.equal(await page.locator('#returnComment').count(),0,'a returned request has no second return box');
+ await shot('02-returned-rni-desktop');
+ await logout();await login('user');await tab('technical');await page.locator('[data-support-category="commissioning"]').click();await page.locator('#supportFilterQuery').fill('Return Tower');await page.waitForLoadState('networkidle').catch(()=>{});await page.waitForTimeout(1500);
+ await page.locator('.support-request').filter({hasText:'Return Tower'}).first().click();
+ await page.locator('#resubmitSupport').waitFor();assert.match(await page.locator('#supportDetail').innerText(),/Project name is wrong, please correct it\./);
+ await shot('03-returned-requester-desktop');
+ {const vp=page.viewportSize();await page.setViewportSize({width:390,height:844});await page.evaluate(()=>setAppearance('dark'));await page.waitForTimeout(300);
+  await page.locator('#resubmitSupport').scrollIntoViewIfNeeded();await shot('04-returned-requester-390-dark');
+  const over=await page.evaluate(()=>({sw:document.documentElement.scrollWidth,cw:document.documentElement.clientWidth}));if(over.sw>over.cw+1)throw Error('MOBILE-OVERFLOW '+JSON.stringify(over));
+  await page.evaluate(()=>setAppearance('light'));await page.setViewportSize(vp);}
+ await page.locator('#resubmitSupport').click();await page.locator('#supportRequestForm [name=project]').fill('Right Tower');
+ await page.locator('#submitSupportRequest').click();
+ await page.locator('#supportDetail .support-status').filter({hasText:/^Pending$/}).waitFor();
+ assert.match(await page.locator('#supportDetail').innerText(),/Resubmitted/);await shot('05-resubmitted-desktop');
+ // QMS: an account that may only see saved lifts gets no Input tab
+ await sequential(()=>h.db.query("update public.wlf_profiles set permissions=array_remove(array(select distinct unnest(permissions||array['qms:view'])),'qms:components') where id=$1",[IDS.admin]));
+ await logout();await login('admin');await tab('qms');await page.locator('#qmsTabData').waitFor();
+ assert.equal(await page.locator('#qmsTabInput').count(),0,'view-only: no QMS Input tab');await page.locator('#qmsSearch').waitFor();await shot('06-qms-view-only-desktop');
+ // QMS: the Super Admin adds an extra input field
+ await logout();await login('sa');await tab('qms');await page.locator('#qmsTabInput').click();await page.locator('#qmsLiftForm').waitFor();
+ await page.locator('#qmsFieldsManage').click();await page.locator('#qmsFieldForm [name=label]').fill('Site engineer');await page.locator('#qmsFieldSave').click();
+ await page.locator('.hw-field-row').filter({hasText:'Site engineer'}).waitFor();await page.screenshot({path:'test-results/v280/07-qms-fields-dialog.png'});
+ await page.locator('#qmsFieldClose').click(); assert.equal(await page.locator('#qmsLiftForm label').filter({hasText:'Site engineer'}).count(),1,'the extra field is on the form');
+ await page.locator('#qmsLiftForm label').filter({hasText:'Site engineer'}).scrollIntoViewIfNeeded();await shot('08-qms-extra-field-desktop');
+}
 await tab('troubleshooting');await page.locator('[data-section="NICE3000+"]').click();await page.locator('#tbErrors').click();await page.locator('#tbSearch').fill('Err38');await page.waitForFunction(()=>navigator.serviceWorker.controller!==null);await context.setOffline(true);await page.reload();await page.locator('#app').waitFor({state:'visible'});await tab('troubleshooting');await page.locator('[data-section="NICE3000+"]').click();await page.locator('#tbErrors').click();await page.locator('#tbSearch').fill('Err38');await page.locator('#tbDetail').filter({hasText:'Err38'}).waitFor();assert.equal(await page.evaluate(()=>navigator.onLine),false);
 assert.deepEqual(globalThis.consoleErrors.filter(t=>/Content Security Policy|Refused to (execute|load|apply|connect|frame|run)/i.test(t)),[],'v2.7.2: nothing is blocked by the Content-Security-Policy');assert.deepEqual(errors,[]);console.log('PASS WLF browser including My Profile, workspace KPIs, QMS, Project Address, Damage Demand submission, option grants, Dispatch receive, requester status, filtered chart and Excel, PWA update, activity, project, Excel and PPTX exports, plus documents CRUD/custom fields/read-only access, user search/rejected deletion, date-filtered Drive-simulated backup-only/clear/download/restore, R&I isolation; PGlite-backed Supabase SDK: imported components, local formulas/search, support form/roles/CSV, realtime callback draft preservation, mobile dark layout, actual PWA service-worker offline reload under GitHub project subpath. Auth and realtime delivery mocked; no hosted Supabase/device test.');
 })().catch(async err=>{console.error(err);console.error('Page errors',errors);if(page&&!page.isClosed()){console.error((await page.locator('body').innerText()).slice(-3500));await page.screenshot({path:'test-results/failure.png',fullPage:true}).catch(()=>{});}console.error('\n==== FAILURE SUMMARY (copy everything below this line) ====\n'+String(err&&err.message||err).slice(0,9000));process.exitCode=1;}).finally(async()=>{if(browser)await browser.close();if(server)server.close();if(h)await h.close();});

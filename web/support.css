@@ -62,3 +62,4 @@
 .support-category{position:relative}
 .support-category .team-badge{position:absolute;top:8px;right:10px;min-width:24px;height:24px;padding:0 7px;border-radius:999px;background:#e5484d;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .support-category .team-badge[hidden]{display:none}
+.status-returned{background:#ffedd5;color:#9a3412}

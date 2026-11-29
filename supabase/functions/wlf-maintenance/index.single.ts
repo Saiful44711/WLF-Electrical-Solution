@@ -150,7 +150,7 @@ function projectSheets(records) {
 function qmsSheets(records) {
   const lifts=records.map(r=>qmsNormalize(r.lift||r));
   const sheets=[
-    {name:'QMS Lifts',headers:['Lift ID','Project','Address','Delivery date','Motor type','Lift type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
+    {name:'QMS Lifts',headers:['Lift ID','Project','Address','Production date','Motor type','Lift type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
       rows:lifts.map(l=>[l.liftId,l.project,l.address,l.deliveryDate,l.motorType,l.liftType,l.system,l.controllerModel,(l.parts.find(p=>p.section==='avr')||{}).model||'',l.createdName,when(l.createdAt),
         l.updatedName,when(l.updatedAt),l.parts.length,l.specialNote])},
     {name:'QMS Components',headers:['Lift ID','Project','Section','Group','Hardware','Spec','Item code','Item name','Brand','Supplier','Price (BDT)','Serial'],
@@ -268,7 +268,7 @@ function qmsTables(raw) {
   return {rec,blocks};
 }
 /* One flat sheet for analysis: one row per table row, with the lift columns first. */
-const qmsFlatHeaders=['Lift ID','Project','Address','Delivery date','Controller','Table no.','Table name','Section','Group / Part / Category','Hardware / Model','Spec / Value','Item code','Item name','Brand','Supplier','Price (BDT)'];
+const qmsFlatHeaders=['Lift ID','Project','Address','Production date','Controller','Table no.','Table name','Section','Group / Part / Category','Hardware / Model','Spec / Value','Item code','Item name','Brand','Supplier','Price (BDT)'];
 function qmsFlatRows(raw) {
   const {rec,blocks}=qmsTables(raw), out=[];
   const lead=[rec.liftId,rec.project,rec.address,rec.deliveryDate,rec.controllerModel];
@@ -933,7 +933,7 @@ async function reportMaintenance({action, payload = {}, sql, drive, folderFor, Z
 
 // ---- Request handler
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,x-client-info,apikey,content-type,x-wlf-cron','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const EDGE_VERSION='2.7.7';   // shown on the System status card; must match the app
+const EDGE_VERSION='2.8.0';   // shown on the System status card; must match the app
 const digest=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});

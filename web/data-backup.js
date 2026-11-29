@@ -1,4 +1,4 @@
-/* v2.6.1: Storage & Backup for the newer options: database use per option, Hardware Catalogue and QMS backup files, restore. Super Admin only. */
+/* v2.6.1: Storage & Backup for the newer options: database use per option, Hardware Database and QMS backup files, restore. Super Admin only. */
 const WlfDataBackup=(()=>{
   'use strict';
   const h=v=>esc(String(v==null?'':v));
@@ -6,7 +6,7 @@ const WlfDataBackup=(()=>{
     ['Technical Support',/^public\.wlf_(requests|history|operations|records|forms)$|^wlf_private\.(support_form_updates|archived_operations|purge_log)$/],
     ['Damage Demand and Supplier Claim',/^wlf_private\.damage_demands$/],
     ['QMS lift records',/^wlf_private\.(qms_lifts|qms_components|hw_snap)$/],
-    ['Hardware Catalogue',/^wlf_private\.(hw_catalogue|hw_suggest)$/],
+    ['Hardware Database',/^wlf_private\.(hw_catalogue|hw_suggest)$/],
     ['Components Data',/^public\.wlf_components$|^wlf_private\.component_log$/],
     ['R&I Team Activity and Projects',/^public\.wlf_ri_|^wlf_private\.ri_entry_archive$/],
     ['Documents Links',/^public\.wlf_document/],
@@ -29,9 +29,9 @@ const WlfDataBackup=(()=>{
     const account=T();
     const section=document.createElement('section');section.className='card wlf-module';section.id='wlfDataBackup';
     section.innerHTML='<h3>Database use by option</h3><div id="wlfUsageTable" aria-live="polite">Loading…</div>'+
-      '<h3 style="margin-top:22px">QMS, Hardware Catalogue and Components Data backup</h3>'+
+      '<h3 style="margin-top:22px">QMS, Hardware Database and Components Data backup</h3>'+
       '<p class="note">Download a backup file and keep it on your computer or in Google Drive. Restoring only adds what is missing (and refreshes catalogue rows with the same ID); it never deletes. Components Data has its own CSV (Download CSV and Import CSV on the Components Data page).</p>'+
-      '<div class="wlf-tools-actions"><button type="button" class="btn" id="wlfBackupCatalogue">Download Hardware Catalogue backup</button>'+
+      '<div class="wlf-tools-actions"><button type="button" class="btn" id="wlfBackupCatalogue">Download Hardware Database backup</button>'+
       '<button type="button" class="btn" id="wlfBackupQms">Download QMS lift records backup</button>'+
       '<button type="button" class="btn ghost" id="wlfDataRestore">Restore from a backup file</button>'+
       '<input type="file" id="wlfDataRestoreFile" accept=".json,application/json" hidden></div>'+
@@ -56,13 +56,13 @@ const WlfDataBackup=(()=>{
       }catch(err){if(current())get('#wlfUsageTable').textContent=err.message;}
     }
     async function backupCatalogue(){
-      status('Preparing the Hardware Catalogue backup…');
+      status('Preparing the Hardware Database backup…');
       const data=await call('adminExportData',{kind:'catalogue'});
-      save('WLF-Hardware-Catalogue-backup-'+day()+'.json',data);
-      status('Hardware Catalogue backup downloaded ('+data.rows.length+' rows).');
+      save('WLF-Hardware-Database-backup-'+day()+'.json',data);
+      status('Hardware Database backup downloaded ('+data.rows.length+' rows).');
     }
     async function backupQms(){
-      const out={app:'WLF',kind:'qms',version:'2.7.7',exportedAt:new Date().toISOString(),rows:[]};
+      const out={app:'WLF',kind:'qms',version:'2.8.0',exportedAt:new Date().toISOString(),rows:[]};
       for(let offset=0;;){
         status('Preparing the QMS backup… '+out.rows.length+' lifts');
         const part=await call('adminExportData',{kind:'qms',offset,limit:100});
@@ -75,13 +75,13 @@ const WlfDataBackup=(()=>{
     async function restore(file){
       let data;
       try{data=JSON.parse(await file.text());}catch(e){throw Error('This file is not a WLF backup (not valid JSON).');}
-      if(!data||data.app!=='WLF'||!Array.isArray(data.rows)||!['catalogue','qms'].includes(data.kind))throw Error('This file is not a WLF Hardware Catalogue or QMS backup.');
-      const label=data.kind==='qms'?'QMS lift records':'Hardware Catalogue';
+      if(!data||data.app!=='WLF'||!Array.isArray(data.rows)||!['catalogue','qms'].includes(data.kind))throw Error('This file is not a WLF Hardware Database or QMS backup.');
+      const label=data.kind==='qms'?'QMS lift records':'Hardware Database';
       if(!confirm('Restore '+data.rows.length+' '+(data.kind==='qms'?'lift record(s)':'catalogue row(s)')+' from this '+label+' backup? Nothing is deleted.'))return;
       if(data.kind==='catalogue'){
-        status('Restoring the Hardware Catalogue…');
+        status('Restoring the Hardware Database…');
         const r=await call('adminImportData',{kind:'catalogue',rows:data.rows,suggest:data.suggest||[]});
-        status('Hardware Catalogue restored: '+r.added+' row(s) added, '+r.updated+' row(s) refreshed. Reload the catalogue page to see it.');
+        status('Hardware Database restored: '+r.added+' row(s) added, '+r.updated+' row(s) refreshed. Reload the catalogue page to see it.');
       }else{
         let added=0,skipped=0;
         for(let i=0;i<data.rows.length;i+=50){

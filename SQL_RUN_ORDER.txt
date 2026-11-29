@@ -1,4 +1,7 @@
+v2.8.0: run supabase/UPDATE_V280.sql after UPDATE_V278.sql (v280_ready = true).
 WLF Electrical Solution v2.7.7 - SQL run order
+
+v2.7.8: run supabase/UPDATE_V278.sql after UPDATE_V277.sql (v278_ready = true). Database only.
 
 v2.7.7: run supabase/UPDATE_V277.sql after UPDATE_V276.sql (v277_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 

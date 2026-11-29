@@ -1,4 +1,24 @@
-# WLF Electrical Solution v2.7.7
+# WLF Electrical Solution v2.8.0
+
+## v2.8.0 Support return, QMS rules, Hardware Database (29 Nov 2026)
+
+- **Technical Support - return to requester:** an R&I user can return a request (Pending, or after Received) with a comment. The requester sees "Returned to requester", corrects the same request and presses "Resubmit to R&I"; it goes back to Pending with its full history. A request that has a Damage Demand keeps the demand as it was.
+- **Technical Support - Duration (Min)** is mandatory when R&I closes a request.
+- **Damage Demand** keeps and shows the Hardware Database price of catalogue items (typed items have no price).
+- **"Hardware Catalogue" is now "Hardware Database"** in the app, the permission list, backups and Excel names.
+- **QMS:** "Delivery Date" is now "Production Date". AVR model is mandatory ("N/A" first). At least one "5 - Other components" item and at least one Paid feature (new "N/A" chip) are mandatory; Save jumps to the missing field.
+- **QMS extra input fields:** the Super Admin can add, edit and delete extra fields (text, list, date, mandatory or not). Built-in fields do not change.
+- **QMS permissions:** "Input new lift records" (`qms:components`) and "See saved lift data" (`qms:view`) are separate. Existing QMS users keep both.
+- **QMS serial scan:** "Choose from gallery" reads a QR code or barcode from a picture already on the phone (needs a browser with BarcodeDetector, for example Chrome on Android).
+- **Components Data:** the Component change log table is below the Component Data table.
+- The legacy "Dashboard" tick (Workspace group) is removed from User Management.
+- SQL: run `supabase/UPDATE_V280.sql` (after V277 and V278). Edge Function: redeploy `wlf-maintenance` (version and Excel header "Production date").
+
+## v2.7.8 Speed with a big database (29 Nov 2026, database only)
+
+- Admin Panel QMS insights no longer re-read the whole lift list once per model (about 2.5x faster, same result, checked against the old query including the 300-site cap).
+- The database's JIT compiler is switched off for the app's entry points: on a big database it added 1 to 2 seconds to Admin Panel calls.
+- Run `supabase/UPDATE_V278.sql` (after V277). No GitHub or Edge Function change; the version stays 2.7.7.
 
 ## v2.7.7 Damage Demand supplier and missing-field jump (29 Nov 2026)
 

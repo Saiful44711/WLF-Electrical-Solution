@@ -14,7 +14,7 @@ async function excel(groups,name) {
 async function qmsExcel(lift,name) {
   download(await buildReportWorkbook(JSZip,qmsReport(lift)),name+'.xlsx');
 }
-/* v2.6.8: reads the first sheet of an .xlsx file into rows of text (used by the Hardware Catalogue import) */
+/* v2.6.8: reads the first sheet of an .xlsx file into rows of text (used by the Hardware Database import) */
 async function readXlsx(buffer) {
   const zip=await JSZip.loadAsync(buffer);
   const parse=text=>new DOMParser().parseFromString(text,'application/xml');
