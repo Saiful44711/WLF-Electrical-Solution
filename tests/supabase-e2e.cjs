@@ -587,11 +587,12 @@ await page.locator('#qmsLiftForm [name=deliveryDate]').fill('2026-11-26');await 
 await page.locator('#qmsLiftForm [name=system]').selectOption('MOT');
 await page.locator('#qmsLiftForm [name=controllerModel]').selectOption('MOT 5.5 kW');
 for(const sel of await page.locator('[data-control-pick]').all()) await sel.selectOption({index:1});
-globalThis.v280Fill=async(form='#qmsLiftForm')=>{await page.locator(form+' [name=avrModel]').selectOption('N/A');const o=page.locator(form+' input[name=other]').first();if(!(await o.isChecked()))await o.check();if((await page.locator(form+' [data-paid-chip="N/A"][aria-pressed=true]').count())===0)await page.locator(form+' [data-paid-chip="N/A"]').click();};
-await v280Fill();
+globalThis.v280Fill=async(form='#qmsLiftForm')=>{await page.locator(form+' [name=avrModel]').selectOption('N/A');const o=page.locator(form+' input[name=other]').first();if(!(await o.isChecked()))await o.check();for(let k=0;k<4&&(await page.locator(form+' [data-paid-chip="N/A"][aria-pressed=true]').count())===0;k++){await page.locator(form+' [data-paid-chip="N/A"]').click();await page.waitForTimeout(400);}
+  await page.locator(form+' [data-paid-chip="N/A"][aria-pressed=true]').waitFor();if(!(await o.isChecked()))await o.check();};
 await fillSerials();
+await v280Fill();
 await qmsSubmit();
-await page.locator('#qmsLiftStatus').filter({hasText:'Lift ID already exists'}).waitFor();
+await page.locator('#qmsLiftStatus').filter({hasText:'Lift ID already exists'}).waitFor().catch(async e=>{throw Error('QMS-DUP-DIAG status=['+(await page.locator('#qmsLiftStatus').innerText().catch(()=>'?'))+'] paidOn='+(await page.locator('#qmsLiftForm [data-paid-chip].on').count())+' other='+(await page.locator('#qmsLiftForm input[name=other]:checked').count())+' avr='+(await page.locator('#qmsLiftForm [name=avrModel]').inputValue().catch(()=>'?')));});
 await page.locator('#qmsTabData').click();
 await page.locator('#qmsSearch [name=liftId]').fill('L-101');
 await page.locator('#qmsSearch [type=submit]').click();
