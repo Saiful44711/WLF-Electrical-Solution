@@ -1,4 +1,12 @@
-# WLF Electrical Solution v2.8.0
+# WLF Electrical Solution v2.8.1
+
+## v2.8.1 Brand-wise sub-categories, QMS serial number (29 Nov 2026)
+
+- **Technical Support - Problem Category:** new sub-category lists that follow the Control System Brand: COP display issue, LOP display issue (new), Transom display issue (new), UPS related problem (MOT/MOTCUBE), ARD related problem (NICE3000+), Encoder problem (all three). Choosing MOT or MOTCUBE shows the MOT/MOTCUBE items, NICE3000+ shows the NICE3000+ items; a sub-category is mandatory when a list exists. Categories with a list come first (drive errors, AVR, then the six above). The four old controller-specific LOP / transom categories are removed from the forms; earlier requests keep what they recorded. The Super Admin edits the brand-wise lists in Manage support form fields ("Category · for Brand").
+- **QMS serial no.:** every lift gets a unique number: production date (YYMMDD) + a running number that starts at 2036 (e.g. 2611292036). It is given once and never changes. Lifts saved before v2.8.1 got numbers in the order they were recorded. Shown in QMS Data, the lift page, the QR code and every QMS Excel.
+- **QMS "Control panel created by":** new mandatory field in Project information; shown in the output, the QR code and Excel.
+- **QMS QR code:** now holds Serial no, Production date and Control panel created by; plain text that any camera, Google Lens or QR app reads without sign-in; shown larger on screen.
+- SQL: run `supabase/UPDATE_V281.sql` (after V280). Edge Function: redeploy `wlf-maintenance` (Excel columns).
 
 ## v2.8.0 Support return, QMS rules, Hardware Database (29 Nov 2026)
 

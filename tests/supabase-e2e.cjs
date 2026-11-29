@@ -33,14 +33,14 @@ await h.db.exec(fs.readFileSync('supabase/UPDATE_SUPPORT_FORMS_20261107.sql','ut
 await h.db.exec(fs.readFileSync('supabase/UPDATE_DAMAGE_DEMAND_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_WORKSPACE_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_SECTIONS_V230.sql','utf8'));
-await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V277.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V278.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V280.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
+await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V277.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V278.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V280.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V281.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
 await h.db.exec('alter table public.wlf_profiles disable trigger wlf_deletion_guard');
 for(const [name,emp,section] of [['sa','SA-1','R&I Electrical'],['admin','AD-2','Sales'],['rni','RN-3','R&I Electrical'],['rni2','RN-4','R&I Mechanical'],['user','US-5','Commissioning'],['other','OT-6','After Sales'],['pending','PD-7','QM']])await h.db.query('update public.wlf_profiles set employee_id=$2,section=$3 where id=$1',[IDS[name],emp,section]);
 await h.db.query("update public.wlf_profiles set permissions=array['selection','calc:power','calc:speed','calc:travel','calc:motor','calc:traffic','calc:energy','calc:solar','tb:MOT:error','tb:NICE3000+:error','support:commissioning:request','support:aftersales:request','dashboard'] where id=$1",[IDS.admin]);
 await h.db.exec('alter table public.wlf_profiles enable trigger wlf_deletion_guard');
 await h.rpc('other','logAction',['Component Selection','Linked history fixture']);
 const {excelMaintenance,archiveMaintenance}=await import('../supabase/functions/_shared/wlf-excel-edge.mjs');const {reportMaintenance}=await import('../supabase/functions/_shared/wlf-report.mjs');await h.db.query("update public.wlf_profiles set status='Rejected'where id=$1",[IDS.other]);fs.mkdirSync('test-results',{recursive:true});server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');let rel=url.pathname.replace(/^\/wlf\//,'');if(url.pathname==='/wlf/')rel='index.html';if(!url.pathname.startsWith('/wlf/')||rel.includes('..')){res.writeHead(404);res.end();return;}if(rel==='config.js'){res.setHeader('Content-Type','application/javascript');res.end(testConfig);return;}const f=path.join('dist',rel);if(!fs.existsSync(f)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',mime[path.extname(f)]||'text/plain');if(rel==='sw.js'&&shellVersion==='v210'){
- const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-2.8.0-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
+ const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-2.8.1-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
  res.end(rel==='supabase.js'?fs.readFileSync(f,'utf8')+mockRealtime:fs.readFileSync(f));});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
 browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});context=await browser.newContext({viewport:{width:1280,height:900}});await context.addInitScript(()=>{try{if(!localStorage.getItem('wlf-usage-archive'))localStorage.setItem('wlf-usage-archive',String(Date.now()));}catch(_){}});page=await context.newPage();if(process.env.WLF_THROTTLE){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.WLF_THROTTLE)});}await page.addInitScript(()=>{const open=()=>document.querySelectorAll('#tab-storage details:not([data-forced])').forEach(d=>{d.open=true;d.dataset.forced='1';});new MutationObserver(open).observe(document,{childList:true,subtree:true});});globalThis.consoleErrors=[];page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')globalThis.consoleErrors.push(m.text().slice(0,300));});/* v2.5.1: confirmation popup after each save; count it and press OK */globalThis.savedPopups=[];globalThis.savedLocator=page.locator('#wlfSavedDialog[open]');globalThis.savedHandler=async d=>{globalThis.savedPopups.push(await d.locator('h3').innerText());await d.locator('[data-saved-close]').click();};await page.addLocatorHandler(globalThis.savedLocator,globalThis.savedHandler);globalThis.annSeen=[];globalThis.annLocator=page.locator('#wlfAnnouncePopup[open]');globalThis.annHandler=async d=>{const t=(await d.innerText()).replace(/\s+/g,' ');await page.keyboard.press('Escape');const stillOpen=(await d.count())===1;const box=await d.boundingBox();globalThis.annSeen.push({t,stillOpen,box,vw:page.viewportSize().width});
  if(globalThis.annSeen.length===1){fs.mkdirSync('test-results/v273',{recursive:true});await page.screenshot({path:'test-results/v273/04-announcement-popup.png'});}
@@ -54,7 +54,7 @@ else if(url.pathname==='/functions/v1/wlf-maintenance'){
  if(process.env.WLF_EDGE_DELAY)await new Promise(r=>setTimeout(r,Number(process.env.WLF_EDGE_DELAY)));
  const sql=async(action,payload=p)=>(await h.db.query('select public.wlf_backup_admin($1,$2,$3)result',[action,id,payload])).rows[0].result;
  const excelSql=async(action,payload={})=>sequential(async()=>(await h.db.query('select public.wlf_excel_admin($1,$2,$3) result',[action,id,payload])).rows[0].result);
- if(body.action==='version')data={edge:globalThis.edgeVersion||'2.8.0',driveConfigured:true};
+ if(body.action==='version')data={edge:globalThis.edgeVersion||'2.8.1',driveConfigured:true};
  else if(body.action==='status')data={...await sequential(()=>sql('status')),driveConfigured:true};
  else if(body.action==='excelHistory')data=await excelSql('history');
  else if(body.action==='excelDeleteHistory')data=await excelSql('deleteHistory',p.all?{all:true,confirm:p.confirm}:{id:p.id});
@@ -111,7 +111,7 @@ async function fillDynamic(selector,overrides={}){
    if(node.type==='checkbox'||node.type==='radio'){
     if(!checked.has(node.name)){node.checked=true;checked.add(node.name);}
    }else if(node.tagName==='SELECT'){
-    const option=node.name==='problem_category'&&[...node.options].find(o=>o.value==='Encoder problem')||[...node.options].find(o=>o.value);
+    const option=node.name==='problem_category'&&[...node.options].find(o=>o.value==='Vibration')||[...node.options].find(o=>o.value);
     node.value=value??option?.value??'';node.dispatchEvent(new Event('change',{bubbles:true}));
    }else if(node.type==='date')node.value=value??'2026-11-05';
    else node.value=value??(node.inputMode==='decimal'?'10':'Browser verification');
@@ -152,7 +152,7 @@ for (const [team, expectedForm] of Object.entries(supportWorkbook.forms)) {
  /* v2.5.2: new Problem Category list (36) and a Problem Sub-Category (hidden value, chosen in a popup) on five team forms */
  if (['commissioning','aftersales','production','qc','maintenance'].includes(team)) {
   const liveCats=(await sequential(()=>h.rpc('sa','getSupportWorkspace'))).forms[team].fields.find(f=>f.id==='problem_category').options;
-  assert.equal(liveCats.length,37);assert.equal(liveCats[0],'MOT drive Error');assert.equal(liveCats.at(-1),'Others');
+  assert.equal(liveCats.length,35);assert.equal(liveCats[0],'MOT drive Error');assert.equal(liveCats.at(-1),'Others');
   const at=expectedFields.findIndex(f=>f.id==='problem_category');
   expectedFields[at]={...expectedFields[at],options:liveCats};
   expectedFields.splice(at+1,0,{id:'problem_sub',label:'',type:'dependent',required:false,autoFill:'dependent',options:[]});
@@ -203,7 +203,7 @@ assert.equal((await sequential(()=>h.db.query("select count(*) n from auth.users
 const pickModel=async model=>{await page.locator('.wlf-dependent[data-dep-name=controller_model] .wlf-pick').click();const b=page.locator('#wlfPicker [data-pick="'+model+'"]');await b.click({timeout:8000}).catch(async e=>{throw Error('PICK-DIAG '+await page.evaluate(()=>{const d=document.getElementById('wlfPicker');return d?('open='+d.open+' '+d.innerText.slice(0,200)+' | controller='+document.querySelector('#supportRequestForm [name=controller]')?.value):'no picker; controller='+document.querySelector('#supportRequestForm [name=controller]')?.value;}));});};/* v2.6.0: the Controller Model list opens right after the brand is chosen */
 const withModel=v=>({controller_model:'NICE3000+ 7.5 kW',...v});/* v2.6.0: the Controller Model is required for MOT / NICE3000+ / MOTCUBE */
 // One solved support fixture tests date filters, backup-only, clear, download and restore UI.
-let vals={};for(const f of require('../data/workbook-v220-audit.json').support.commissioning.fields)vals[f.id]=f.type==='multi'?[f.options[0]]:f.type==='date'?'2026-09-12':f.type==='number'?'8888':f.options.length?f.options[0]:'Browser backup test';vals.problem_category='Encoder problem';vals.controller='NICE3000+';vals.controller_model='NICE3000+ 7.5 kW';/* v2.5.2 category list; v2.6.0 controller model */let seed=await h.rpc('user','createSupportRequest',[{category:'commissioning',values:vals,mutationId:'browser-backup-create-0001'}]);seed=await h.rpc('rni','transitionSupportRequest',[{id:seed.id,revision:seed.revision,action:'receive',mutationId:'browser-backup-receive-001'}]);await h.rpc('rni','transitionSupportRequest',[{id:seed.id,revision:seed.revision,action:'solve',comment:'Backup test solved',mutationId:'browser-backup-solve-0001'}]);
+let vals={};for(const f of require('../data/workbook-v220-audit.json').support.commissioning.fields)vals[f.id]=f.type==='multi'?[f.options[0]]:f.type==='date'?'2026-09-12':f.type==='number'?'8888':f.options.length?f.options[0]:'Browser backup test';vals.problem_category='Vibration';vals.controller='NICE3000+';vals.controller_model='NICE3000+ 7.5 kW';/* v2.5.2 category list; v2.6.0 controller model */let seed=await h.rpc('user','createSupportRequest',[{category:'commissioning',values:vals,mutationId:'browser-backup-create-0001'}]);seed=await h.rpc('rni','transitionSupportRequest',[{id:seed.id,revision:seed.revision,action:'receive',mutationId:'browser-backup-receive-001'}]);await h.rpc('rni','transitionSupportRequest',[{id:seed.id,revision:seed.revision,action:'solve',comment:'Backup test solved',mutationId:'browser-backup-solve-0001'}]);
 await h.db.query("update public.wlf_requests set created_at='2026-09-12 06:00:00+00' where id=$1",[seed.id]);
 await tab('storage');await page.locator('#wlfBackupPeriod').selectOption('custom');await page.locator('#wlfBackupFrom').fill('2026-09-01');await page.locator('#wlfBackupTo').fill('2026-09-30');await page.locator('#wlfBackupOnly').click();await page.locator('#wlfBackupStatus').filter({hasText:'Backup saved and verified'}).waitFor();assert.equal((await h.db.query('select count(*)n from public.wlf_requests where id=$1',[seed.id])).rows[0].n,1);await page.locator('#wlfRefreshStorage').click();await page.locator('[data-backup-id]').click();const archiveDownload=page.waitForEvent('download');await page.locator('[data-download-part]').click();const file=await archiveDownload;await file.saveAs('test-results/v210-support-backup.json');assert.equal(JSON.parse(fs.readFileSync('test-results/v210-support-backup.json','utf8')).records.length,1);await page.locator('#wlfReviewClear').click();await page.locator('#wlfClearConsent').check();await page.locator('#wlfConfirmClear').click();await page.locator('#wlfBackupStatus').filter({hasText:'1 unchanged Solved records cleared'}).waitFor();assert.equal((await h.db.query('select count(*)n from public.wlf_requests where id=$1',[seed.id])).rows[0].n,0);await page.locator('#wlfRestore').click();await page.locator('#wlfRestoreFile').setInputFiles('test-results/v210-support-backup.json');page.once('dialog',d=>d.accept());await page.locator('#wlfRestoreGo').click();await page.locator('#wlfRestoreStatus').filter({hasText:'1 support record(s) restored'}).waitFor();await page.locator('#wlfCancel').click();await page.screenshot({path:'test-results/v210-storage-desktop.png',fullPage:true});
 // Verify the database-backed form editor and component table filters.
@@ -507,7 +507,7 @@ await page.locator('#qmsLiftForm [name=address]').fill('Gulshan-2, Dhaka');
 for(const n of ['address','motorType','liftType']) assert.equal(await page.locator('#qmsLiftForm [name='+n+']').getAttribute('required')!==null,true,n+' is required');
 assert.equal(await page.locator('#qmsLiftForm [name=motorType]').inputValue(),'');assert.equal(await page.locator('#qmsLiftForm [name=liftType]').inputValue(),'');
 await page.locator('#qmsLiftForm [name=motorType]').selectOption('Gearless');await page.locator('#qmsLiftForm [name=liftType]').selectOption('Passenger');
-await page.locator('#qmsLiftForm [name=deliveryDate]').fill('2026-11-25');
+await page.locator('#qmsLiftForm [name=deliveryDate]').fill('2026-11-25');await page.locator('#qmsLiftForm [name=panelBy]').fill('Panel Maker');
 /* v2.6.0: motor first (section 2), then suggested controllers and AVR fill the rest */
 const order=await page.locator('#qmsLiftForm legend').allInnerTexts();
 assert.match(order[1],/^2 · Motor selection/);assert.match(order[2],/^3 · Control system/);
@@ -586,7 +586,7 @@ await qmsSubmit();
 await page.locator('#qmsLiftStatus').filter({hasText:'Lift L-101 saved'}).waitFor().catch(async e=>{throw Error('QMS-DIAG status=['+(await page.locator('#qmsLiftStatus').innerText().catch(()=>'?'))+'] errors='+JSON.stringify(errors)+' console='+JSON.stringify((globalThis.consoleErrors||[]).slice(-5))+' disabled='+(await page.locator('#qmsLiftForm [type=submit]').isDisabled().catch(()=>'?')));});
 await page.locator('#qmsLiftForm [name=liftId]').fill('l-101 ');
 await page.locator('#qmsLiftForm [name=project]').fill('Other');
-await page.locator('#qmsLiftForm [name=deliveryDate]').fill('2026-11-26');await page.locator('#qmsLiftForm [name=address]').fill('Banani');await page.locator('#qmsLiftForm [name=motorType]').selectOption('Gear');await page.locator('#qmsLiftForm [name=liftType]').selectOption('Cargo');
+await page.locator('#qmsLiftForm [name=deliveryDate]').fill('2026-11-26');await page.locator('#qmsLiftForm [name=panelBy]').fill('Panel Maker');await page.locator('#qmsLiftForm [name=address]').fill('Banani');await page.locator('#qmsLiftForm [name=motorType]').selectOption('Gear');await page.locator('#qmsLiftForm [name=liftType]').selectOption('Cargo');
 await page.locator('#qmsLiftForm [name=system]').selectOption('MOT');
 await page.locator('#qmsLiftForm [name=controllerModel]').selectOption('MOT 5.5 kW');
 for(const sel of await page.locator('[data-control-pick]').all()) await sel.selectOption({index:1});
@@ -686,7 +686,7 @@ await dupBox.scrollIntoViewIfNeeded();await v250shot('01-user-duplicate-id');
 await target.scrollIntoViewIfNeeded();await target.locator('.access-tools').scrollIntoViewIfNeeded();await v250shot('02-user-copy-access-history');
 // old-request colours
 const reqForm=(await h.rpc('user','getSupportWorkspace',[{category:'commissioning'}])).forms.commissioning;
-for(let i=0;i<2;i++)await sequential(()=>h.rpc('user','createSupportRequest',[{category:'commissioning',formRevision:reqForm.revision,mutationId:crypto.randomUUID(),values:withModel(Object.fromEntries(reqForm.fields.filter(f=>!f.dependsOn).map(f=>[f.id,f.id==='problem_category'?'Encoder problem':f.type==='multi'?f.options.slice(0,1):f.type==='date'?'2026-11-15':f.type==='number'?'1200':f.type==='checkbox'?(f.options?.length?[]:false):f.options?.[0]||('Aged request '+(i+1))])))}]));
+for(let i=0;i<2;i++)await sequential(()=>h.rpc('user','createSupportRequest',[{category:'commissioning',formRevision:reqForm.revision,mutationId:crypto.randomUUID(),values:withModel(Object.fromEntries(reqForm.fields.filter(f=>!f.dependsOn).map(f=>[f.id,f.id==='problem_category'?'Vibration':f.type==='multi'?f.options.slice(0,1):f.type==='date'?'2026-11-15':f.type==='number'?'1200':f.type==='checkbox'?(f.options?.length?[]:false):f.options?.[0]||('Aged request '+(i+1))])))}]));
 const open=(await sequential(()=>h.db.query("select id from public.wlf_requests where category='commissioning' and status<>'Solved' and deleted_at is null order by created_at desc limit 2"))).rows;
 assert(open.length>=2,'two open commissioning requests');
 await sequential(()=>h.db.query("update public.wlf_requests set created_at=now()-interval '4 days' where id=$1",[open[0].id]));
@@ -794,14 +794,14 @@ await page.locator('#supportRequestForm [name=problem_category]').selectOption('
 await page.locator('.wlf-dependent[data-dep-name=problem_sub] .wlf-pick').click();await page.locator('#wlfPicker[open] .wlf-picker-search').fill('err20');
 assert.equal(await page.locator('#wlfPicker [data-pick]:visible').count(),14);await v252shot('02-subcategory-popup');
 await page.locator('#wlfPicker [data-pick="Err20 · Sub 5"]').click();assert.equal(await page.locator('.wlf-dependent[data-dep-name=problem_sub] .wlf-pick').innerText(),'Err20 · Sub 5');
-await page.locator('#supportRequestForm [name=problem_category]').selectOption('Encoder problem');assert.equal(await page.locator('.wlf-dependent[data-dep-name=problem_sub]').isHidden(),true);
+await page.locator('#supportRequestForm [name=problem_category]').selectOption('Vibration');assert.equal(await page.locator('.wlf-dependent[data-dep-name=problem_sub]').isHidden(),true);
 await page.locator('#supportRequestForm [name=problem_category]').selectOption('AVR related issue');
 await page.locator('#supportRequestForm [type=submit]').click();await page.locator('#wlfPicker[open]').waitFor();await page.locator('#wlfPicker [data-pick="40 KVA"]').click();
 await page.locator('#supportRequestForm [type=submit]').click();await page.locator('#supportDetail h3').filter({hasText:/-252-/}).waitFor();
 assert.deepEqual((await sequential(()=>h.db.query("select values->>'problem_category' c, values->>'problem_sub' s from public.wlf_requests where values->>'project'='Subcat Tower'"))).rows[0],{c:'AVR related issue',s:'40 KVA'});
 // Super Admin edits the lists
 await page.locator('#supportHome').click();await page.locator('[data-support-category="commissioning"]').click();await page.locator('#manageSupportFields').click();
-await page.locator('.schema-sublists[data-depends-on=problem_category]').waitFor();assert.equal(await page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist').count(),6);assert.equal(await page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist').filter({hasText:'MOTCUBE drive error'}).count(),1,'v2.5.8: MOTCUBE list is editable by Super Admin');
+await page.locator('.schema-sublists[data-depends-on=problem_category]').waitFor();assert.equal(await page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist').count(),21,'6 plain lists + 15 brand-wise lists (v2.8.1)');assert.equal(await page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist summary').filter({hasText:'COP display issue · for NICE3000+'}).count(),1);assert.equal(await page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist').filter({hasText:'MOTCUBE drive error'}).count(),1,'v2.5.8: MOTCUBE list is editable by Super Admin');
 const avrList=page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist').filter({hasText:'AVR related issue'});await avrList.locator('summary').click();
 await avrList.locator('textarea').fill('15 KVA\n20 KVA\n150 KVA');
 await page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist-new').focus();await page.locator('.schema-sublists[data-depends-on=problem_category] .schema-sublist-new').selectOption('UPS related problem');await page.locator('.schema-sublists[data-depends-on=problem_category] [data-wlf-field="add-list"]').click();
@@ -813,7 +813,7 @@ assert.deepEqual(savedSub.optionMap['AVR related issue'],['15 KVA','20 KVA','150
 // forwarded to me
 await sequential(()=>h.db.query("update public.wlf_profiles set permissions=array(select distinct unnest(permissions||array['support:commissioning:request'])) where id in ($1,$2)",[IDS.rni,IDS.rni2]));
 const fwForm=(await sequential(()=>h.rpc('user','getSupportWorkspace',[{category:'commissioning'}]))).forms.commissioning;
-let fw=(await sequential(()=>h.rpc('user','createSupportRequest',[{category:'commissioning',formRevision:fwForm.revision,mutationId:crypto.randomUUID(),values:withModel(Object.fromEntries(fwForm.fields.filter(f=>!f.dependsOn&&!f.autoFill).map(f=>[f.id,f.id==='problem_category'?'Encoder problem':f.id==='project'?'Forward Plaza':f.type==='date'?'2026-11-17':f.type==='number'?'77':f.type==='checkbox'?(f.options?.length?[]:false):f.type==='multi'?f.options.slice(0,1):f.options?.[0]||'Forward test'])))}]))).ticket;
+let fw=(await sequential(()=>h.rpc('user','createSupportRequest',[{category:'commissioning',formRevision:fwForm.revision,mutationId:crypto.randomUUID(),values:withModel(Object.fromEntries(fwForm.fields.filter(f=>!f.dependsOn&&!f.autoFill).map(f=>[f.id,f.id==='problem_category'?'Vibration':f.id==='project'?'Forward Plaza':f.type==='date'?'2026-11-17':f.type==='number'?'77':f.type==='checkbox'?(f.options?.length?[]:false):f.type==='multi'?f.options.slice(0,1):f.options?.[0]||'Forward test'])))}]))).ticket;
 fw=(await sequential(()=>h.rpc('rni','transitionSupportRequest',[{id:fw.id,revision:fw.revision,action:'receive',mutationId:crypto.randomUUID()}]))).ticket;
 fw=(await sequential(()=>h.rpc('rni','transitionSupportRequest',[{id:fw.id,revision:fw.revision,action:'forward',to:'rni2@example.test',comment:'Please check the encoder wiring',mutationId:crypto.randomUUID()}]))).ticket;
 await logout();await login('rni2');await tab('account');
@@ -853,7 +853,7 @@ await page.locator('.ann-admin-item').filter({hasText:'Site safety week'}).waitF
 await v253shot('01-announcement-admin');
 // Recycle bin: things deleted elsewhere wait here
 const binForm=(await sequential(()=>h.rpc('user','getSupportWorkspace',[{category:'commissioning'}]))).forms.commissioning;
-const binReq=(await sequential(()=>h.rpc('user','createSupportRequest',[{category:'commissioning',formRevision:binForm.revision,mutationId:crypto.randomUUID(),values:withModel(Object.fromEntries(binForm.fields.filter(f=>!f.dependsOn&&!f.autoFill).map(f=>[f.id,f.id==='problem_category'?'Encoder problem':f.id==='project'?'Bin Tower':f.type==='date'?'2026-11-17':f.type==='number'?'77':f.type==='checkbox'?(f.options?.length?[]:false):f.type==='multi'?f.options.slice(0,1):f.options?.[0]||'Bin test'])))}]))).ticket;
+const binReq=(await sequential(()=>h.rpc('user','createSupportRequest',[{category:'commissioning',formRevision:binForm.revision,mutationId:crypto.randomUUID(),values:withModel(Object.fromEntries(binForm.fields.filter(f=>!f.dependsOn&&!f.autoFill).map(f=>[f.id,f.id==='problem_category'?'Vibration':f.id==='project'?'Bin Tower':f.type==='date'?'2026-11-17':f.type==='number'?'77':f.type==='checkbox'?(f.options?.length?[]:false):f.type==='multi'?f.options.slice(0,1):f.options?.[0]||'Bin test'])))}]))).ticket;
 await sequential(()=>h.rpc('sa','deleteSupportRequest',[{id:binReq.id,revision:binReq.revision,mutationId:crypto.randomUUID()}]));
 const binCat=(await sequential(()=>h.rpc('sa','getDocuments'))).categories[0];
 const binDoc=await sequential(()=>h.rpc('sa','saveDocument',[{category:binCat.id,name:'Bin manual',url:'https://drive.google.com/file/d/bin/view',extra:{}}]));
@@ -1579,7 +1579,7 @@ fs.mkdirSync('test-results/v265',{recursive:true});
 {const shot=async(name,full)=>{await page.screenshot({path:'test-results/v265/'+name+'.png',fullPage:!!full});};
  const form='#qmsLiftForm ';
  const basics=async(id,system)=>{await tab('qms');await page.locator('#qmsTabInput').click();await page.locator(form).waitFor();
-  await page.locator(form+'[name=liftId]').fill(id);await page.locator(form+'[name=project]').fill('Paid Tower');await page.locator(form+'[name=deliveryDate]').fill('2026-11-27');await page.locator(form+'[name=address]').fill('Mirpur');await page.locator(form+'[name=motorType]').selectOption('Gearless');await page.locator(form+'[name=liftType]').selectOption('Passenger');
+  await page.locator(form+'[name=liftId]').fill(id);await page.locator(form+'[name=project]').fill('Paid Tower');await page.locator(form+'[name=deliveryDate]').fill('2026-11-27');await page.locator(form+'[name=panelBy]').fill('Panel Maker');await page.locator(form+'[name=address]').fill('Mirpur');await page.locator(form+'[name=motorType]').selectOption('Gearless');await page.locator(form+'[name=liftType]').selectOption('Passenger');
   await page.locator(form+'[name=system]').selectOption(system);await page.locator(form+'[name=controllerModel]').selectOption({index:1});
   for(const sel of await page.locator('[data-control-pick]').all()) await sel.selectOption({index:1});
   await page.locator(form+'[name=avrModel]').selectOption('N/A');
@@ -1770,6 +1770,7 @@ fs.mkdirSync('test-results/v267',{recursive:true});
  assert.equal(await page.locator('#qmsLiftForm [name=sl-drive]').inputValue(),'','stored serials are not sent to the form');
  assert.equal(await page.locator('#qmsLiftForm [name=sl-drive]').getAttribute('required'),null);
  await page.locator('#qmsLiftForm [name=project]').fill('AVR Tower 3');
+ await page.locator('#qmsLiftForm [name=panelBy]').fill('Panel Maker');
  {const o=page.locator('#qmsLiftForm input[name=other]').first();if(await o.count()&&!(await o.isChecked()))await o.check();if((await page.locator('#qmsLiftForm [data-paid-chip]').count())&&(await page.locator('#qmsLiftForm [data-paid-chip].on').count())===0)await pickNA();}
  {const b=page.locator('#qmsLiftForm [type=submit]');await b.scrollIntoViewIfNeeded();await b.focus();await page.waitForTimeout(200);await b.click();}
  await page.locator('.hw-out h3').filter({hasText:'AVR Tower 3'}).waitFor().catch(async e=>{throw Error('QMS-EDIT-DIAG status=['+(await page.locator('#qmsLiftStatus').innerText().catch(()=>'?'))+'] paidOn='+(await page.locator('#qmsLiftForm [data-paid-chip].on').count())+' chips='+(await page.locator('#qmsLiftForm [data-paid-chip]').count()));});
@@ -1828,7 +1829,7 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  {const [d]=await Promise.all([page.waitForEvent('download',{timeout:60000}),page.locator('#qrSave').click()]);assert.match(d.suggestedFilename(),/^QR-V7-1\.png$/);await d.saveAs('test-results/v268/QR-V7-1.png');
   assert.equal(fs.readFileSync('test-results/v268/QR-V7-1.png').subarray(1,4).toString(),'PNG');
   if(canDecode){const txt=execFileSync('python3',['test-results/v268/decode.py','test-results/v268/QR-V7-1.png']).toString();
-   assert.match(txt,/^WLF QMS\nLift ID: V7-1\nProject: AVR Tower 3\nController: MOT 7\.5 kW\n/);assert.match(txt,/AVR: 30 KVA/);assert.ok(!/http|#qms/.test(txt),'v2.6.9: the QR text has no link');assert.ok(!/D-267|AV-700|BAT-1/.test(txt),'scanned text has no serial number');}}
+   assert.match(txt,/^WLF QMS\nSerial no: \d{10}\nLift ID: V7-1\nProject: AVR Tower 3\nProduction date: 24 Nov 2026\nControl panel created by: Panel Maker\nController: MOT 7\.5 kW\n/);assert.match(txt,/AVR: 30 KVA/);assert.ok(!/http|#qms/.test(txt),'v2.6.9: the QR text has no link');assert.ok(!/D-267|AV-700|BAT-1/.test(txt),'scanned text has no serial number');}}
  if(canDecode){await page.locator('#hwQrImg svg').screenshot({path:'test-results/v268/qr-screen.png'});
   assert.match(execFileSync('python3',['test-results/v268/decode.py','test-results/v268/qr-screen.png']).toString(),/Lift ID: V7-1/,'the QR on the screen can be scanned');}
  {const [pop]=await Promise.all([page.waitForEvent('popup',{timeout:15000}),page.locator('#qrPrint').click()]);await pop.waitForLoadState();assert.ok((await pop.content()).includes('V7-1'));await pop.close();}
@@ -1941,14 +1942,14 @@ fs.mkdirSync('test-results/v268',{recursive:true});
 {const shot=async(name)=>{fs.mkdirSync('test-results/v272',{recursive:true});await page.screenshot({path:'test-results/v272/'+name+'.png'});};
  await tab('storage');await page.locator('#wlfSystemTable').waitFor({timeout:30000});
  const sys=async()=>(await page.locator('#wlfSystemTable tbody tr').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
- {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 2\.8\.0/);assert.match(rows[1],/Database 2\.8\.0/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 2\.8\.0/);}
+ {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 2\.8\.1/);assert.match(rows[1],/Database 2\.8\.1/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 2\.8\.1/);}
  await page.locator('#wlfSystemCard').scrollIntoViewIfNeeded();await shot('01-system-status-ok');
- globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v2\.8\.0 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
+ globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v2\.8\.1 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
  await shot('02-system-status-edge-old');globalThis.edgeVersion='';
  // a page error reaches the log with page, account and version; only the Super Admin sees it
  await page.evaluate(()=>WlfReportError('E2E sample error: cannot read x','at test.js:1:1'));await page.waitForTimeout(500);
  await page.locator('#wlfErrorRefresh').click();await page.locator('#wlfErrorTable').waitFor();
- {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/2\.8\.0/);}
+ {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/2\.8\.1/);}
  await page.locator('#wlfErrorCard').scrollIntoViewIfNeeded();await shot('03-error-log');
  page.once('dialog',d=>d.accept());await page.locator('#wlfErrorClear').click();await page.waitForFunction(()=>/No errors in the last 7 days/.test(document.querySelector('#wlfErrorList').innerText));
  // monthly Excel backup by hand: file named by month, own folder per module, never clears
@@ -2119,6 +2120,33 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  await page.locator('#submitSupportRequest').click();
  await page.locator('#supportDetail .support-status').filter({hasText:/^Pending$/}).waitFor();
  assert.match(await page.locator('#supportDetail').innerText(),/Resubmitted/);await shot('05-resubmitted-desktop');
+ // v2.8.1: the sub-category list follows the Control System Brand
+ {fs.mkdirSync('test-results/v281',{recursive:true});
+  await page.locator('#newSupportRequest').click();await page.locator('#supportRequestForm').waitFor();
+  const F='#supportRequestForm ';
+  await page.locator(F+'[name=controller]').selectOption('MOT');
+  const sub=page.locator(F+'.wlf-dependent[data-dep-name=problem_sub]');
+  await page.locator(F+'[name=problem_category]').selectOption('COP display issue');
+  if(!(await page.locator('#wlfPicker[open]').count()))await sub.locator('.wlf-pick').click();
+  await page.locator('#wlfPicker[open]').waitFor();
+  assert.deepEqual(await page.locator('#wlfPicker [data-pick]').allInnerTexts(),['7" TFT PICTURE','8" TFT VIDEO','RGB LCD','RED DOT MATRIX']);
+  assert.match(await page.locator('#wlfPicker .note').innerText(),/COP display issue · MOT/);
+  await page.screenshot({path:'test-results/v281/01-cop-mot-popup-desktop.png'});
+  await page.locator('#wlfPicker [data-pick="RGB LCD"]').click();
+  await page.locator(F+'[name=controller]').selectOption('NICE3000+');
+  if(await page.locator('#wlfPicker[open]').count())await page.locator('#wlfPicker [data-picker-close]').click();
+  assert.equal(await page.locator(F+'[name=problem_sub]').inputValue(),'','the MOT item is cleared when the brand changes');
+  await sub.locator('.wlf-pick').click();
+  await page.locator('#wlfPicker[open]').filter({hasText:'TFT VIDEO-M618S'}).waitFor();
+  assert.deepEqual(await page.locator('#wlfPicker [data-pick]').allInnerTexts(),['TFT PICTURE-T647S','TFT VIDEO-M618S'],'NICE3000+ items after the brand changes');
+  {const vp=page.viewportSize();await page.setViewportSize({width:390,height:844});await page.evaluate(()=>setAppearance('dark'));await page.waitForTimeout(300);
+   await page.screenshot({path:'test-results/v281/02-cop-nice-popup-390-dark.png'});
+   await page.evaluate(()=>setAppearance('light'));await page.setViewportSize(vp);}
+  await page.locator('#wlfPicker [data-pick="TFT VIDEO-M618S"]').click();
+  assert.equal(await page.locator(F+'[name=problem_sub]').inputValue(),'TFT VIDEO-M618S');
+  await page.locator(F+'[name=problem_category]').selectOption('Vibration');
+  assert.equal(await page.locator(F+'.wlf-dependent[data-dep-name=problem_sub]').isHidden(),true,'no list for Vibration');
+  await page.locator('#closeSupportForm').click();}
  // QMS: an account that may only see saved lifts gets no Input tab
  await sequential(()=>h.db.query("update public.wlf_profiles set permissions=array_remove(array(select distinct unnest(permissions||array['qms:view'])),'qms:components') where id=$1",[IDS.admin]));
  await logout();await login('admin');await tab('qms');await page.locator('#qmsTabData').waitFor();

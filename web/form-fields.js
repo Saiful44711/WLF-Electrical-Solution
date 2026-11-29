@@ -34,10 +34,11 @@ const WlfFields = (() => {
     const input=' id="'+inputId+'" name="'+inputName+'"'+(field.required?' required':'');
     const details=field.help?'<details class="field-help"><summary>Help</summary><p>'+h(field.help)+'</p></details>':'';
     // v2.5.2: sub-category list that depends on another field (e.g. Problem Category). Chosen in a popup.
+    // v2.8.1: a list can also follow the Control System Brand (key "Category||Brand").
     if (field.dependsOn) {
-      const list=((field.optionMap||{})[String(all?.[field.dependsOn]??'')])||[];
+      const list=depList(field.optionMap,String(all?.[field.dependsOn]??''),String(all?.controller??''));
       const cur=list.includes(value)?value:'';
-      return '<div class="field wlf-dependent" data-depends-on="'+h(field.dependsOn)+'" data-dep-name="'+inputName+'" data-dep-label="'+h(field.label)+'" data-option-map="'+h(JSON.stringify(field.optionMap||{}))+'"'+(list.length?'':' hidden')+'>'+
+      return '<div class="field wlf-dependent" data-depends-on="'+h(field.dependsOn)+'" data-dep-name="'+inputName+'" data-dep-label="'+h(field.label)+'" data-option-map="'+h(JSON.stringify(field.optionMap||{}))+'"'+(Object.keys(field.optionMap||{}).some(k=>k.includes('||'))?' data-also-on="controller"':'')+(list.length?'':' hidden')+'>'+
         '<label for="'+inputId+'">'+h(field.label)+' *</label><input type="hidden" name="'+inputName+'" value="'+h(cur)+'">'+
         '<button type="button" class="wlf-pick" id="'+inputId+'" data-pick-for="'+inputName+'" aria-haspopup="dialog">'+(cur?h(cur):'Choose…')+'</button>'+details+'</div>';
     }
@@ -118,7 +119,7 @@ const WlfFields = (() => {
       '<div class="engineering-actions"><select class="schema-sublist-new" aria-label="Add a list for"><option value="">Add a list for…</option></select><button type="button" class="btn ghost" data-wlf-field="add-list">+ Add list</button></div></div>';
   }
   function subList(key,items) {
-    return '<details class="schema-sublist"><summary>'+h(key)+' <small>('+items.length+')</small></summary><textarea class="schema-sublist-items" data-key="'+h(key)+'" rows="8">'+h(items.join('\n'))+'</textarea></details>';
+    return '<details class="schema-sublist"><summary>'+h(key.replace('||',' · for '))+' <small>('+items.length+')</small></summary><textarea class="schema-sublist-items" data-key="'+h(key)+'" rows="8">'+h(items.join('\n'))+'</textarea></details>';
   }
   function row(field) {
     return '<fieldset class="schema-field" data-field-id="'+h(field.id)+'"'+(field.dependsOn?' data-depends-on="'+h(field.dependsOn)+'"':'')+'><legend>Form field</legend>'+
@@ -186,19 +187,28 @@ const WlfFields = (() => {
   // v2.5.2: show/hide the sub-category when its parent changes; open the popup straight away when there is a list.
   document.addEventListener('change',event=>{
     const t=event.target, form=t&&t.name&&t.closest('form'); if(!form) return;
-    form.querySelectorAll('.wlf-dependent[data-depends-on="'+CSS.escape(t.name)+'"]').forEach(holder=>{
-      const list=JSON.parse(holder.dataset.optionMap||'{}')[t.value]||[], input=holder.querySelector('input[type=hidden]'), btn=holder.querySelector('.wlf-pick');
+    form.querySelectorAll('.wlf-dependent[data-depends-on="'+CSS.escape(t.name)+'"],.wlf-dependent[data-also-on="'+CSS.escape(t.name)+'"]').forEach(holder=>{
+      const list=holderList(holder), input=holder.querySelector('input[type=hidden]'), btn=holder.querySelector('.wlf-pick'), was=input.value;
       holder.hidden=!list.length; if(!list.includes(input.value)){input.value='';btn.textContent='Choose…';}
-      if(list.length&&event.isTrusted) openPicker(holder);
+      if(list.length&&event.isTrusted&&(holder.dataset.dependsOn===t.name||was!==input.value)) openPicker(holder);
     });
   });
+  /* the list for the chosen parent value; a brand-wise list ("Category||Brand") is used when there is no plain list */
+  function depList(map,parentValue,brand) {
+    map=map||{};
+    return map[parentValue]||map[parentValue+'||'+brand]||[];
+  }
+  function holderList(holder) {
+    const form=holder.closest('form'), parent=form&&form.querySelector('[name="'+CSS.escape(holder.dataset.dependsOn)+'"]'), brand=form&&form.querySelector('[name="controller"]');
+    return depList(JSON.parse(holder.dataset.optionMap||'{}'),parent?parent.value:'',brand?brand.value:'');
+  }
   function openPicker(holder) {
     const form=holder.closest('form'), parent=form&&form.querySelector('[name="'+CSS.escape(holder.dataset.dependsOn)+'"]');
-    const list=JSON.parse(holder.dataset.optionMap||'{}')[parent?parent.value:'']||[]; if(!list.length) return;
+    const list=holderList(holder); if(!list.length) return;
     let dlg=document.getElementById('wlfPicker');
     if(!dlg){dlg=document.createElement('dialog');dlg.id='wlfPicker';dlg.className='wlf-picker';document.body.appendChild(dlg);}
     dlg.innerHTML='<div class="wlf-picker-head"><h3 id="wlfPickerTitle">'+h(holder.dataset.depLabel)+'</h3><button type="button" class="tb-close" data-picker-close aria-label="Close">×</button></div>'+
-      '<p class="note">'+h(parent.value)+' · '+list.length+' item(s)</p><input type="search" class="wlf-picker-search" placeholder="Search…" aria-label="Search '+h(holder.dataset.depLabel)+'">'+
+      '<p class="note">'+h(parent.value)+(Object.keys(JSON.parse(holder.dataset.optionMap||'{}')).some(k=>k.includes('||'))&&form.querySelector('[name="controller"]')?' · '+h(form.querySelector('[name="controller"]').value):'')+' · '+list.length+' item(s)</p><input type="search" class="wlf-picker-search" placeholder="Search…" aria-label="Search '+h(holder.dataset.depLabel)+'">'+
       '<div class="wlf-picker-list" role="listbox" aria-labelledby="wlfPickerTitle">'+list.map(x=>'<button type="button" role="option" data-pick="'+h(x)+'">'+h(x)+'</button>').join('')+'</div>';
     dlg.setAttribute('aria-labelledby','wlfPickerTitle');
     const search=dlg.querySelector('.wlf-picker-search');

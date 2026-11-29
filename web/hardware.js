@@ -421,12 +421,12 @@ const WlfHardware = (() => {
   const savedPaidGroups = parts => [...new Set(parts.filter(p => p.section === 'paid').map(p => p.grp || p.hardware))];
 
   function newDraft() { return {id: crypto.randomUUID(), revision: 0, liftId: '', project: '', address: '', deliveryDate: '', motorType: '', liftType: '',
-    system: '', controllerModel: '', serials: {}, selection: null, parts: [], pick: {}, specialNote: '', extra: {}}; }
+    system: '', controllerModel: '', serials: {}, selection: null, parts: [], pick: {}, specialNote: '', extra: {}, panelBy: ''}; }
 
   function draftFromRecord(rec) {
     const d = {...newDraft(), id: rec.id, revision: rec.revision, liftId: rec.liftId, project: rec.project, address: rec.address || '', deliveryDate: rec.deliveryDate || '',
       motorType: rec.motorType || '', liftType: rec.liftType || '', system: rec.system, controllerModel: rec.controllerModel,
-      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}};
+      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}, panelBy: rec.panelBy || ''};
     if (rec.extra?.paidNa) d.pickPaid = ['N/A'];
     return d;
   }
@@ -555,6 +555,7 @@ const WlfHardware = (() => {
         <label>Project name *<input name="project" required maxlength="180" value="${h(d.project)}"></label>
         <label>Address *<input name="address" required maxlength="240" value="${h(d.address)}"></label>
         <label>Production date *<input type="date" name="deliveryDate" required value="${h(d.deliveryDate)}"></label>
+        <label>Control panel created by *<input name="panelBy" maxlength="120" required value="${h(d.panelBy)}" placeholder="Name of the person who made the panel"></label>
         <label>Motor type *<select name="motorType" required>${optionList(['Gearless', 'Gear'], d.motorType, 'Select…')}</select></label>
         <label>Lift type *<select name="liftType" required>${optionList(['Passenger', 'Cargo'], d.liftType, 'Select…')}</select></label></div>`)}
       ${sec('2 · Motor selection (same inputs as Component Selection)', motorBlock() + '<div id="hwSuggest">' + suggestHtml() + '</div>')}
@@ -663,7 +664,7 @@ const WlfHardware = (() => {
     const f = el('qmsLiftForm');
     if (!f) return;
     const v = name => (f.elements[name]?.value ?? '').trim();
-    Object.assign(draft, {liftId: v('liftId'), project: v('project'), address: v('address'), deliveryDate: v('deliveryDate'),
+    Object.assign(draft, {liftId: v('liftId'), project: v('project'), address: v('address'), deliveryDate: v('deliveryDate'), panelBy: v('panelBy'),
       motorType: v('motorType'), liftType: v('liftType'), system: v('system'), controllerModel: v('controllerModel')});
     draft.serials = Object.fromEntries(SERIALS.map(([k]) => [k, v('sl-' + k)]).filter(x => x[1]));
     f.querySelectorAll('select[name^="control:"]').forEach(s => { draft.pick[s.name] = s.value; });
@@ -712,7 +713,7 @@ const WlfHardware = (() => {
   function savedPopup(title, rec) {
     if (typeof WlfFields === 'undefined' || !WlfFields.savedPopup) return;
     const at = new Date().toLocaleString('en-GB', {timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
-    WlfFields.savedPopup(title, [['Lift ID', rec.liftId], ['Project', rec.project], ['Control system', [rec.system, rec.controllerModel].filter(Boolean).join(' · ')], ['Saved at (Dhaka)', at]]);
+    WlfFields.savedPopup(title, [['QMS serial no.', rec.qmsSerial || '—'], ['Lift ID', rec.liftId], ['Project', rec.project], ['Control system', [rec.system, rec.controllerModel].filter(Boolean).join(' · ')], ['Saved at (Dhaka)', at]]);
   }
 
   /* v2.7.7: take the person to the first missing mandatory field */
@@ -746,7 +747,7 @@ const WlfHardware = (() => {
       const status = el('qmsLiftStatus');
       const button = f.querySelector('[type=submit]');
       try {
-        for (const [k, t] of [['liftId', 'Lift ID'], ['project', 'Project name'], ['address', 'Address'], ['motorType', 'Motor type'], ['liftType', 'Lift type'], ['deliveryDate', 'Production date'], ['system', 'Control system'], ['controllerModel', 'Controller model']])
+        for (const [k, t] of [['liftId', 'Lift ID'], ['project', 'Project name'], ['address', 'Address'], ['motorType', 'Motor type'], ['liftType', 'Lift type'], ['deliveryDate', 'Production date'], ['panelBy', 'Control panel created by'], ['system', 'Control system'], ['controllerModel', 'Controller model']])
           if (!draft[k]) { jumpTo(f.elements[k]); throw new Error('Enter or select: ' + t + '.'); }
         if (!draft.serialsHidden) for (const [k, t] of serialsOf(draft.system)) if (serialRequired(k) && !draft.serials[k]) { jumpTo(f.elements['sl-' + k]); throw new Error('Enter the ' + t + '.'); }
         if (!draft.pick.avrModel) { jumpTo(f.elements.avrModel); throw new Error('Select the AVR model, or N/A if this project has no AVR.'); }
@@ -759,7 +760,7 @@ const WlfHardware = (() => {
         const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, liftId: draft.liftId, project: draft.project, address: draft.address,
           deliveryDate: draft.deliveryDate, motorType: draft.motorType, liftType: draft.liftType, system: draft.system, controllerModel: draft.controllerModel,
           serials: draft.serials, selection: draft.selection, specialNote: draft.specialNote, items,
-          extra: {fields: customValues(f), avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
+          extra: {fields: customValues(f), panelBy: draft.panelBy, avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
         savedPopup(record ? 'Lift record updated' : 'Lift record saved', saved);
         if (record) { showLift(saved, 'Changes saved.'); return; }
         draft = newDraft();
@@ -1033,8 +1034,8 @@ const WlfHardware = (() => {
     const parts = s => rec.parts.filter(p => s.includes(p.section));
     const motor = rec.selection?.categories?.[0];
     const rest = (rec.selection?.categories || []).slice(1);
-    return `<section class="card hw-out"><div class="overview-eyebrow">1 · PROJECT INFORMATION</div>${tbl(['Project', 'Lift ID', 'Address', 'Production date', 'Motor type', 'Lift type'],
-        [[h(rec.project), h(rec.liftId), h(rec.address), h(when(rec.deliveryDate)), h(rec.motorType), h(rec.liftType)]])}</section>
+    return `<section class="card hw-out"><div class="overview-eyebrow">1 · PROJECT INFORMATION</div>${tbl(['QMS serial no.', 'Project', 'Lift ID', 'Address', 'Production date', 'Control panel created by', 'Motor type', 'Lift type'],
+        [[`<b>${h(rec.qmsSerial) || '—'}</b>`, h(rec.project), h(rec.liftId), h(rec.address), h(when(rec.deliveryDate)), h(rec.panelBy) || '—', h(rec.motorType), h(rec.liftType)]])}</section>
       <section class="card hw-out"><div class="overview-eyebrow">2 · SELECTED MOTOR</div>${motor ? `<div class="hw-sub"><table class="tbl hw-table"><tbody>
         ${Object.entries({Capacity: rec.selection.inputs?.capacity, Speed: rec.selection.inputs?.speed, 'Usage type': rec.selection.inputs?.usageType, Roping: rec.selection.inputs?.roping})
           .map(([k, v]) => `<tr><td class="hw-k">${k}</td><td>${h(v)}</td></tr>`).join('')}</tbody></table></div>${motorTables({categories: [motor]})}` : '<p class="note">No motor was recorded.</p>'}
@@ -1068,7 +1069,9 @@ const WlfHardware = (() => {
     const motor = motorItems.find(it => /^motor model$/i.test(String(it.label).trim())) || motorItems.find(it => /model/i.test(String(it.label)));
     const avr = sectionParts('avr')[0];
     return [
-      ['Lift ID', rec.liftId], ['Project', rec.project], ['Controller', rec.controllerModel], ['Motor', motor?.value],
+      ['Serial no', rec.qmsSerial], ['Lift ID', rec.liftId], ['Project', rec.project],
+      ['Production date', /^\d{4}-\d{2}-\d{2}/.test(String(rec.deliveryDate || '')) ? new Date(String(rec.deliveryDate).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'}) : rec.deliveryDate],
+      ['Control panel created by', rec.panelBy], ['Controller', rec.controllerModel], ['Motor', motor?.value],
       ['COP display', names(sectionParts('cop', p => /display/i.test(p.grp || '')))],
       ['LOP display', names(sectionParts('lop'))], ['Transom display', names(sectionParts('transom'))],
       ['AVR', avr ? String(avr.model || '').replace(/^AVR\s*/i, '') : ''],
@@ -1083,7 +1086,7 @@ const WlfHardware = (() => {
     return `<section class="card hw-out" id="hwQr"><div class="overview-eyebrow">QR CODE · CONTROL PANEL LABEL</div>
       <div class="hw-qr"><div class="hw-qr-img" id="hwQrImg">${svg}<div class="hw-qr-brand"><img src="company-logo.png" alt="" width="28"><b>Walton Lift</b></div></div>
         <div><table class="tbl hw-table"><tbody>${qrFacts(rec).map(([k, v]) => `<tr><td class="hw-k">${h(k)}</td><td>${h(dash(v))}</td></tr>`).join('')}</tbody></table>
-          <p class="note">Scan with any phone camera or scanner to read these details. Serial numbers are not in the QR code.</p>
+          <p class="note">Scan with any phone camera, Google Lens or a QR scanner app to read these details (plain text, no sign-in needed). Component serial numbers (Motor SL, Drive SL and others) are not in the QR code.</p>
           <div class="hw-toolbar"><button class="btn" type="button" id="qrSave">Save QR (PNG)</button><button class="btn ghost" type="button" id="qrPrint">Print label</button></div>
           <p class="note overview-status" id="qrStatus" role="status"></p></div></div></section>`;
   }
@@ -1161,8 +1164,8 @@ const WlfHardware = (() => {
     try {
       const data = await rpc('getQmsLifts', [T(), filters]);
       if (run !== qmsRun) return;
-      el('qmsResults').innerHTML = tbl(['Lift ID', 'Project', 'Production date', 'Controller', 'Updated', ''],
-        data.rows.map(r => [`<b>${h(r.liftId)}</b>`, h(r.project), h(when(r.deliveryDate)), h(r.controllerModel), h(when(r.updatedAt)), `<button class="btn ghost" type="button" data-qms-open="${h(r.id)}">Open</button>`]),
+      el('qmsResults').innerHTML = tbl(['Lift ID', 'QMS serial no.', 'Project', 'Production date', 'Controller', 'Updated', ''],
+        data.rows.map(r => [`<b>${h(r.liftId)}</b>`, h(r.qmsSerial || ''), h(r.project), h(when(r.deliveryDate)), h(r.controllerModel), h(when(r.updatedAt)), `<button class="btn ghost" type="button" data-qms-open="${h(r.id)}">Open</button>`]),
         'No lift record matches.');
       status.textContent = message || data.rows.length + ' record(s)' + (data.rows.length >= 60 ? ' (first 60 shown, narrow the search)' : '');
       el('qmsResults').querySelectorAll('[data-qms-open]').forEach(b => b.onclick = async () => {

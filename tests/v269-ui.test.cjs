@@ -34,7 +34,7 @@ test('QR label: no link, Paid feature names included, serials never', () => {
   const src = fs.readFileSync('web/hardware.js', 'utf8');
   assert.ok(!/qrLink|#qms=|followQrLink/.test(src));
   const fn = src.slice(src.indexOf('function qrFacts'), src.indexOf('function qrPanel'));
-  assert.ok(!/serial/i.test(fn));
+  assert.ok(!/\.serials\b|sl-|serialsOf/.test(fn), 'component serial numbers never go into the QR (v2.8.1: only the QMS serial no.)');
   const facts = new Function(fn.slice(0, fn.indexOf('function qrText')) + '; return qrFacts;')();
   const rec = {liftId: 'L-1', project: 'P', controllerModel: 'C', selection: null,
     parts: [{section: 'paid', grp: 'Regenerative drive'}, {section: 'paid', grp: 'Regenerative drive'}, {section: 'paid', grp: 'Fire mode'}]};

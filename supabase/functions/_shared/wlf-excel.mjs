@@ -144,8 +144,8 @@ export function projectSheets(records) {
 export function qmsSheets(records) {
   const lifts=records.map(r=>qmsNormalize(r.lift||r));
   const sheets=[
-    {name:'QMS Lifts',headers:['Lift ID','Project','Address','Production date','Motor type','Lift type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
-      rows:lifts.map(l=>[l.liftId,l.project,l.address,l.deliveryDate,l.motorType,l.liftType,l.system,l.controllerModel,(l.parts.find(p=>p.section==='avr')||{}).model||'',l.createdName,when(l.createdAt),
+    {name:'QMS Lifts',headers:['Lift ID','QMS serial no.','Project','Address','Production date','Control panel created by','Motor type','Lift type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
+      rows:lifts.map(l=>[l.liftId,l.qmsSerial,l.project,l.address,l.deliveryDate,l.panelBy,l.motorType,l.liftType,l.system,l.controllerModel,(l.parts.find(p=>p.section==='avr')||{}).model||'',l.createdName,when(l.createdAt),
         l.updatedName,when(l.updatedAt),l.parts.length,l.specialNote])},
     {name:'QMS Components',headers:['Lift ID','Project','Section','Group','Hardware','Spec','Item code','Item name','Brand','Supplier','Price (BDT)','Serial'],
       rows:lifts.flatMap(l=>l.parts.map(p=>[l.liftId,l.project,hwSections[p.section]||p.section||'',p.grp,p.hardware,p.spec,p.code,p.name,p.brand,p.supplier,
@@ -208,7 +208,7 @@ export function qmsNormalize(l) {
   return {liftId:pick(l.liftId,l.lift_id)||'',project:l.project||'',address:l.address||'',deliveryDate:pick(l.deliveryDate,l.delivery_date)||'',
     motorType:pick(l.motorType,l.motor_type)||'',liftType:pick(l.liftType,l.lift_type)||'',system:l.system||'',
     controllerModel:pick(l.controllerModel,l.controller_model)||'',specialNote:pick(l.specialNote,l.paidNote,l.paid_note)||'',serials:l.serials||{},serialsHidden:!!pick(l.serialsHidden,false),createdAt:pick(l.createdAt,l.created_at)||'',selection:l.selection||null,parts:Array.isArray(l.parts)?l.parts:[],
-    createdName:pick(l.createdName,l.created_name)||'',updatedName:pick(l.updatedName,l.updated_name)||'',updatedAt:pick(l.updatedAt,l.updated_at)||''};
+    qmsSerial:pick(l.qmsSerial,l.qms_serial)||'',panelBy:pick(l.panelBy,l.panel_by)||'',createdName:pick(l.createdName,l.created_name)||'',updatedName:pick(l.updatedName,l.updated_name)||'',updatedAt:pick(l.updatedAt,l.updated_at)||''};
 }
 const qmsSdb=sel=>{
   const it=(sel?.categories||[]).flatMap(c=>c.items||[]).find(x=>/^SDB/i.test(x.label));
@@ -224,10 +224,10 @@ export function qmsTables(raw) {
   const sel=rec.selection, cats=sel?.categories||[];
   const kv=(no,name,sub,rows)=>({no,name,sub,hideHead:true,columns:[{head:'',key:'b',span:3,bold:true},{head:'',key:'spec',span:7}],rows});
   const blocks=[];
-  blocks.push({no:1,name:'Project information',columns:[{head:'Project',key:'project',span:2},{head:'Lift ID',key:'liftId',span:1},{head:'Address',key:'address',span:2},
-    {head:'Delivery',key:'delivery',span:2},{head:'Motor type',key:'motorType',span:1},{head:'Lift type',key:'liftType',span:2}],
-    rows:[{project:rec.project,liftId:rec.liftId,address:rec.address,delivery:qmsDate(rec.deliveryDate),motorType:rec.motorType,liftType:rec.liftType}],
-    flat:()=>[{a:'',b:'Motor type',spec:rec.motorType},{a:'',b:'Lift type',spec:rec.liftType}]});
+  blocks.push({no:1,name:'Project information',columns:[{head:'QMS serial no.',key:'serial',span:1},{head:'Project',key:'project',span:2},{head:'Lift ID',key:'liftId',span:1},{head:'Address',key:'address',span:1},
+    {head:'Production date',key:'delivery',span:1},{head:'Control panel created by',key:'panelBy',span:2},{head:'Motor type',key:'motorType',span:1},{head:'Lift type',key:'liftType',span:1}],
+    rows:[{serial:rec.qmsSerial,project:rec.project,liftId:rec.liftId,address:rec.address,delivery:qmsDate(rec.deliveryDate),panelBy:rec.panelBy,motorType:rec.motorType,liftType:rec.liftType}],
+    flat:()=>[{a:'',b:'QMS serial no.',spec:rec.qmsSerial},{a:'',b:'Control panel created by',spec:rec.panelBy},{a:'',b:'Motor type',spec:rec.motorType},{a:'',b:'Lift type',spec:rec.liftType}]});
   if (cats[0]) {
     const inputs=sel.inputs||{};
     blocks.push(kv(2,'Selected motor','Inputs',[['Capacity',inputs.capacity],['Speed',inputs.speed],['Usage type',inputs.usageType],['Roping',inputs.roping]]

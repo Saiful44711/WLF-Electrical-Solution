@@ -16,7 +16,7 @@ test('QR code: sizes follow the text length, finder squares are in place, long t
 test('QR has no serial number code path', () => {
   const src = require('node:fs').readFileSync('web/hardware.js', 'utf8');
   const fn = src.slice(src.indexOf('function qrFacts'), src.indexOf('function qrPanel'));
-  assert.ok(!/serial/i.test(fn));
+  assert.ok(!/\.serials\b|sl-|serialsOf/.test(fn), 'component serial numbers never go into the QR (v2.8.1: only the QMS serial no.)');
 });
 
 test('QR facts: models are taken from the right parts of the lift', () => {
@@ -27,5 +27,5 @@ test('QR facts: models are taken from the right parts of the lift', () => {
     selection: {categories: [{items: [{label: 'Motor Brand', value: 'Z'}, {label: 'Motor Model', value: 'MCK-100'}]}]},
     parts: [{section: 'cop', grp: 'COP Display', hardware: 'CD-9'}, {section: 'cop', grp: 'COP Button', hardware: 'CB-1'},
       {section: 'lop', hardware: 'LD-3'}, {section: 'transom', hardware: 'TD-2'}, {section: 'avr', model: 'AVR 15 KVA'}]};
-  assert.deepEqual(Object.fromEntries(qrFacts(rec)), {'Lift ID': 'L-1', Project: 'P', Controller: 'NICE 7.5 kW', Motor: 'MCK-100', 'COP display': 'CD-9', 'LOP display': 'LD-3', 'Transom display': 'TD-2', AVR: '15 KVA'});
+  assert.deepEqual(Object.fromEntries(qrFacts(rec)), {'Serial no': undefined, 'Production date': undefined, 'Control panel created by': undefined, 'Lift ID': 'L-1', Project: 'P', Controller: 'NICE 7.5 kW', Motor: 'MCK-100', 'COP display': 'CD-9', 'LOP display': 'LD-3', 'Transom display': 'TD-2', AVR: '15 KVA'});
 });
