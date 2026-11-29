@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.7.8 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="small" style="color:#cfe3ea">WLF Electrical Solution · ডেটাবেস আপডেট (ভার্সন নম্বর 2.7.7-ই থাকবে) · ২৯ নভেম্বর ২০২৬</p>
+  <h1>বড় ডেটাবেসে গতি: শুধু SQL চালাতে হবে</h1>
+  <p>এই আপডেট শুধু Supabase-এর SQL। GitHub আর Edge Function-এ কিছু করতে হবে না, অ্যাপের ভার্সনও বদলায় না।</p>
+</header>
+
+<section id="what"><h2>কী ঠিক হলো</h2><ul>
+<li><b>JIT বন্ধ:</b> PostgreSQL-এর JIT কম্পাইলার বড় ডেটাবেসে Admin Panel-এর প্রতিটি call-এ ১ থেকে ২ সেকেন্ড বাড়তি খরচ করছিল। অ্যাপের এন্ট্রি ফাংশনগুলোতে এখন সেটা বন্ধ। মাপ (বড় নকল ডেটায়): Management dashboard ১.৪৫ সেকেন্ড থেকে ০.০৮ সেকেন্ড।</li>
+<li><b>Admin Panel-এর QMS insights:</b> প্রতিটি মডেলের জন্য পুরো লিফটের তালিকা আবার পড়া হচ্ছিল, লিফট বাড়লে এটা দ্রুত ধীর হতো। এখন একবারেই হয়। ৫,০০০ লিফট × ৪০ পার্টসে ২৪ সেকেন্ড থেকে প্রায় ৩.৫ সেকেন্ড। ফলাফল পুরোনো query-র সঙ্গে হুবহু মেলানো হয়েছে (প্রতি মডেলে ৩০০ সাইটের সীমাসহ)।</li>
+</ul>
+<div class="attention">কোনো feature, অনুমতি বা ফলাফল বদলায়নি।</div></section>
+
+<section id="steps"><h2>যা করতে হবে</h2>
+<ol>
+<li>Supabase Dashboard → প্রজেক্ট → বাঁ পাশে <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>প্যাকেজের <code>UPDATE_V278.sql</code> Notepad-এ খুলে সব কপি করে paste করুন।</li>
+<li><b>Run</b> চাপুন। ফলাফলে <code>v278_ready = true</code> দেখতে হবে।</li>
+<li>অ্যাপে Admin Panel খুলে দেখুন সব আগের মতো আসছে।</li>
+</ol>
+<div class="note">System status-এ তিনটাই 2.7.7 দেখাবে, সেটাই ঠিক।</div></section>
+
+<section id="trouble"><h2>সমস্যা হলে</h2>
+<div class="scroll"><table>
+<tr><th>লক্ষণ</th><th>কারণ</th><th>সমাধান</th></tr>
+<tr><td>"STOP: apply UPDATE_V277.sql first"</td><td>V277 চালানো হয়নি</td><td>আগে V277 চালান</td></tr>
+</table></div></section>
+
+<section id="limits"><h2>যা যাচাই করা যায়নি, আর সীমা</h2><ul>
+<li>সংখ্যাগুলো স্থানীয় Postgres-এ বানানো নকল ডেটায় মাপা। আসল Supabase-এ আলাদা হবে। Supabase-এ JIT আগে থেকেই বন্ধ থাকতে পারে, তাহলে ওই অংশের লাভ আপনি টের পাবেন না। কিন্তু ক্ষতিও নেই।</li>
+<li><b>সীমা:</b> Admin Panel-এর QMS insights প্রতি মডেলের সর্বোচ্চ ৩০০টি লিফটের তালিকা একসঙ্গে পাঠায়। QMS-এ কয়েক হাজার লিফট জমলে এই উত্তরটা কয়েক MB হবে আর কয়েক সেকেন্ড লাগবে। আজকের ডেটায় সমস্যা নেই। হাজার দুয়েক লিফট পেরোলে এটা "প্রয়োজনে খোলা" পদ্ধতিতে বদলাতে হবে (feature বদলায় না, কিন্তু কোড বদলাতে হবে)।</li>
+<li>Technical Support, R&amp;I Team Activity, QMS তালিকা, Damage Demand, Supplier Claim ২০,০০০ ডেটাতেও ০.২ সেকেন্ডের নিচে চলেছে। Excel/Backup ডাউনলোড বড় ডেটায় মাপিনি।</li>
+</ul></section>
+
+<footer>Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>
