@@ -33,14 +33,14 @@ await h.db.exec(fs.readFileSync('supabase/UPDATE_SUPPORT_FORMS_20261107.sql','ut
 await h.db.exec(fs.readFileSync('supabase/UPDATE_DAMAGE_DEMAND_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_WORKSPACE_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_SECTIONS_V230.sql','utf8'));
-await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
+await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V277.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
 await h.db.exec('alter table public.wlf_profiles disable trigger wlf_deletion_guard');
 for(const [name,emp,section] of [['sa','SA-1','R&I Electrical'],['admin','AD-2','Sales'],['rni','RN-3','R&I Electrical'],['rni2','RN-4','R&I Mechanical'],['user','US-5','Commissioning'],['other','OT-6','After Sales'],['pending','PD-7','QM']])await h.db.query('update public.wlf_profiles set employee_id=$2,section=$3 where id=$1',[IDS[name],emp,section]);
 await h.db.query("update public.wlf_profiles set permissions=array['selection','calc:power','calc:speed','calc:travel','calc:motor','calc:traffic','calc:energy','calc:solar','tb:MOT:error','tb:NICE3000+:error','support:commissioning:request','support:aftersales:request','dashboard'] where id=$1",[IDS.admin]);
 await h.db.exec('alter table public.wlf_profiles enable trigger wlf_deletion_guard');
 await h.rpc('other','logAction',['Component Selection','Linked history fixture']);
 const {excelMaintenance,archiveMaintenance}=await import('../supabase/functions/_shared/wlf-excel-edge.mjs');const {reportMaintenance}=await import('../supabase/functions/_shared/wlf-report.mjs');await h.db.query("update public.wlf_profiles set status='Rejected'where id=$1",[IDS.other]);fs.mkdirSync('test-results',{recursive:true});server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');let rel=url.pathname.replace(/^\/wlf\//,'');if(url.pathname==='/wlf/')rel='index.html';if(!url.pathname.startsWith('/wlf/')||rel.includes('..')){res.writeHead(404);res.end();return;}if(rel==='config.js'){res.setHeader('Content-Type','application/javascript');res.end(testConfig);return;}const f=path.join('dist',rel);if(!fs.existsSync(f)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',mime[path.extname(f)]||'text/plain');if(rel==='sw.js'&&shellVersion==='v210'){
- const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-2.7.6-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
+ const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-2.7.7-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
  res.end(rel==='supabase.js'?fs.readFileSync(f,'utf8')+mockRealtime:fs.readFileSync(f));});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
 browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});context=await browser.newContext({viewport:{width:1280,height:900}});await context.addInitScript(()=>{try{if(!localStorage.getItem('wlf-usage-archive'))localStorage.setItem('wlf-usage-archive',String(Date.now()));}catch(_){}});page=await context.newPage();await page.addInitScript(()=>{const open=()=>document.querySelectorAll('#tab-storage details:not([data-forced])').forEach(d=>{d.open=true;d.dataset.forced='1';});new MutationObserver(open).observe(document,{childList:true,subtree:true});});globalThis.consoleErrors=[];page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')globalThis.consoleErrors.push(m.text().slice(0,300));});/* v2.5.1: confirmation popup after each save; count it and press OK */globalThis.savedPopups=[];globalThis.savedLocator=page.locator('#wlfSavedDialog[open]');globalThis.savedHandler=async d=>{globalThis.savedPopups.push(await d.locator('h3').innerText());await d.locator('[data-saved-close]').click();};await page.addLocatorHandler(globalThis.savedLocator,globalThis.savedHandler);globalThis.annSeen=[];globalThis.annLocator=page.locator('#wlfAnnouncePopup[open]');globalThis.annHandler=async d=>{const t=(await d.innerText()).replace(/\s+/g,' ');await page.keyboard.press('Escape');const stillOpen=(await d.count())===1;const box=await d.boundingBox();globalThis.annSeen.push({t,stillOpen,box,vw:page.viewportSize().width});
  if(globalThis.annSeen.length===1){fs.mkdirSync('test-results/v273',{recursive:true});await page.screenshot({path:'test-results/v273/04-announcement-popup.png'});}
@@ -54,7 +54,7 @@ else if(url.pathname==='/functions/v1/wlf-maintenance'){
  if(process.env.WLF_EDGE_DELAY)await new Promise(r=>setTimeout(r,Number(process.env.WLF_EDGE_DELAY)));
  const sql=async(action,payload=p)=>(await h.db.query('select public.wlf_backup_admin($1,$2,$3)result',[action,id,payload])).rows[0].result;
  const excelSql=async(action,payload={})=>sequential(async()=>(await h.db.query('select public.wlf_excel_admin($1,$2,$3) result',[action,id,payload])).rows[0].result);
- if(body.action==='version')data={edge:globalThis.edgeVersion||'2.7.6',driveConfigured:true};
+ if(body.action==='version')data={edge:globalThis.edgeVersion||'2.7.7',driveConfigured:true};
  else if(body.action==='status')data={...await sequential(()=>sql('status')),driveConfigured:true};
  else if(body.action==='excelHistory')data=await excelSql('history');
  else if(body.action==='excelDeleteHistory')data=await excelSql('deleteHistory',p.all?{all:true,confirm:p.confirm}:{id:p.id});
@@ -367,7 +367,7 @@ await page.locator('#supportHardware input[value=true]').check();
 let dialog=page.locator('#wlfDamageDialog');
 await dialog.waitFor();
 assert.deepEqual(await dialog.locator('input').evaluateAll(nodes=>nodes.filter(node=>node.type!=='radio').map(node=>node.name)),
- ['confirmedBy','hwDemManual','itemName','itemCode','itemSpec','quantity']);
+ ['confirmedBy','hwDemManual','supplierName','itemName','itemCode','itemSpec','quantity']);
 assert.equal(await dialog.locator('#hwDemModel').count(),1);
 assert.equal(await dialog.locator('#hwDemSupplier').count(),1);
 assert.ok((await dialog.locator('#hwDemModel option').count())>20,'every catalogue model is listed');
@@ -390,6 +390,13 @@ assert.equal(await page.locator('#supportHardware input[value=false]').isChecked
 await page.locator('#supportHardware input[value=true]').check();
 await dialog.locator('#hwDemManual').check();
 await dialog.locator('[name=itemName]').fill('Main contactor');
+// v2.7.7: a hand-typed demand needs a supplier; the first missing field is focused
+await dialog.locator('[name=quantity]').fill('2');
+await dialog.getByRole('button',{name:'Submit demand',exact:true}).click();
+await dialog.getByText('Select or type the supplier name.').waitFor();
+fs.mkdirSync('test-results/v277',{recursive:true});await page.setViewportSize({width:390,height:844});await page.screenshot({path:'test-results/v277/demand-jump-mobile.png'});await page.setViewportSize({width:1280,height:900});await page.screenshot({path:'test-results/v277/demand-jump-desktop.png'});
+assert.equal(await page.evaluate(()=>document.activeElement&&document.activeElement.name),'supplierName');
+await dialog.locator('[name=supplierName]').fill('Arkel Elektronik');
 await dialog.locator('[name=itemCode]').fill('=1+1');
 await dialog.locator('[name=itemSpec]').fill('24 V DC');
 await dialog.locator('[name=quantity]').fill('1.5');
@@ -915,6 +922,10 @@ await page.locator('.supplier-box').waitFor();
 assert.match(await page.locator('.supplier-box').innerText(),/Supplier Claimed\s*No[\s\S]*Supplier Confirmed\s*No/);
 assert.equal(await page.locator('#supConfirm').count(),0,'Supplier Confirmed cannot be set before Supplier Claim');
 await page.locator('#supClaimOpen').click();
+assert.equal(await page.locator('#supClaimForm [name=supplier]').inputValue(),'Arkel Elektronik','v2.7.7: the demand supplier fills the claim form');
+fs.mkdirSync('test-results/v277',{recursive:true});
+for(const scheme of ['light','dark'])for(const [w,hh,name] of [[1280,900,'desktop'],[390,844,'mobile']]){await page.emulateMedia({colorScheme:scheme});await page.setViewportSize({width:w,height:hh});await page.locator('#supClaimForm').scrollIntoViewIfNeeded();await page.screenshot({path:'test-results/v277/claim-'+name+'-'+scheme+'.png'});}
+await page.emulateMedia({colorScheme:'light'});await page.setViewportSize({width:1280,height:900});
 await page.locator('#supClaimForm [name=supplier]').fill('Arkel Elektronik');await page.locator('#supClaimForm [name=note]').fill('Warranty claim e-mailed');
 await v254shot('03-supplier-claim-form',{phone:true});
 await page.locator('#supClaimForm [type=submit]').click();
@@ -1900,14 +1911,14 @@ fs.mkdirSync('test-results/v268',{recursive:true});
 {const shot=async(name)=>{fs.mkdirSync('test-results/v272',{recursive:true});await page.screenshot({path:'test-results/v272/'+name+'.png'});};
  await tab('storage');await page.locator('#wlfSystemTable').waitFor({timeout:30000});
  const sys=async()=>(await page.locator('#wlfSystemTable tbody tr').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
- {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 2\.7\.6/);assert.match(rows[1],/Database 2\.7\.6/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 2\.7\.6/);}
+ {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 2\.7\.7/);assert.match(rows[1],/Database 2\.7\.7/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 2\.7\.7/);}
  await page.locator('#wlfSystemCard').scrollIntoViewIfNeeded();await shot('01-system-status-ok');
- globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v2\.7\.6 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
+ globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v2\.7\.7 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
  await shot('02-system-status-edge-old');globalThis.edgeVersion='';
  // a page error reaches the log with page, account and version; only the Super Admin sees it
  await page.evaluate(()=>WlfReportError('E2E sample error: cannot read x','at test.js:1:1'));await page.waitForTimeout(500);
  await page.locator('#wlfErrorRefresh').click();await page.locator('#wlfErrorTable').waitFor();
- {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/2\.7\.6/);}
+ {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/2\.7\.7/);}
  await page.locator('#wlfErrorCard').scrollIntoViewIfNeeded();await shot('03-error-log');
  page.once('dialog',d=>d.accept());await page.locator('#wlfErrorClear').click();await page.waitForFunction(()=>/No errors in the last 7 days/.test(document.querySelector('#wlfErrorList').innerText));
  // monthly Excel backup by hand: file named by month, own folder per module, never clears

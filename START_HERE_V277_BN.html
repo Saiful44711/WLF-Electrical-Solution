@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.7.7 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.7.6 → 2.7.7 · ২৯ নভেম্বর ২০২৬</p>
+  <h1>Damage Demand সাপ্লায়ার আর ফাঁকা ঘরে লাফ: deployment নির্দেশিকা</h1>
+  <p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function, (৩) GitHub। শেষে System status কার্ডে তিনটাই 2.7.7 দেখাতে হবে।</p>
+</header>
+
+<section id="what"><h2>কী নতুন</h2><ul>
+<li><b>হাতে লেখা Damage Demand:</b> "Not in the catalogue (type it)" টিক দিলে এখন <b>Supplier name</b> ঘর আসে। ক্যাটালগের সাপ্লায়ারের তালিকা থেকে বেছে নেওয়া যায়, অথবা নতুন নাম টাইপ করা যায়। নাম না দিলে demand যায় না, আর কার্সর ওই ঘরে চলে যায়।</li>
+<li><b>Supplier claim:</b> "Claim Sent to Supplier" চাপলে Supplier name ঘরে demand-এর সাপ্লায়ারের নাম নিজে থেকে বসে থাকে (দরকার হলে বদলানো যায়)। ক্যাটালগ থেকে নেওয়া আর হাতে লেখা, দুই ধরনের demand-এই।</li>
+<li><b>বাধ্যতামূলক ঘর বাদ পড়লে:</b> R&amp;I Team Activity, Technical Support আর QMS Input-এ Submit চাপলে পাতা প্রথম ফাঁকা বাধ্যতামূলক ঘরে স্ক্রল করে যায়, ঘরটা লাল দাগে চিহ্নিত হয় আর কার্সর সেখানে বসে।</li>
+</ul>
+<div class="attention"><b>পুরোনো demand:</b> যেগুলো আগে হাতে লেখা হয়েছিল, তাদের সাপ্লায়ার তখন রাখা হয়নি, তাই ওদের claim ফর্মে নামের ঘর ফাঁকা থাকবে, নিজে লিখতে হবে। নতুন demand থেকে এটা ঠিক থাকবে।</div></section>
+
+<section id="steps"><h2>কী কী করতে হবে (এই ক্রমে)</h2>
+<h3>ধাপ ১: SQL</h3>
+<ol>
+<li>Supabase Dashboard → প্রজেক্ট → বাঁ পাশে <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>প্যাকেজের <code>UPDATE_V277.sql</code> Notepad-এ খুলে সব কপি করে paste করুন।</li>
+<li><b>Run</b> চাপুন। ফলাফলে <code>v277_ready = true</code> দেখতে হবে।</li>
+</ol>
+<h3>ধাপ ২: Edge Function</h3>
+<ol>
+<li><b>Edge Functions</b> → <code>wlf-maintenance</code> → Code-এর সব মুছে প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর সব paste করুন।</li>
+<li><b>Deploy</b> চাপুন। <b>Verify JWT</b> বন্ধ থাকবে। (শুধু ভার্সন নম্বর বদলেছে।)</li>
+</ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol>
+<li>Repository <code>Saiful44711/WLF-Electrical-Solution</code> → <b>Add file</b> → <b>Upload files</b>।</li>
+<li><code>WLF-GitHub-v2.7.7-UPLOAD.zip</code> unzip করে ভেতরের ফোল্ডার ও ফাইলগুলো drag করে দিন → <b>Commit changes</b>। Actions-এ সবুজ টিক পর্যন্ত অপেক্ষা করুন।</li>
+</ol>
+<h3>ধাপ ৪: যাচাই</h3>
+<ol>
+<li>অ্যাপ খুলে Ctrl+F5 (ফোনে অ্যাপ বন্ধ করে আবার খুলুন)।</li>
+<li>Super Admin → System status: তিনটাই <b>2.7.7</b>।</li>
+<li>Technical Support-এর একটা request-এ Raise Damage Demand → "Not in the catalogue" টিক → Supplier name ফাঁকা রেখে Submit: কার্সর Supplier name-এ যাবে। নাম দিয়ে Submit করুন।</li>
+<li>Damage Demand → ওই demand খুলুন → Claim Sent to Supplier: Supplier name আগেই ভরা থাকবে।</li>
+<li>QMS Input-এ Lift ID ফাঁকা রেখে Save চাপুন: কার্সর Lift ID-তে যাবে।</li>
+</ol>
+<div class="attention">SQL আগে, GitHub পরে। SQL না চালালে হাতে লেখা demand-এ সাপ্লায়ার সার্ভারে সংরক্ষিত হবে না আর System status-এ Database লাল দেখাবে।</div>
+</section>
+
+<section id="trouble"><h2>সমস্যা হলে</h2>
+<div class="scroll"><table>
+<tr><th>লক্ষণ</th><th>কারণ</th><th>সমাধান</th></tr>
+<tr><td>SQL চালাতে "STOP: apply UPDATE_V276.sql first"</td><td>V276 চালানো হয়নি</td><td>আগে V276 চালান</td></tr>
+<tr><td>System status-এ Edge Function লাল</td><td>পুরোনো index.ts চলছে</td><td>ধাপ ২ আবার করুন</td></tr>
+<tr><td>Supplier name ঘর আসছে না</td><td>পুরোনো পাতা cache-এ</td><td>Ctrl+F5, বা অ্যাপ বন্ধ করে খুলুন</td></tr>
+</table></div></section>
+
+<section id="limits"><h2>যা এখানে যাচাই করা যায়নি</h2><ul>
+<li>আপনার আসল Supabase আর আসল ফোন/ব্রাউজারে: পরীক্ষা হয়েছে স্থানীয় Postgres আর Chromium-এ (ডেস্কটপ আর মোবাইল মাপ, লাইট আর ডার্ক)।</li>
+<li>Technical Support আর R&amp;I Team Activity ফর্মে ব্রাউজার নিজেই আগে ফাঁকা ঘর ধরে। আমার যোগ করা লাফ বিশেষ করে বাছাই-পপআপ (dropdown picker) ঘর, "Other" নামের ঘর আর QMS-এ কাজ করে। এই দুই ফর্মে আলাদা স্বয়ংক্রিয় পরীক্ষা এখনো নেই; QMS আর Damage Demand-এ আছে।</li>
+<li>GitHub CI।</li>
+</ul></section>
+
+<footer>Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

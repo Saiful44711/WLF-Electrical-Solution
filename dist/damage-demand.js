@@ -95,7 +95,7 @@ const WlfDamage=(()=>{"use strict";const el=id=>document.getElementById(id),h=va
         ${d.supplierConfirmed?`<dt>Supplier Claim goods</dt><dd>${statusBadge(sp.status)}${received?`<small>by ${h(sp.receivedBy)} \xB7 ${h(time(sp.receivedAt))}</small>`:""}${sp.undoAt&&!received?`<small>Received was undone by ${h(sp.undoBy)} \xB7 ${h(time(sp.undoAt))}</small>`:""}</dd>`:""}
       </dl>
       <form id="supClaimForm" class="supplier-form" hidden>
-        <label>Supplier name<input name="supplier" maxlength="120" required autocomplete="off"></label>
+        <label>Supplier name<input name="supplier" maxlength="120" required autocomplete="off" value="${h(d.demandSupplier||"")}"></label>
         <label>Claim date<input name="date" type="date"></label>
         <label>Note (optional)<textarea name="note" maxlength="500" rows="2"></textarea></label>
         <div class="engineering-actions"><button type="submit" class="btn">Save: Claim Sent to Supplier</button>

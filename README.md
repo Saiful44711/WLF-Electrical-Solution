@@ -1,4 +1,11 @@
-# WLF Electrical Solution v2.7.6
+# WLF Electrical Solution v2.7.7
+
+## v2.7.7 Damage Demand supplier and missing-field jump (29 Nov 2026)
+
+- **Damage Demand typed by hand** ("Not in the catalogue"): Supplier name is chosen from the catalogue suppliers or typed, and is saved with the demand.
+- **Supplier claim**: "Supplier name" is filled from the demand's supplier when "Claim Sent to Supplier" is opened (it can still be changed).
+- **Missing mandatory field**: R&I Team Activity, Technical Support and QMS Input scroll to the first missing mandatory field and put the cursor in it.
+- SQL: run `supabase/UPDATE_V277.sql` (after V276). Edge Function: redeploy `wlf-maintenance` (only the version changed).
 
 ## v2.7.6 Total Power and speed (28 Nov 2026)
 

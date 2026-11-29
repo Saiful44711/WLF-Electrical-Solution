@@ -79,6 +79,15 @@ const WlfFields = (() => {
   function inputs(fields,values={},editing=false) {
     return fields.map(field=>control(field,values[field.id],editing,values||{})).join('');
   }
+  /* v2.7.7: scroll to a field that is missing and put the cursor on it (first missing one only) */
+  function jump(node) {
+    if (!node) return;
+    try { node.scrollIntoView({block:'center',behavior:'smooth'}); } catch (_e) { /* old browser */ }
+    try { node.focus({preventScroll:true}); } catch (_e) { /* hidden field */ }
+    node.classList.add('invalid'); node.setAttribute('aria-invalid','true');
+    const clear=()=>{ node.classList.remove('invalid'); node.removeAttribute('aria-invalid'); };
+    node.addEventListener('input',clear,{once:true}); node.addEventListener('change',clear,{once:true});
+  }
   function values(form,fields) {
     const data = new FormData(form);
     return Object.fromEntries(fields.map(f=>{
@@ -86,18 +95,18 @@ const WlfFields = (() => {
       let value=group ? data.getAll(f.id) : f.type==='checkbox' ? data.has(f.id) : data.get(f.id)||'';
       if (f.dependsOn) {
         const holder=form.querySelector('[data-dep-name="'+CSS.escape(f.id)+'"]');
-        if (holder && !holder.hidden && !value) { openPicker(holder); throw Error('Choose the '+f.label+'.'); }
+        if (holder && !holder.hidden && !value) { jump(holder.querySelector('button.wlf-pick')); openPicker(holder); throw Error('Choose the '+f.label+'.'); }
         return [f.id, holder && !holder.hidden ? value : ''];
       }
       const otherOpt=(f.options||[]).find(isOther);
       if (otherOpt && f.type!=='checkbox' || otherOpt && group) {
         const withName=v=>{ if(v!==otherOpt) return v;
           const box=form.querySelector('[data-other-for="'+CSS.escape(f.id)+'"]'), name=(box?.value||'').trim();
-          if (!name) { box?.focus(); throw Error('Write the '+otherBase(otherOpt).toLowerCase()+' name for: '+f.label); }
+          if (!name) { jump(box); throw Error('Write the '+otherBase(otherOpt).toLowerCase()+' name for: '+f.label); }
           return otherBase(otherOpt)+': '+name; };
         value=Array.isArray(value)?value.map(withName):withName(value);
       }
-      if (f.required && (!value || Array.isArray(value)&&!value.length)) throw Error('Required: '+f.label);
+      if (f.required && (!value || Array.isArray(value)&&!value.length)) { jump(form.querySelector('#'+CSS.escape('dynamic-'+f.id))||form.querySelector('[name="'+CSS.escape(f.id)+'"]')); throw Error('Required: '+f.label); }
       return [f.id,value];
     }));
   }
@@ -213,5 +222,5 @@ const WlfFields = (() => {
       '<button type="button" class="btn" data-saved-close autofocus>OK</button></div>';
     try{dlg.showModal();}catch(e){dlg.setAttribute('open','');}
   }
-  return {inputs,values,editor,bind,read,display,option,isOther,savedPopup};
+  return {jump,inputs,values,editor,bind,read,display,option,isOther,savedPopup};
 })();

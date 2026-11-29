@@ -616,7 +616,7 @@ const WlfHardware = (() => {
       seen.add(r.hardware);
       const group = rows.filter(x => x.hardware === r.hardware);
       const id = group.length === 1 ? group[0].id : draft.pick['control:' + r.hardware];
-      if (!id) throw new Error('Select the item for “' + r.hardware + '”.');
+      if (!id) { jumpTo(document.querySelector('#qmsLiftForm [name="control:' + CSS.escape(r.hardware) + '"]')); throw new Error('Select the item for “' + r.hardware + '”.'); }
       items.push({catalogueId: id, section: 'control'});
     }
     const add = (key, section) => { if (draft.pick[key]) items.push({catalogueId: draft.pick[key], section}); };
@@ -632,7 +632,7 @@ const WlfHardware = (() => {
     for (const g of paidGroups(draft.system).filter(x => wanted.has(x.name))) {
       if (g.choose) {
         const id = draft.pickPaidKw?.[g.name] || draft.parts.find(p => p.section === 'paid' && (p.grp || p.hardware) === g.name)?.catalogueId;
-        if (!id || !g.rows.some(r => r.id === id)) throw new Error('Choose the option (kW) for “' + g.name + '”, or switch that paid feature off.');
+        if (!id || !g.rows.some(r => r.id === id)) { jumpTo(document.querySelector('#qmsLiftForm [name="paidkw:' + CSS.escape(g.name) + '"]')); } if (!id || !g.rows.some(r => r.id === id)) throw new Error('Choose the option (kW) for “' + g.name + '”, or switch that paid feature off.');
         items.push({catalogueId: id, section: 'paid'});
       } else g.rows.forEach(r => items.push({catalogueId: r.id, section: 'paid'}));
     }
@@ -645,6 +645,9 @@ const WlfHardware = (() => {
     const at = new Date().toLocaleString('en-GB', {timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false});
     WlfFields.savedPopup(title, [['Lift ID', rec.liftId], ['Project', rec.project], ['Control system', [rec.system, rec.controllerModel].filter(Boolean).join(' · ')], ['Saved at (Dhaka)', at]]);
   }
+
+  /* v2.7.7: take the person to the first missing mandatory field */
+  function jumpTo(node) { if (typeof WlfFields !== 'undefined' && WlfFields.jump) WlfFields.jump(node); }
 
   function bindQmsForm(record, back) {
     const f = el('qmsLiftForm');
@@ -674,8 +677,8 @@ const WlfHardware = (() => {
       const button = f.querySelector('[type=submit]');
       try {
         for (const [k, t] of [['liftId', 'Lift ID'], ['project', 'Project name'], ['address', 'Address'], ['motorType', 'Motor type'], ['liftType', 'Lift type'], ['deliveryDate', 'Delivery date'], ['system', 'Control system'], ['controllerModel', 'Controller model']])
-          if (!draft[k]) throw new Error('Enter or select: ' + t + '.');
-        if (!draft.serialsHidden) for (const [k, t] of serialsOf(draft.system)) if (serialRequired(k) && !draft.serials[k]) throw new Error('Enter the ' + t + '.');
+          if (!draft[k]) { jumpTo(f.elements[k]); throw new Error('Enter or select: ' + t + '.'); }
+        if (!draft.serialsHidden) for (const [k, t] of serialsOf(draft.system)) if (serialRequired(k) && !draft.serials[k]) { jumpTo(f.elements['sl-' + k]); throw new Error('Enter the ' + t + '.'); }
         const items = buildItems();
         button.disabled = true;
         status.textContent = 'Saving…';
@@ -1180,7 +1183,9 @@ const WlfHardware = (() => {
       <label>Supplier name *<select id="hwDemSupplier" name="hwSupplier"><option value="">Select…</option></select></label></div>
       <div id="hwDemSuggest"></div><div id="hwDemList"></div>
       <label class="hw-check"><input type="checkbox" id="hwDemManual" name="hwDemManual"> Not in the catalogue (type it)</label>
-      <div id="hwDemManualBox" hidden><label>Item name *<input name="itemName" maxlength="180"></label>
+      <div id="hwDemManualBox" hidden><label>Supplier name * <small>(choose from the list or type a new one)</small><input name="supplierName" list="hwDemSupplierList" maxlength="120" autocomplete="off"></label>
+        <datalist id="hwDemSupplierList">${[...new Set(CAT.rows.map(r => r.supplier).filter(Boolean))].sort().map(x => `<option value="${h(x)}"></option>`).join('')}</datalist>
+        <label>Item name *<input name="itemName" maxlength="180"></label>
         <div class="review-fields"><label>Item code<input name="itemCode" maxlength="120"></label><label>Item Model/Spec<input name="itemSpec" maxlength="240"></label></div></div></div>`;
     const rowsNow = () => {
       if (!state.model) return [];
@@ -1215,6 +1220,7 @@ const WlfHardware = (() => {
         state.manual = event.target.checked;
         el('hwDemManualBox').hidden = !state.manual;
         for (const n of ['hwDemModel', 'hwDemSupplier']) el(n).disabled = state.manual;
+        el('hwDemModel').closest('.review-fields').style.display = state.manual ? 'none' : '';   /* v2.7.7: one Supplier name box at a time */
         el('hwDemList').hidden = el('hwDemSuggest').hidden = state.manual;
       };
       const first = start ? (controlModels(start)[0] || modelsOf(start)[0]) : '';
@@ -1224,8 +1230,9 @@ const WlfHardware = (() => {
     function read(form) {
       if (state.manual) {
         const f = Object.fromEntries(new FormData(form));
-        if (!String(f.itemName || '').trim()) throw new Error('Enter the item name.');
-        return {manual: 'true', itemName: f.itemName, itemCode: f.itemCode || '', itemSpec: f.itemSpec || ''};
+        if (!String(f.supplierName || '').trim()) { jumpTo(form.elements.supplierName); throw new Error('Select or type the supplier name.'); }
+        if (!String(f.itemName || '').trim()) { jumpTo(form.elements.itemName); throw new Error('Enter the item name.'); }
+        return {manual: 'true', supplierName: String(f.supplierName).trim(), itemName: f.itemName, itemCode: f.itemCode || '', itemSpec: f.itemSpec || ''};
       }
       if (!state.model) throw new Error('Select the component model.');
       if (!state.supplier) throw new Error('Select the supplier name.');
