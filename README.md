@@ -1,4 +1,11 @@
-# WLF Electrical Solution v2.8.1
+# WLF Electrical Solution v2.8.2
+
+## v2.8.2 Permanent QMS serial, test entries, mandatory motor and COP/LOP selection (29 Nov 2026)
+- **Serial belongs to the Lift ID:** a lift deleted (even from the Recycle bin) and entered again with the same Lift ID gets the same serial; no new number is used. A renamed Lift ID keeps its serial.
+- **Test entries:** the tick "This is a test entry" at the top of QMS Input gives no serial number and uses up no number. A lift that already has a serial cannot be turned into a test entry. Test entries show "TEST" in QMS Data and in the QR.
+- **One-time clean-up (UPDATE_V282.sql):** Lift ID 312743 becomes serial (production date) + 2035; every other lift saved so far is marked as a test entry and loses its serial; the next real lift gets 2036. The script stops without changing anything when Lift ID 312743 does not exist.
+- **Mandatory:** section 2 (Capacity, Speed, Usage type, Roping, Motor brand, Motor model, and a chosen motor) and section 4 (LOP model, COP display, COP button, COP faceplate, Transom display, Travelling cable; a box without any item in the Hardware Database stays optional). Save jumps to the first missing box.
+- The 2/4 rules are checked in the app only (not in the database), so an old app version could still save without them.
 
 ## v2.8.1 Brand-wise sub-categories, QMS serial number (29 Nov 2026)
 

@@ -208,7 +208,7 @@ export function qmsNormalize(l) {
   return {liftId:pick(l.liftId,l.lift_id)||'',project:l.project||'',address:l.address||'',deliveryDate:pick(l.deliveryDate,l.delivery_date)||'',
     motorType:pick(l.motorType,l.motor_type)||'',liftType:pick(l.liftType,l.lift_type)||'',system:l.system||'',
     controllerModel:pick(l.controllerModel,l.controller_model)||'',specialNote:pick(l.specialNote,l.paidNote,l.paid_note)||'',serials:l.serials||{},serialsHidden:!!pick(l.serialsHidden,false),createdAt:pick(l.createdAt,l.created_at)||'',selection:l.selection||null,parts:Array.isArray(l.parts)?l.parts:[],
-    qmsSerial:pick(l.qmsSerial,l.qms_serial)||'',panelBy:pick(l.panelBy,l.panel_by)||'',createdName:pick(l.createdName,l.created_name)||'',updatedName:pick(l.updatedName,l.updated_name)||'',updatedAt:pick(l.updatedAt,l.updated_at)||''};
+    qmsSerial:pick(l.qmsSerial,l.qms_serial)||(l.isTest?'TEST ENTRY':''),isTest:!!l.isTest,panelBy:pick(l.panelBy,l.panel_by)||'',createdName:pick(l.createdName,l.created_name)||'',updatedName:pick(l.updatedName,l.updated_name)||'',updatedAt:pick(l.updatedAt,l.updated_at)||''};
 }
 const qmsSdb=sel=>{
   const it=(sel?.categories||[]).flatMap(c=>c.items||[]).find(x=>/^SDB/i.test(x.label));

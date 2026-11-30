@@ -1,6 +1,7 @@
+v2.8.2: run supabase/UPDATE_V282.sql after UPDATE_V281.sql (v282_ready = true, serial_312743 = 261129...2035).
 v2.8.1: run supabase/UPDATE_V281.sql after UPDATE_V280.sql (v281_ready = true).
 v2.8.0: run supabase/UPDATE_V280.sql after UPDATE_V278.sql (v280_ready = true).
-WLF Electrical Solution v2.8.1 - SQL run order
+WLF Electrical Solution v2.8.2 - SQL run order
 
 v2.7.8: run supabase/UPDATE_V278.sql after UPDATE_V277.sql (v278_ready = true). Database only.
 

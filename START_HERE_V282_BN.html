@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.8.2 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.8.1 → 2.8.2 · ২৯ নভেম্বর ২০২৬</p>
+  <h1>স্থায়ী সিরিয়াল, টেস্ট এন্ট্রি ও বাধ্যতামূলক ঘর: deployment নির্দেশিকা</h1>
+  <p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function, (৩) GitHub। শেষে System status কার্ডে তিনটাই 2.8.2 দেখাতে হবে।</p>
+</header>
+
+<section id="what"><h2>কী নতুন</h2><ol>
+<li><b>সিরিয়াল Lift ID-র সাথে স্থায়ী:</b> ভুলে ডিলিট করা (এমনকি Recycle bin থেকেও মুছে ফেলা) lift একই Lift ID দিয়ে আবার এন্ট্রি দিলে আগের সিরিয়ালই ফিরে আসবে, নতুন নম্বর খরচ হবে না।</li>
+<li><b>This is a test entry টিকবক্স:</b> QMS Input-এর একদম উপরে। টিক দিলে সিরিয়াল তৈরি হবে না, কোনো নম্বরও খরচ হবে না। QMS Data-তে ও QR-এ "TEST" দেখাবে। পরে টিক তুলে আসল lift বানালে তখন সিরিয়াল পাবে। সিরিয়াল আছে এমন lift-কে টেস্ট করা যায় না।</li>
+<li><b>এক-বারের পরিষ্কার (SQL চালালে):</b> Lift ID <b>312743</b> স্থায়ীভাবে পাবে <code>2611292035</code>। এখন সেভ করা বাকি সব lift টেস্ট এন্ট্রি হয়ে যাবে এবং তাদের সিরিয়াল সরে যাবে। পরের অরিজিনাল lift পাবে ২০৩৬, তারপর ২০৩৭…</li>
+<li><b>বাধ্যতামূলক:</b> QMS Input-এর ২ নম্বর অংশের (Capacity, Speed, Usage type, Roping, Motor brand, Motor model আর একটা motor বাছা) এবং ৪ নম্বর অংশের (LOP model, COP display, COP button, COP faceplate, Transom display, Travelling cable) সব ঘর ভরতে হবে, না ভরলে Save হবে না, পেজ প্রথম ফাঁকা ঘরে চলে যাবে। Hardware Database-এ যে ঘরের কোনো item-ই নেই, সেটা বাধ্যতামূলক নয়।</li>
+</ol></section>
+
+<section id="steps"><h2>কী কী করতে হবে (এই ক্রমে)</h2>
+<h3>ধাপ ০: আগে দেখে নিন</h3>
+<ol><li>QMS Data খুলে নিশ্চিত হোন যে 312743 নামে lift আছে এবং সেটাই আপনার অরিজিনাল। অন্য কোনো lift অরিজিনাল হলে SQL চালানোর <b>আগে</b> আমাকে জানান, কারণ SQL বাকি সবাইকে টেস্ট করে দেবে।</li>
+<li>312743 না থাকলে SQL নিজেই থেমে যাবে এবং কিছু বদলাবে না।</li></ol>
+<h3>ধাপ ১: SQL</h3>
+<ol>
+<li>Supabase Dashboard → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li><code>UPDATE_V281.sql</code> আগে চালানো না থাকলে আগে সেটা চালান।</li>
+<li>নতুন query-তে <code>UPDATE_V282.sql</code>-এর সব paste করে <b>Run</b>।</li>
+<li>ফলাফলে <code>v282_ready = true</code>, <code>serial_312743</code> = <code>2611292035</code>, <code>serials_given</code> = 1 আর <code>test_entries</code> = বাকি lift সংখ্যা।</li>
+</ol>
+<h3>ধাপ ২: Edge Function</h3>
+<ol><li><b>Edge Functions</b> → <code>wlf-maintenance</code> → Code-এর সব মুছে প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code> paste → <b>Deploy</b> (Verify JWT বন্ধ)।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>Repository → <b>Add file</b> → <b>Upload files</b> → <code>WLF-GitHub-v2.8.2-UPLOAD.zip</code> unzip করে ভেতরের সব ফোল্ডার ও ফাইল drag → <b>Commit changes</b> → Actions সবুজ পর্যন্ত অপেক্ষা।</li></ol>
+<h3>ধাপ ৪: যাচাই</h3>
+<ol>
+<li>Ctrl+F5 (ফোনে অ্যাপ বন্ধ করে আবার খুলুন) → System status: তিনটাই <b>2.8.2</b>।</li>
+<li>QMS Data: 312743-এর সিরিয়াল <code>2611292035</code>; বাকিগুলোতে "TEST"।</li>
+<li>QMS Input: নতুন lift দিন (টিক ছাড়া) → সিরিয়াল ২০৩৬ দিয়ে শেষ হবে।</li>
+<li>টিক দিয়ে আরেকটা দিন → সিরিয়াল নেই। এরপর আবার টিক ছাড়া একটা দিলে ২০৩৭ হবে (টেস্ট নম্বর খরচ করেনি)।</li>
+<li>২ ও ৪ নম্বর অংশের কোনো ঘর ফাঁকা রেখে Save চাপুন → পেজ সেই ঘরে যাবে।</li>
+<li>টেস্ট lift গুলো কাজ শেষে QMS Data → Delete করে Recycle bin থেকেও মুছে দিন।</li>
+</ol>
+</section>
+
+<section id="notes"><h2>জেনে রাখুন</h2><ul>
+<li>Production Date পরে বদলালেও সিরিয়াল বদলায় না। Lift ID বদলালেও সিরিয়াল সাথে যায়।</li>
+<li>পুরোনো lift Edit করে সেভ করতে ২ ও ৪ নম্বর অংশ আর Control panel created by ভরতে হবে।</li>
+<li>Motor list Component Selection-এর তথ্য থেকে আসে। যাঁর Component Selection অ্যাক্সেস নেই, তাঁর motor list ফাঁকা থাকবে এবং Save করতে পারবেন না। QMS Input যাঁদের দেওয়া, তাঁদের Component Selection অ্যাক্সেসও দিন।</li>
+<li>২ ও ৪ নম্বর অংশের বাধ্যতামূলক নিয়ম অ্যাপে আটকায়, ডাটাবেসে নয়। অ্যাপের পুরোনো ভার্সন চালানো ফোন থেকে এই ঘর ছাড়াই Save হতে পারে। তাই সবাইকে Ctrl+F5 / অ্যাপ রিফ্রেশ করতে বলুন।</li>
+<li>QMS backup থেকে restore করা lift আপনা-আপনি সিরিয়াল পায় না; একবার Edit করে Save দিলে পায়।</li>
+</ul></section>
+
+<section id="trouble"><h2>সমস্যা হলে</h2>
+<div class="scroll"><table>
+<tr><th>লক্ষণ</th><th>কারণ</th><th>সমাধান</th></tr>
+<tr><td>"STOP: apply UPDATE_V281.sql first"</td><td>V281 চালানো হয়নি</td><td>আগে V281 চালান</td></tr>
+<tr><td>"STOP: Lift ID 312743 was not found"</td><td>312743 নামে lift নেই</td><td>আমাকে জানান, কিছু বদলায়নি</td></tr>
+<tr><td>"cannot be a test entry"</td><td>এই Lift ID-র সিরিয়াল আগেই আছে</td><td>টিক তুলে দিন</td></tr>
+<tr><td>"Press Search motors and pick the motor"</td><td>Motor বাছা হয়নি</td><td>ছয়টি ঘর ভরে Search motors চাপুন ও motor বাছুন</td></tr>
+</table></div></section>
+
+<section id="limits"><h2>যা এখানে যাচাই করা যায়নি</h2><ul>
+<li>আসল Supabase ও আসল ফোন: পরীক্ষা হয়েছে স্থানীয় Postgres ও Chromium-এ। আপনার আসল ডাটার অন্য lift থাকলে ধাপ ০ মেনে চলুন।</li>
+<li>GitHub CI।</li>
+</ul></section>
+
+<footer>Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

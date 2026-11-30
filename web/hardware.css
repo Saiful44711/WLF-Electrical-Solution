@@ -133,3 +133,5 @@
 .hw-qr-brand img{height:22px;width:auto}
 .hw-qr-brand b{font-size:.8rem;margin:0}
 .hw-field-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:6px 0;border-bottom:1px solid var(--line)}.hw-field-row b{margin-right:auto}
+.hw-test{padding:10px 12px;margin-bottom:12px;border:1px dashed var(--line,#c9d3dc);border-radius:10px;display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 10px;text-transform:none!important;letter-spacing:0!important;font-size:14px!important}.hw-test input{width:auto!important;flex:0 0 auto;margin:0}.hw-test b{font-weight:700;text-transform:none}.hw-test small{flex:1 1 100%;font-size:12px;text-transform:none!important;letter-spacing:0!important;color:var(--muted)}
+#qmsLiftStatus{overflow-wrap:anywhere}
