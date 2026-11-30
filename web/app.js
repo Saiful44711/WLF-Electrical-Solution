@@ -68,6 +68,7 @@ document.addEventListener('DOMContentLoaded', function () {
     $(id).addEventListener('change', function () { syncCustomBox(); updateBrands(); });
   });
   $('layoutPdfFile').addEventListener('change', readSelectionLayout);
+  $('customCap').addEventListener('input', function () { $('customCapErr').textContent=''; });
   $('sel-brand').addEventListener('change', updateModels);
   document.querySelectorAll('#calcSeg button').forEach(function (b) {
     b.addEventListener('click', function () { openCalcPane(b.getAttribute('data-pane')); });
@@ -310,7 +311,7 @@ function refreshIndexNow() {
 
 function searchComponents() {
   $('selResetNote').textContent = '';
-  if ($('sel-capacity').value==='__custom' && !(Number($('customCap').value)>0)) { showMsg('Enter the custom capacity (kg).', 'error'); $('customCap').focus(); return; }
+  if ($('sel-capacity').value==='__custom' && !(Number($('customCap').value)>0)) { $('customCapErr').textContent='Enter the custom capacity (kg).'; showMsg('Enter the custom capacity (kg).', 'error', true); $('customCap').focus(); return; }
   var rows = comboRows();
   var b = $('sel-brand').value, m = $('sel-model').value;
   if (b) rows = rows.filter(function (r) { return r.b === b; });

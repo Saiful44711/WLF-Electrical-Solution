@@ -149,7 +149,7 @@
             <label class="sel-custom"><input type="checkbox" id="sel-custom"> <b>Custom selection</b> <small>Lists every motor model, and the capacity can be typed. Use it when a motor of the database is fitted in a lift of a different capacity or speed.</small></label>
             <div class="row">
               <div class="field"><label>Capacity (kg)</label><select id="sel-capacity"></select></div>
-              <div class="field hidden" id="customCapField"><label>Custom capacity (kg)</label><input id="customCap" type="number" inputmode="numeric" min="1" max="20000" step="1" placeholder="Lift capacity in kg"></div>
+              <div class="field hidden" id="customCapField"><label>Custom capacity (kg)</label><input id="customCap" type="number" inputmode="numeric" min="1" max="20000" step="1" placeholder="Lift capacity in kg"><small id="customCapErr" role="alert" style="color:#b3261e"></small></div>
               <div class="field"><label>Speed (m/s)</label><select id="sel-speed"></select></div>
               <div class="field"><label>Usage type</label><select id="sel-usageType"></select></div>
               <div class="field"><label>Roping</label><select id="sel-roping"></select></div>

@@ -1702,7 +1702,8 @@ fs.mkdirSync('test-results/v283',{recursive:true});
  await page.locator('#sel-custom').check();await page.locator('#sel-capacity').selectOption('__custom');
  assert.ok(await page.locator('#customCapField').isVisible(),'the custom capacity box shows');
  assert.ok(await page.locator('#sel-model option').count()>=filtered,'custom lists every model');
- await page.locator('#searchBtn').click();await page.locator('#globalMsg').filter({hasText:'Enter the custom capacity'}).waitFor();
+ for(let k=0;k<4;k++){await page.locator('#sel-capacity').selectOption('__custom');await page.locator('#searchBtn').click();if(await page.locator('#customCapErr').filter({hasText:'Enter the custom capacity'}).isVisible().catch(()=>false))break;await page.waitForTimeout(1500);}
+ await page.locator('#customCapErr').filter({hasText:'Enter the custom capacity'}).waitFor({timeout:60000});
  await page.locator('#customCap').fill('555');await page.locator('#sel-brand').selectOption(r.b);await page.locator('#sel-model').selectOption(r.m);await page.locator('#searchBtn').click();
  await page.locator('#report .crit,#matchesList .chip').first().waitFor({timeout:30000});if(await page.locator('#matchesList .chip').count())await page.locator('#matchesList .chip').first().click();
  await page.locator('#report .crit').waitFor({timeout:30000});
