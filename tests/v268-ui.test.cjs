@@ -27,5 +27,5 @@ test('QR facts: models are taken from the right parts of the lift', () => {
     selection: {categories: [{items: [{label: 'Motor Brand', value: 'Z'}, {label: 'Motor Model', value: 'MCK-100'}]}]},
     parts: [{section: 'cop', grp: 'COP Display', hardware: 'CD-9'}, {section: 'cop', grp: 'COP Button', hardware: 'CB-1'},
       {section: 'lop', hardware: 'LD-3'}, {section: 'transom', hardware: 'TD-2'}, {section: 'avr', model: 'AVR 15 KVA'}]};
-  assert.deepEqual(Object.fromEntries(qrFacts(rec)), {'Serial no': '', 'Production date': undefined, 'Control panel created by': undefined, 'Lift ID': 'L-1', Project: 'P', Controller: 'NICE 7.5 kW', Motor: 'MCK-100', 'COP display': 'CD-9', 'LOP display': 'LD-3', 'Transom display': 'TD-2', AVR: '15 KVA'});
+  assert.deepEqual(Object.fromEntries(qrFacts(rec)), {'Serial no': '', Address: undefined, Capacity: '', Speed: '', 'Brake voltage': undefined, 'Production date': undefined, 'Control panel created by': undefined, 'Lift ID': 'L-1', Project: 'P', Controller: 'NICE 7.5 kW', Motor: 'MCK-100', 'COP display': 'CD-9', 'LOP display': 'LD-3', 'Transom display': 'TD-2', AVR: '15 KVA'});
 });

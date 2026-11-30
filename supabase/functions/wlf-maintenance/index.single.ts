@@ -150,8 +150,8 @@ function projectSheets(records) {
 function qmsSheets(records) {
   const lifts=records.map(r=>qmsNormalize(r.lift||r));
   const sheets=[
-    {name:'QMS Lifts',headers:['Lift ID','QMS serial no.','Project','Address','Production date','Control panel created by','Motor type','Lift type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
-      rows:lifts.map(l=>[l.liftId,l.qmsSerial,l.project,l.address,l.deliveryDate,l.panelBy,l.motorType,l.liftType,l.system,l.controllerModel,(l.parts.find(p=>p.section==='avr')||{}).model||'',l.createdName,when(l.createdAt),
+    {name:'QMS Lifts',headers:['Lift ID','QMS serial no.','Project','Address','Production date','Control panel created by','Motor type','Lift type','Brake voltage','First time auto tune value','Second time auto tune value','Selection type','Control system','Controller model','AVR model','Created by','Created at (UTC)','Updated by','Updated at (UTC)','Components','Special note'],
+      rows:lifts.map(l=>[l.liftId,l.qmsSerial,l.project,l.address,l.deliveryDate,l.panelBy,l.motorType,l.liftType,l.brakeVoltage,l.tune1,l.tune2,l.custom?'Custom selection':'',l.system,l.controllerModel,(l.parts.find(p=>p.section==='avr')||{}).model||'',l.createdName,when(l.createdAt),
         l.updatedName,when(l.updatedAt),l.parts.length,l.specialNote])},
     {name:'QMS Components',headers:['Lift ID','Project','Section','Group','Hardware','Spec','Item code','Item name','Brand','Supplier','Price (BDT)','Serial'],
       rows:lifts.flatMap(l=>l.parts.map(p=>[l.liftId,l.project,hwSections[p.section]||p.section||'',p.grp,p.hardware,p.spec,p.code,p.name,p.brand,p.supplier,
@@ -214,7 +214,7 @@ function qmsNormalize(l) {
   return {liftId:pick(l.liftId,l.lift_id)||'',project:l.project||'',address:l.address||'',deliveryDate:pick(l.deliveryDate,l.delivery_date)||'',
     motorType:pick(l.motorType,l.motor_type)||'',liftType:pick(l.liftType,l.lift_type)||'',system:l.system||'',
     controllerModel:pick(l.controllerModel,l.controller_model)||'',specialNote:pick(l.specialNote,l.paidNote,l.paid_note)||'',serials:l.serials||{},serialsHidden:!!pick(l.serialsHidden,false),createdAt:pick(l.createdAt,l.created_at)||'',selection:l.selection||null,parts:Array.isArray(l.parts)?l.parts:[],
-    qmsSerial:pick(l.qmsSerial,l.qms_serial)||(l.isTest?'TEST ENTRY':''),isTest:!!l.isTest,panelBy:pick(l.panelBy,l.panel_by)||'',createdName:pick(l.createdName,l.created_name)||'',updatedName:pick(l.updatedName,l.updated_name)||'',updatedAt:pick(l.updatedAt,l.updated_at)||''};
+    qmsSerial:pick(l.qmsSerial,l.qms_serial)||(l.isTest?'TEST ENTRY':''),isTest:!!l.isTest,brakeVoltage:l.brakeVoltage||'',tune1:l.tune1||'',tune2:l.tune2||'',custom:!!l.selection?.custom,panelBy:pick(l.panelBy,l.panel_by)||'',createdName:pick(l.createdName,l.created_name)||'',updatedName:pick(l.updatedName,l.updated_name)||'',updatedAt:pick(l.updatedAt,l.updated_at)||''};
 }
 const qmsSdb=sel=>{
   const it=(sel?.categories||[]).flatMap(c=>c.items||[]).find(x=>/^SDB/i.test(x.label));
@@ -233,10 +233,11 @@ function qmsTables(raw) {
   blocks.push({no:1,name:'Project information',columns:[{head:'QMS serial no.',key:'serial',span:1},{head:'Project',key:'project',span:2},{head:'Lift ID',key:'liftId',span:1},{head:'Address',key:'address',span:1},
     {head:'Production date',key:'delivery',span:1},{head:'Control panel created by',key:'panelBy',span:2},{head:'Motor type',key:'motorType',span:1},{head:'Lift type',key:'liftType',span:1}],
     rows:[{serial:rec.qmsSerial,project:rec.project,liftId:rec.liftId,address:rec.address,delivery:qmsDate(rec.deliveryDate),panelBy:rec.panelBy,motorType:rec.motorType,liftType:rec.liftType}],
-    flat:()=>[{a:'',b:'QMS serial no.',spec:rec.qmsSerial},{a:'',b:'Control panel created by',spec:rec.panelBy},{a:'',b:'Motor type',spec:rec.motorType},{a:'',b:'Lift type',spec:rec.liftType}]});
+    flat:()=>[{a:'',b:'QMS serial no.',spec:rec.qmsSerial},{a:'',b:'Control panel created by',spec:rec.panelBy},{a:'',b:'Motor type',spec:rec.motorType},{a:'',b:'Lift type',spec:rec.liftType},{a:'',b:'Brake voltage',spec:rec.brakeVoltage},...(rec.tune1?[{a:'',b:'First time auto tune value',spec:rec.tune1}]:[]),...(rec.tune2?[{a:'',b:'Second time auto tune value',spec:rec.tune2}]:[])]});
+  blocks.push(kv(1,'Project information','Brake voltage and auto tune',[{b:'Brake voltage',spec:rec.brakeVoltage||''},...(rec.tune1?[{b:'First time auto tune value',spec:rec.tune1}]:[]),...(rec.tune2?[{b:'Second time auto tune value',spec:rec.tune2}]:[])]));
   if (cats[0]) {
     const inputs=sel.inputs||{};
-    blocks.push(kv(2,'Selected motor','Inputs',[['Capacity',inputs.capacity],['Speed',inputs.speed],['Usage type',inputs.usageType],['Roping',inputs.roping]]
+    blocks.push(kv(2,'Selected motor','Inputs',[['Capacity',inputs.capacity],['Speed',inputs.speed],['Usage type',inputs.usageType],['Roping',inputs.roping],...(sel.custom?[['Selection type','Custom selection (motor database rating: '+[sel.dbRating?.capacity&&sel.dbRating.capacity+' kg',sel.dbRating?.speed&&sel.dbRating.speed+' m/s'].filter(Boolean).join(' \u00b7 ')+')']]:[])]
       .map(([b,spec])=>({b,spec:spec??''}))));
     blocks.push(kv(2,'Selected motor',cats[0].title,(cats[0].items||[]).map(it=>({b:it.label,spec:it.value??''}))));
     for (const c of cats.slice(1)) blocks.push(kv(2,'Selected motor',c.title,(c.items||[]).map(it=>({b:it.label,spec:it.value??''}))));
@@ -933,7 +934,7 @@ async function reportMaintenance({action, payload = {}, sql, drive, folderFor, Z
 
 // ---- Request handler
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,x-client-info,apikey,content-type,x-wlf-cron','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const EDGE_VERSION='2.8.2';   // shown on the System status card; must match the app
+const EDGE_VERSION='2.8.3';   // shown on the System status card; must match the app
 const digest=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});

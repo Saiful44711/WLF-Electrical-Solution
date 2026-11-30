@@ -271,3 +271,7 @@
   #componentsTable thead .sticky-act{z-index:3;background:#f1f5f9}
   html[data-theme=dark] #componentsTable thead .sticky-col,html[data-theme=dark] #componentsTable thead .sticky-act{background:#111c30}
   html[data-theme=dark] #componentsTable tbody tr:nth-child(even) td.sticky-col,html[data-theme=dark] #componentsTable tbody tr:nth-child(even) td.sticky-act{background:#29364a}
+.sel-layout{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.sel-custom{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0 12px}
+.sel-custom input{width:auto}.sel-custom small{flex:1 1 100%;opacity:.75}
+.layout-review{margin:8px 0 12px}.layout-review .muted{opacity:.7}

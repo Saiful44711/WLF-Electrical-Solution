@@ -64,9 +64,10 @@ document.addEventListener('DOMContentLoaded', function () {
   ['regName', 'regId', 'regEmail', 'regPassword'].forEach(function (id) {
     $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') doRegister(); });
   });
-  ['sel-capacity', 'sel-speed', 'sel-usageType', 'sel-roping'].forEach(function (id) {
-    $(id).addEventListener('change', updateBrands);
+  ['sel-capacity', 'sel-speed', 'sel-usageType', 'sel-roping', 'sel-custom'].forEach(function (id) {
+    $(id).addEventListener('change', function () { syncCustomBox(); updateBrands(); });
   });
+  $('layoutPdfFile').addEventListener('change', readSelectionLayout);
   $('sel-brand').addEventListener('change', updateModels);
   document.querySelectorAll('#calcSeg button').forEach(function (b) {
     b.addEventListener('click', function () { openCalcPane(b.getAttribute('data-pane')); });
@@ -260,14 +261,27 @@ function setIndex(idx) {
   clearComponentDetails();
   INDEX=idx||[];
   indexStamp=Date.now();
-  fillSelect('sel-capacity',uniq(INDEX,'c',true),$('sel-capacity').value,'Any capacity');
+  var capKeep=$('sel-capacity').value;
+  fillSelect('sel-capacity',uniq(INDEX,'c',true),capKeep==='__custom'?'':capKeep,'Any capacity');
+  addCustomCapacity(capKeep==='__custom');
   fillSelect('sel-speed',uniq(INDEX,'s',true),$('sel-speed').value,'Any speed');
   fillSelect('sel-usageType',uniq(INDEX,'u',false),$('sel-usageType').value,'Any usage type');
   fillSelect('sel-roping',uniq(INDEX,'p',false),$('sel-roping').value,'Any roping');
   updateBrands();
 }
+/* v2.8.3: custom selection - every motor model is listed and the capacity can be typed. */
+function addCustomCapacity(select) {
+  var o=document.createElement('option'); o.value='__custom'; o.textContent='Custom';
+  $('sel-capacity').appendChild(o);
+  if (select) $('sel-capacity').value='__custom';
+  syncCustomBox();
+}
+function customOn() { return !!$('sel-custom').checked; }
+function syncCustomBox() { $('customCapField').classList.toggle('hidden', $('sel-capacity').value!=='__custom'); }
 function comboRows() {
   var c=$('sel-capacity').value,s=$('sel-speed').value,u=$('sel-usageType').value,p=$('sel-roping').value;
+  if (customOn()) return INDEX.slice();
+  if (c==='__custom') c='';
   return INDEX.filter(function(r){return (!c||r.c===Number(c))&&(!s||r.s===Number(s))&&(!u||r.u===u)&&(!p||r.p===p);});
 }
 function updateBrands() {
@@ -296,6 +310,7 @@ function refreshIndexNow() {
 
 function searchComponents() {
   $('selResetNote').textContent = '';
+  if ($('sel-capacity').value==='__custom' && !(Number($('customCap').value)>0)) { showMsg('Enter the custom capacity (kg).', 'error'); $('customCap').focus(); return; }
   var rows = comboRows();
   var b = $('sel-brand').value, m = $('sel-model').value;
   if (b) rows = rows.filter(function (r) { return r.b === b; });
@@ -318,19 +333,29 @@ function searchComponents() {
   var html = '';
   rows.forEach(function (r) {
     html += '<button class="chip" data-onclick="showDetails(' + r.r + ', this)"><b>' + esc(r.b) + '</b><span>' +
-      esc(r.m) + ' &middot; ' + esc(r.t) + '</span></button>';
+      esc(r.m) + ' &middot; ' + esc(r.t) + (customOn() ? ' &middot; ' + esc(r.c) + ' kg &middot; ' + esc(r.s) + ' m/s &middot; ' + esc(r.u) + ' &middot; ' + esc(r.p) : '') + '</span></button>';
   });
   $('matchesList').innerHTML = html;
   $('matchesCard').classList.remove('hidden');
 }
 
 var SEL_RUN = 0;
+function customize(d) {
+  if (!customOn()) return d;
+  var db=d.inputs||{}, cap=$('sel-capacity').value==='__custom'?Number($('customCap').value):Number($('sel-capacity').value||db.capacity);
+  var lift={capacity:cap>0?cap:db.capacity, speed:$('sel-speed').value?Number($('sel-speed').value):db.speed,
+    usageType:$('sel-usageType').value||db.usageType, roping:$('sel-roping').value||db.roping};
+  var differs=Number(lift.capacity)!==Number(db.capacity)||Number(lift.speed)!==Number(db.speed)||lift.usageType!==db.usageType||lift.roping!==db.roping;
+  var out=JSON.parse(JSON.stringify(d)); out.custom=true;
+  if (differs) { out.dbRating={capacity:db.capacity,speed:db.speed,usageType:db.usageType,roping:db.roping}; out.inputs=Object.assign({},db,lift); }
+  return out;
+}
 function showDetails(sheetRow, chip, btn) {
   document.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('active'); });
   if (chip) chip.classList.add('active');
   if (btn) busy(btn, true, 'Loading...');
   var run = SEL_RUN;
-  loadComponentDetails(sheetRow).then(function(d){if(btn)busy(btn,false);if(run!==SEL_RUN)return;renderReport(d);}).catch(failWith(btn));
+  loadComponentDetails(sheetRow).then(function(d){if(btn)busy(btn,false);if(run!==SEL_RUN)return;renderReport(customize(d));}).catch(failWith(btn));
 }
 
 /* v2.5.4: Reset clears only the Component Selection tab (its six fields, the motor list and the report).
@@ -338,6 +363,7 @@ function showDetails(sheetRow, chip, btn) {
 function resetSelection() {
   SEL_RUN++;
   ['sel-capacity', 'sel-speed', 'sel-usageType', 'sel-roping', 'sel-brand', 'sel-model'].forEach(function (id) { $(id).value = ''; });
+  $('sel-custom').checked=false; $('customCap').value=''; $('layoutReview').innerHTML=''; syncCustomBox();
   updateBrands();
   $('matchesList').innerHTML = '';
   $('matchesCard').classList.add('hidden');
@@ -355,8 +381,9 @@ function renderReport(d) {
   var html = '<div class="report-head"><div class="logo-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18"/><path d="M8.5 9.5L8.5 7M7 8.2l1.5-1.5L10 8.2"/><path d="M15.5 14.5V17M14 15.8l1.5 1.5 1.5-1.5"/></svg></div>' +
     '<img class="report-company-logo" src="' + companyLogoURL() + '" alt="Walton Lift"><div><h2>Lift Component Selection Report</h2><p>Generated ' + esc(new Date().toLocaleString()) +
     ' &middot; Prepared by ' + esc(SESSION.name) + '</p></div></div>';
-  html += '<table class="crit"><tr><th>Capacity</th><th>Speed</th><th>Usage Type</th><th>Roping</th></tr><tr>' +
-    '<td>' + esc(i.capacity) + ' kg</td><td>' + esc(i.speed) + ' m/s</td><td>' + esc(i.usageType) + '</td><td>' + esc(i.roping) + '</td></tr></table>';
+  html += '<table class="crit"><tr><th>Capacity</th><th>Speed</th><th>Usage Type</th><th>Roping</th>' + (d.custom ? '<th>Selection</th>' : '') + '</tr><tr>' +
+    '<td>' + esc(i.capacity) + ' kg</td><td>' + esc(i.speed) + ' m/s</td><td>' + esc(i.usageType) + '</td><td>' + esc(i.roping) + '</td>' +
+    (d.custom ? '<td>Custom selection' + (d.dbRating ? '<br><small>Motor database rating: ' + esc(d.dbRating.capacity) + ' kg &middot; ' + esc(d.dbRating.speed) + ' m/s</small>' : '') + '</td>' : '') + '</tr></table>';
   html += '<div class="tables">';
   d.categories.forEach(function (c, n) {
     html += '<div class="rt rt' + (n + 1) + '"><div class="rt-title">' + esc(c.title) + '</div><table><thead><tr><th>Parameter</th><th>Value</th></tr></thead><tbody>';
@@ -369,6 +396,43 @@ function renderReport(d) {
   $('report').innerHTML = html;
   $('reportWrap').classList.remove('hidden');
   $('reportWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+/* v2.8.3: Upload layout PDF in Component Selection. The PDF is read in the browser; nothing is filled until Apply. */
+function normTxt(x) { return String(x==null?'':x).toLowerCase().replace(/[^a-z0-9.]+/g,''); }
+function selectionLayoutPlan(v) {
+  var has=function(f){return INDEX.some(f);}, nf='Not found in the PDF', nl='Not in the motor list';
+  var chk=function(val,f){return val?(has(f)?'':nl):nf;};
+  return [
+    {key:'capacity',label:'Capacity (kg)',pdf:v.capacity,note:chk(v.capacity,function(r){return r.c===Number(v.capacity);})},
+    {key:'speed',label:'Speed (m/s)',pdf:v.speed,note:chk(v.speed,function(r){return r.s===Number(v.speed);})},
+    {key:'usageType',label:'Usage type',pdf:v.room,note:chk(v.room,function(r){return normTxt(r.u)===normTxt(v.room);})},
+    {key:'roping',label:'Roping',pdf:v.roping,note:chk(v.roping,function(r){return normTxt(r.p)===normTxt(v.roping);})},
+    {key:'brand',label:'Motor brand',pdf:v.motorBrand,note:chk(v.motorBrand,function(r){return normTxt(r.b)===normTxt(v.motorBrand);})},
+    {key:'model',label:'Motor model',pdf:v.motorModel,note:chk(v.motorModel,function(r){return normTxt(r.m)===normTxt(v.motorModel);})}
+  ].map(function(x){x.ok=!x.note;return x;});
+}
+function readSelectionLayout(ev) {
+  var file=ev.target.files[0]; ev.target.value=''; if (!file) return;
+  var box=$('layoutReview'); box.innerHTML='<p class="hint-line">Reading '+esc(file.name)+'...</p>';
+  WlfLayout.readFile(file).then(function (r) {
+    var v=r.values, plan=selectionLayoutPlan(v);
+    var rowsHtml=plan.map(function(x){return '<tr><td>'+esc(x.label)+'</td><td>'+esc(x.pdf||'—')+'</td><td>'+(x.ok?'Will be filled':'<span class="muted">'+esc(x.note)+'</span>')+'</td></tr>';}).join('');
+    box.innerHTML='<div class="layout-review"><b>From the layout PDF - check, then apply</b><table class="crit"><tr><th>Field</th><th>In the PDF</th><th>What happens</th></tr>'+rowsHtml+'</table>'+
+      '<p class="hint-line">Nothing is changed yet. After Apply you can still change any box.</p><div class="sel-actions"><button type="button" class="btn" id="layoutApply"'+(plan.some(function(x){return x.ok;})?'':' disabled')+'>Apply</button><button type="button" class="btn ghost" id="layoutCancel">Cancel</button></div></div>';
+    $('layoutCancel').onclick=function(){box.innerHTML='';};
+    $('layoutApply').onclick=function(){
+      var ok=function(k){return plan.filter(function(x){return x.key===k;})[0].ok;};
+      if (ok('capacity')) $('sel-capacity').value=String(v.capacity);
+      if (ok('speed')) $('sel-speed').value=String(v.speed);
+      if (ok('usageType')) $('sel-usageType').value=INDEX.filter(function(r){return normTxt(r.u)===normTxt(v.room);})[0].u;
+      if (ok('roping')) $('sel-roping').value=INDEX.filter(function(r){return normTxt(r.p)===normTxt(v.roping);})[0].p;
+      syncCustomBox(); updateBrands();
+      if (ok('brand')) { $('sel-brand').value=INDEX.filter(function(r){return normTxt(r.b)===normTxt(v.motorBrand);})[0].b; updateModels(); }
+      if (ok('model')) { var m=INDEX.filter(function(r){return normTxt(r.m)===normTxt(v.motorModel);})[0]; if (m) $('sel-model').value=m.m; }
+      box.innerHTML='<p class="hint-line" id="layoutDone">Filled from the layout: '+esc(plan.filter(function(x){return x.ok;}).map(function(x){return x.label;}).join(', '))+'. Check the boxes, then press Search components.</p>';
+    };
+  }).catch(function (err) { box.innerHTML='<div class="msg error" style="margin:0;">'+esc(err&&err.message||String(err))+'</div>'; });
 }
 
 function printReport() {

@@ -393,6 +393,7 @@ const WlfHardware = (() => {
 
   /* ---------------------------------------------------------------- QMS */
   const SECTION_NAMES = {control: 'Control system', lop: 'LOP', cop: 'COP', faceplate: 'COP faceplate', transom: 'Transom', cable: 'Travelling cable', other: 'Other components', avr: 'AVR', paid: 'Paid feature'};
+  const BRAKE_V = ['110 V DC', '207 V DC', '104 V DC'];
   const SERIALS = [['motor', 'Motor SL'], ['encoder', 'Encoder SL'], ['drive', 'Drive SL'], ['ups', 'UPS SL'], ['cartop', 'Cartop PCB SL'], ['cop', 'COP PCB SL'], ['copDisplay', 'COP Display SL'], ['avr', 'AVR SL'], ['battery', 'Battery SL']];
   /* NICE controllers use an ARD, not a UPS: the same stored number (key "ups", so old records keep working) is shown as ARD */
   const isNice = system => /NICE/i.test(String(system || ''));
@@ -421,12 +422,12 @@ const WlfHardware = (() => {
   const savedPaidGroups = parts => [...new Set(parts.filter(p => p.section === 'paid').map(p => p.grp || p.hardware))];
 
   function newDraft() { return {id: crypto.randomUUID(), revision: 0, liftId: '', project: '', address: '', deliveryDate: '', motorType: '', liftType: '',
-    system: '', controllerModel: '', serials: {}, selection: null, parts: [], pick: {}, specialNote: '', extra: {}, panelBy: '', isTest: false}; }
+    system: '', controllerModel: '', serials: {}, selection: null, parts: [], pick: {}, specialNote: '', extra: {}, panelBy: '', isTest: false, brakeVoltage: '', tune1: '', tune2: '', customTick: false}; }
 
   function draftFromRecord(rec) {
     const d = {...newDraft(), id: rec.id, revision: rec.revision, liftId: rec.liftId, project: rec.project, address: rec.address || '', deliveryDate: rec.deliveryDate || '',
       motorType: rec.motorType || '', liftType: rec.liftType || '', system: rec.system, controllerModel: rec.controllerModel,
-      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}, panelBy: rec.panelBy || '', isTest: !!rec.isTest};
+      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}, panelBy: rec.panelBy || '', isTest: !!rec.isTest, brakeVoltage: rec.brakeVoltage || '', tune1: rec.tune1 || '', tune2: rec.tune2 || '', customTick: !!rec.selection?.custom};
     if (rec.extra?.paidNa) d.pickPaid = ['N/A'];
     return d;
   }
@@ -490,8 +491,14 @@ const WlfHardware = (() => {
     const have = index.length > 0;
     const uniqSorted = (key, numeric) => [...new Set(index.map(r => r[key]))].sort(numeric ? (a, b) => a - b : undefined);
     const i = draft.selection?.inputs || {};
-    return `<div class="hw-grid hw-motor">
-      <label>Capacity (kg) *<select name="m-c">${optionList(uniqSorted('c', true), i.capacity, 'Select…')}</select></label>
+    const capList = uniqSorted('c', true);
+    const capCustom = draft.capCustom ?? (!!draft.selection?.custom && i.capacity !== undefined && !capList.includes(Number(i.capacity)));
+    const ccVal = draft.customCap ?? (capCustom ? String(i.capacity ?? '') : '');
+    const tick = draft.customTick ?? !!draft.selection?.custom;
+    return `<label class="hw-check hw-custom"><input type="checkbox" name="m-custom" ${tick ? 'checked' : ''}> <b>Custom selection</b> <small>(use a motor of the database for a different capacity or speed, for example when a stronger motor is fitted in a lighter lift: every model is listed, the capacity can be typed)</small></label>
+      <div class="hw-grid hw-motor">
+      <label>Capacity (kg) *<select name="m-c">${optionList(capList, capCustom ? null : i.capacity, 'Select…')}<option value="__custom" ${capCustom ? 'selected' : ''}>Custom</option></select></label>
+      <label class="hw-cc" ${capCustom ? '' : 'hidden'}>Custom capacity (kg) *<input name="m-cc" type="number" inputmode="numeric" min="1" max="20000" step="1" value="${h(ccVal)}" placeholder="Lift capacity in kg"></label>
       <label>Speed (m/s) *<select name="m-s">${optionList(uniqSorted('s', true), i.speed, 'Select…')}</select></label>
       <label>Usage type *<select name="m-u">${optionList(uniqSorted('u'), i.usageType, 'Select…')}</select></label>
       <label>Roping *<select name="m-p">${optionList(uniqSorted('p'), i.roping, 'Select…')}</select></label>
@@ -561,7 +568,10 @@ const WlfHardware = (() => {
         <label>Production date *<input type="date" name="deliveryDate" required value="${h(d.deliveryDate)}"></label>
         <label>Control panel created by *<input name="panelBy" maxlength="120" required value="${h(d.panelBy)}" placeholder="Name of the person who made the panel"></label>
         <label>Motor type *<select name="motorType" required>${optionList(['Gearless', 'Gear'], d.motorType, 'Select…')}</select></label>
-        <label>Lift type *<select name="liftType" required>${optionList(['Passenger', 'Cargo'], d.liftType, 'Select…')}</select></label></div>`)}
+        <label>Lift type *<select name="liftType" required>${optionList(['Passenger', 'Cargo'], d.liftType, 'Select…')}</select></label>
+        <label>Brake voltage *<select name="brakeVoltage" required>${optionList(BRAKE_V, d.brakeVoltage, 'Select…')}</select></label>
+        <label>First time auto tune value<input name="tune1" maxlength="80" value="${h(d.tune1)}" placeholder="Optional"></label>
+        <label>Second time auto tune value<input name="tune2" maxlength="80" value="${h(d.tune2)}" placeholder="Optional"></label></div>`)}
       ${sec('2 · Motor selection (same inputs as Component Selection)', motorBlock() + '<div id="hwSuggest">' + suggestHtml() + '</div>')}
       ${sec('3 · Control system and serial numbers', `<div class="hw-grid">
         <label>Control system *<select name="system" required>${optionList(sys, d.system, 'Select…')}</select></label>
@@ -668,9 +678,22 @@ const WlfHardware = (() => {
     const f = el('qmsLiftForm');
     if (!f) return;
     const v = name => (f.elements[name]?.value ?? '').trim();
-    Object.assign(draft, {liftId: v('liftId'), project: v('project'), address: v('address'), deliveryDate: v('deliveryDate'), panelBy: v('panelBy'), isTest: !!f.elements.isTest?.checked,
+    Object.assign(draft, {liftId: v('liftId'), project: v('project'), address: v('address'), deliveryDate: v('deliveryDate'), panelBy: v('panelBy'), isTest: !!f.elements.isTest?.checked, brakeVoltage: v('brakeVoltage'), tune1: v('tune1'), tune2: v('tune2'),
       motorType: v('motorType'), liftType: v('liftType'), system: v('system'), controllerModel: v('controllerModel')});
     draft.serials = Object.fromEntries(SERIALS.map(([k]) => [k, v('sl-' + k)]).filter(x => x[1]));
+    if (f.elements['m-custom']) {   /* v2.8.3: custom selection (a database motor used for another capacity or speed) */
+      draft.customTick = f.elements['m-custom'].checked;
+      draft.capCustom = f.elements['m-c'].value === '__custom';
+      draft.customCap = f.elements['m-cc'] ? f.elements['m-cc'].value.trim() : '';
+      if (draft.selection?.custom) {
+        const inp = {...draft.selection.inputs}, cc = draft.capCustom ? Number(draft.customCap) : Number(f.elements['m-c'].value);
+        if (cc > 0) inp.capacity = cc;
+        if (f.elements['m-s'].value) inp.speed = Number(f.elements['m-s'].value);
+        if (f.elements['m-u'].value) inp.usageType = f.elements['m-u'].value;
+        if (f.elements['m-p'].value) inp.roping = f.elements['m-p'].value;
+        draft.selection = {...draft.selection, inputs: inp};
+      }
+    }
     f.querySelectorAll('select[name^="control:"]').forEach(s => { draft.pick[s.name] = s.value; });
     for (const k of ['lop', 'cop0', 'cop1', 'faceplate', 'transom', 'cable']) if (f.elements[k]) draft.pick[k] = f.elements[k].value;
     draft.pick.avrModel = f.elements.avrModel ? f.elements.avrModel.value : draft.pick.avrModel;
@@ -751,11 +774,14 @@ const WlfHardware = (() => {
       const status = el('qmsLiftStatus');
       const button = f.querySelector('[type=submit]');
       try {
-        for (const [k, t] of [['liftId', 'Lift ID'], ['project', 'Project name'], ['address', 'Address'], ['motorType', 'Motor type'], ['liftType', 'Lift type'], ['deliveryDate', 'Production date'], ['panelBy', 'Control panel created by']])
+        for (const [k, t] of [['liftId', 'Lift ID'], ['project', 'Project name'], ['address', 'Address'], ['motorType', 'Motor type'], ['liftType', 'Lift type'], ['deliveryDate', 'Production date'], ['panelBy', 'Control panel created by'], ['brakeVoltage', 'Brake voltage']])
           if (!draft[k]) { jumpTo(f.elements[k]); throw new Error('Enter or select: ' + t + '.'); }
         if (!draft.selection?.categories?.[0]) {
           for (const [n, t] of [['m-c', 'Capacity'], ['m-s', 'Speed'], ['m-u', 'Usage type'], ['m-p', 'Roping'], ['m-b', 'Motor brand'], ['m-m', 'Motor model']])
-            if (f.elements[n] && !f.elements[n].value) { jumpTo(f.elements[n]); throw new Error('Select: ' + t + ' (2 · Motor selection).'); }
+            if (f.elements[n] && (!f.elements[n].value || (n === 'm-c' && f.elements[n].value === '__custom' && !(Number(f.elements['m-cc'].value) > 0)))) {
+              jumpTo(n === 'm-c' && f.elements[n].value === '__custom' ? f.elements['m-cc'] : f.elements[n]);
+              throw new Error((n === 'm-c' && f.elements[n].value === '__custom' ? 'Enter: Custom capacity (kg)' : 'Select: ' + t) + ' (2 · Motor selection).');
+            }
           jumpTo(el('hwMotorSearch') || f.elements['m-c']);
           throw new Error('Press Search motors and pick the motor (2 · Motor selection).');
         }
@@ -774,7 +800,7 @@ const WlfHardware = (() => {
         const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, liftId: draft.liftId, project: draft.project, address: draft.address,
           deliveryDate: draft.deliveryDate, motorType: draft.motorType, liftType: draft.liftType, system: draft.system, controllerModel: draft.controllerModel,
           serials: draft.serials, selection: draft.selection, specialNote: draft.specialNote, items,
-          extra: {fields: customValues(f), panelBy: draft.panelBy, isTest: !!draft.isTest, avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
+          extra: {fields: customValues(f), panelBy: draft.panelBy, isTest: !!draft.isTest, brakeVoltage: draft.brakeVoltage, tune1: draft.tune1, tune2: draft.tune2, avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
         savedPopup(record ? 'Lift record updated' : 'Lift record saved', saved);
         if (record) { showLift(saved, 'Changes saved.'); return; }
         draft = newDraft();
@@ -1007,8 +1033,9 @@ const WlfHardware = (() => {
   function bindMotor(f, afterChange) {
     if (typeof INDEX === 'undefined' || !INDEX.length) return;
     const val = n => f.elements[n].value;
-    const rowsNow = () => INDEX.filter(r => (!val('m-c') || r.c === Number(val('m-c'))) && (!val('m-s') || r.s === Number(val('m-s'))) &&
-      (!val('m-u') || r.u === val('m-u')) && (!val('m-p') || r.p === val('m-p')));
+    const custom = () => f.elements['m-custom'].checked, capCustom = () => val('m-c') === '__custom';
+    const rowsNow = () => INDEX.filter(r => custom() || ((!val('m-c') || capCustom() || r.c === Number(val('m-c'))) && (!val('m-s') || r.s === Number(val('m-s'))) &&
+      (!val('m-u') || r.u === val('m-u')) && (!val('m-p') || r.p === val('m-p'))));
     const fillBrands = () => {
       const rows = rowsNow();
       const keepB = val('m-b');
@@ -1018,16 +1045,21 @@ const WlfHardware = (() => {
       f.elements['m-m'].innerHTML = optionList([...new Set(rowsB.map(r => r.m))], keepM, 'Select…');
     };
     fillBrands();
-    for (const n of ['m-c', 'm-s', 'm-u', 'm-p', 'm-b']) f.elements[n].onchange = fillBrands;
+    for (const n of ['m-c', 'm-s', 'm-u', 'm-p', 'm-b', 'm-custom']) f.elements[n].onchange = () => { f.querySelector('.hw-cc').hidden = !capCustom(); fillBrands(); };
     el('hwMotorSearch').onclick = () => {
       let rows = rowsNow().filter(r => (!val('m-b') || r.b === val('m-b')) && (!val('m-m') || r.m === val('m-m')));
       const box = el('hwMotorMatches');
       if (!rows.length) { box.innerHTML = '<p class="note">No matching motor.</p>'; return; }
-      box.innerHTML = rows.map(r => `<button type="button" class="chip hw-motor-chip" data-motor-row="${r.r}"><b>${h(r.b)}</b><span>${h(r.m)} · ${h(r.t)}</span></button>`).join('');
+      box.innerHTML = rows.map(r => `<button type="button" class="chip hw-motor-chip" data-motor-row="${r.r}"><b>${h(r.b)}</b><span>${h(r.m)} · ${h(r.t)}${custom() ? " · " + h(r.c) + " kg · " + h(r.s) + " m/s · " + h(r.u) + " · " + h(r.p) : ""}</span></button>`).join('');
       box.querySelectorAll('[data-motor-row]').forEach(b => b.onclick = async () => {
         b.disabled = true;
         try {
-          draft.selection = await loadComponentDetails(Number(b.dataset.motorRow));
+          if (capCustom() && !(Number(val('m-cc')) > 0)) { el('hwMotorNote').textContent = 'Enter the custom capacity (kg) first.'; b.disabled = false; return; }
+          const sel = await loadComponentDetails(Number(b.dataset.motorRow)), db = sel.inputs || {};
+          const lift = {capacity: capCustom() ? Number(val('m-cc')) : (val('m-c') ? Number(val('m-c')) : db.capacity), speed: val('m-s') ? Number(val('m-s')) : db.speed,
+            usageType: val('m-u') || db.usageType, roping: val('m-p') || db.roping};
+          const differs = Number(lift.capacity) !== Number(db.capacity) || Number(lift.speed) !== Number(db.speed) || lift.usageType !== db.usageType || lift.roping !== db.roping;
+          draft.selection = differs ? {...sel, inputs: {...db, ...lift}, custom: true, dbRating: {capacity: db.capacity, speed: db.speed, usageType: db.usageType, roping: db.roping}} : sel;
           el('hwMotorResult').innerHTML = motorTables(draft.selection);
           box.innerHTML = '';
           el('hwMotorClear').hidden = false;
@@ -1036,7 +1068,7 @@ const WlfHardware = (() => {
         } catch (err) { el('hwMotorNote').textContent = cleanError(err); b.disabled = false; }
       });
     };
-    el('hwMotorClear').onclick = () => { draft.selection = null; el('hwMotorResult').innerHTML = '<p class="note">No motor selected yet. Choose all the boxes above, press Search motors and pick the motor (required).</p>'; el('hwMotorClear').hidden = true; if (afterChange) afterChange(); };
+    el('hwMotorClear').onclick = () => { draft.selection = null; draft.capCustom = false; el('hwMotorResult').innerHTML = '<p class="note">No motor selected yet. Choose all the boxes above, press Search motors and pick the motor (required).</p>'; el('hwMotorClear').hidden = true; if (afterChange) afterChange(); };
   }
 
   /* ---- QMS data: search by Lift ID, five tables, Excel */
@@ -1048,11 +1080,11 @@ const WlfHardware = (() => {
     const parts = s => rec.parts.filter(p => s.includes(p.section));
     const motor = rec.selection?.categories?.[0];
     const rest = (rec.selection?.categories || []).slice(1);
-    return `<section class="card hw-out"><div class="overview-eyebrow">1 · PROJECT INFORMATION</div>${tbl(['QMS serial no.', 'Project', 'Lift ID', 'Address', 'Production date', 'Control panel created by', 'Motor type', 'Lift type'],
-        [[`<b>${h(rec.qmsSerial) || (rec.isTest ? 'TEST ENTRY' : '—')}</b>`, h(rec.project), h(rec.liftId), h(rec.address), h(when(rec.deliveryDate)), h(rec.panelBy) || '—', h(rec.motorType), h(rec.liftType)]])}</section>
-      <section class="card hw-out"><div class="overview-eyebrow">2 · SELECTED MOTOR</div>${motor ? `<div class="hw-sub"><table class="tbl hw-table"><tbody>
+    return `<section class="card hw-out"><div class="overview-eyebrow">1 · PROJECT INFORMATION</div>${tbl(['QMS serial no.', 'Project', 'Lift ID', 'Address', 'Production date', 'Control panel created by', 'Motor type', 'Lift type', 'Brake voltage', ...(rec.tune1 ? ['First time auto tune value'] : []), ...(rec.tune2 ? ['Second time auto tune value'] : [])],
+        [[`<b>${h(rec.qmsSerial) || (rec.isTest ? 'TEST ENTRY' : '—')}</b>`, h(rec.project), h(rec.liftId), h(rec.address), h(when(rec.deliveryDate)), h(rec.panelBy) || '—', h(rec.motorType), h(rec.liftType), h(rec.brakeVoltage) || '—', ...(rec.tune1 ? [h(rec.tune1)] : []), ...(rec.tune2 ? [h(rec.tune2)] : [])]])}</section>
+      <section class="card hw-out"><div class="overview-eyebrow">2 · SELECTED MOTOR${rec.selection?.custom ? ' — CUSTOM SELECTION' : ''}</div>${motor ? `<div class="hw-sub"><table class="tbl hw-table"><tbody>
         ${Object.entries({Capacity: rec.selection.inputs?.capacity, Speed: rec.selection.inputs?.speed, 'Usage type': rec.selection.inputs?.usageType, Roping: rec.selection.inputs?.roping})
-          .map(([k, v]) => `<tr><td class="hw-k">${k}</td><td>${h(v)}</td></tr>`).join('')}</tbody></table></div>${motorTables({categories: [motor]})}` : '<p class="note">No motor was recorded.</p>'}
+          .map(([k, v]) => `<tr><td class="hw-k">${k}</td><td>${h(v)}</td></tr>`).join('')}${rec.selection.custom ? `<tr><td class="hw-k">Selection type</td><td>Custom selection (motor database rating: ${h([rec.selection.dbRating?.capacity && rec.selection.dbRating.capacity + ' kg', rec.selection.dbRating?.speed && rec.selection.dbRating.speed + ' m/s'].filter(Boolean).join(' · '))})</td></tr>` : ''}</tbody></table></div>${motorTables({categories: [motor]})}` : '<p class="note">No motor was recorded.</p>'}
         ${rest.length ? `<details><summary>Recommended controller / power supply (from Component Selection)</summary>${motorTables({categories: rest})}</details>` : ''}</section>
       <section class="card hw-out"><div class="overview-eyebrow">3 · CONTROL SYSTEM — ${h(rec.system)} · ${h(rec.controllerModel)}</div>${
         tbl(['Group', 'Hardware', 'Spec', 'Item code', 'Item name', 'Brand', 'Price (৳)'], parts(['control']).map(p => [h(p.grp), h(p.hardware), h(p.spec), codeCell(p), h(p.name), h(p.brand), h(money(p.value))]))}</section>
@@ -1085,6 +1117,7 @@ const WlfHardware = (() => {
     return [
       ['Serial no', rec.qmsSerial || (rec.isTest ? 'TEST ENTRY' : '')], ['Lift ID', rec.liftId], ['Project', rec.project],
       ['Production date', /^\d{4}-\d{2}-\d{2}/.test(String(rec.deliveryDate || '')) ? new Date(String(rec.deliveryDate).slice(0, 10) + 'T00:00:00Z').toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC'}) : rec.deliveryDate],
+      ['Address', rec.address], ['Capacity', rec.selection?.inputs?.capacity ? rec.selection.inputs.capacity + ' kg' : ''], ['Speed', rec.selection?.inputs?.speed ? rec.selection.inputs.speed + ' m/s' : ''], ['Brake voltage', rec.brakeVoltage],
       ['Control panel created by', rec.panelBy], ['Controller', rec.controllerModel], ['Motor', motor?.value],
       ['COP display', names(sectionParts('cop', p => /display/i.test(p.grp || '')))],
       ['LOP display', names(sectionParts('lop'))], ['Transom display', names(sectionParts('transom'))],
@@ -1139,7 +1172,7 @@ const WlfHardware = (() => {
     qmsRun++;
     const panel = el('qmsPanel');
     const edit = rec.canEdit, del = rec.canDelete;
-    const hist = (rec.history || []).map(x => `<li>${h(when(x.at, true))} · ${h(x.by)} · ${h(x.action)}${x.changed?.length ? ' (' + h(x.changed.join(', ')) + ')' : ''}</li>`).join('');
+    const hist = (rec.history || []).map(x => `<li>${h(when(x.at, true))} · ${h(x.by)} · ${h(x.action)}${x.changes?.length ? '<ul class="hw-chg">' + x.changes.map(c => `<li><b>${h(c.f)}</b>: <span class="hw-old">${h(c.o) || '—'}</span> → <span class="hw-new">${h(c.n) || '—'}</span></li>`).join('') + '</ul>' : x.changed?.length ? ' (' + h(x.changed.join(', ')) + ')' : ''}</li>`).join('');
     panel.innerHTML = `<div class="card hw-out"><div class="hw-head"><div><div class="overview-eyebrow">QMS DATA</div><h3>${h(rec.liftId)} · ${h(rec.project)}</h3>
         <p class="note">Recorded by ${h(rec.createdName)} · Updated ${h(when(rec.updatedAt, true))} by ${h(rec.updatedName)}</p></div>
       <div class="hw-toolbar"><button class="btn ghost" type="button" id="qmsBack">Back to search</button><button class="btn ghost" type="button" id="qmsExcel">Download Excel</button>

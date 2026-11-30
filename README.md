@@ -1,4 +1,13 @@
-# WLF Electrical Solution v2.8.2
+# WLF Electrical Solution v2.8.3
+
+## v2.8.3 Change history old/new values, custom selection, brake voltage, auto tune, layout PDF in Component Selection (30 Nov 2026)
+- **QMS change history:** every edit now keeps the old and the new value of each changed field (with who and when), for all QMS Input fields. Only edits made after this update have it.
+- **Custom selection** (QMS Input section 2 and Component Selection): the tick lists every motor model and adds "Custom" to Capacity so a typed capacity can be used with a database motor. The output shows the lift's capacity/speed and the motor database rating.
+- **Component Selection:** Upload layout PDF (check, then Apply).
+- **QMS section 1:** mandatory Brake voltage (110 V DC / 207 V DC / 104 V DC); optional First / Second time auto tune value (shown in the output only when filled).
+- **QR label:** now also holds Address, Capacity, Speed and Brake voltage.
+- Run supabase/UPDATE_V283.sql after UPDATE_V282.sql, then redeploy the Edge Function.
+
 
 ## v2.8.2 Permanent QMS serial, test entries, mandatory motor and COP/LOP selection (29 Nov 2026)
 - **Serial belongs to the Lift ID:** a lift deleted (even from the Recycle bin) and entered again with the same Lift ID gets the same serial; no new number is used. A renamed Lift ID keeps its serial.

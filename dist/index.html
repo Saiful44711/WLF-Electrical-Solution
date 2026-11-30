@@ -144,8 +144,12 @@
               <div class="card-icon ci-indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></div>
               <div><h3>Lift parameters</h3><p>Filter by any combination of the six fields</p></div>
             </div>
+            <div class="sel-layout"><label class="btn ghost hw-file">Upload layout PDF<input type="file" id="layoutPdfFile" accept="application/pdf,.pdf" hidden></label>
+              <span class="hint-line">Reads the lift details from a Walton layout PDF inside your browser. The file is not uploaded.</span></div><div id="layoutReview" role="status"></div>
+            <label class="sel-custom"><input type="checkbox" id="sel-custom"> <b>Custom selection</b> <small>Lists every motor model, and the capacity can be typed. Use it when a motor of the database is fitted in a lift of a different capacity or speed.</small></label>
             <div class="row">
               <div class="field"><label>Capacity (kg)</label><select id="sel-capacity"></select></div>
+              <div class="field hidden" id="customCapField"><label>Custom capacity (kg)</label><input id="customCap" type="number" inputmode="numeric" min="1" max="20000" step="1" placeholder="Lift capacity in kg"></div>
               <div class="field"><label>Speed (m/s)</label><select id="sel-speed"></select></div>
               <div class="field"><label>Usage type</label><select id="sel-usageType"></select></div>
               <div class="field"><label>Roping</label><select id="sel-roping"></select></div>
