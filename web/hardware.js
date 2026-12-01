@@ -1168,6 +1168,34 @@ const WlfHardware = (() => {
     } catch (err) { status.textContent = cleanError(err); }
   }
 
+  /* v2.8.7: A4 PDF of one lift record. Same look as the Component Selection PDF (logo + title on top). The footer names the QC person who first
+     entered the lift and then everyone who updated it, each with name, ID, date and time (Dhaka). The person who prints is not named. */
+  function qcStamp(iso) {
+    const d = new Date(iso), tz = {timeZone: 'Asia/Dhaka'};
+    if (isNaN(d)) return '';
+    return d.toLocaleDateString('en-GB', {day: '2-digit', month: 'short', year: 'numeric', ...tz}) + ' · ' +
+      d.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false, ...tz});
+  }
+  function qcWho(name, emp) { return String(name || '-') + (emp ? ' (' + emp + ')' : ''); }
+  function qcFootHTML(rec) {
+    const events = rec.history || [];
+    const first = events.find(x => x.action === 'created');
+    const qc = qcWho(first?.by || rec.createdName, first?.emp || rec.createdEmp), at = qcStamp(first?.at || rec.createdAt);
+    const edits = events.filter(x => x.action === 'edited');
+    return `<div class="report-foot pdf-foot"><div class="pdf-approval">QC Checked by: ${h(qc)}${at ? ' · ' + h(at) : ''}</div>` +
+      (edits.length ? `<div class="pdf-updates">${edits.map(x => `<div>Updated by: ${h(qcWho(x.by, x.emp))} · ${h(qcStamp(x.at))}</div>`).join('')}</div>` : '') + '</div>';
+  }
+  async function printLift(rec) {
+    const area = el('apkPrintArea');
+    if (!area) return;
+    area.innerHTML = pdfHeadHTML('QMS Lift Record · ' + rec.liftId + ' · ' + rec.project) + `<div class="qms-print">${liftTables(rec)}</div>` + qcFootHTML(rec);
+    document.body.classList.add('printing');
+    try {
+      if (window.LiftNative && LiftNative.isNative && LiftNative.print) await LiftNative.print.print();
+      else window.print();
+    } finally { document.body.classList.remove('printing'); area.innerHTML = ''; }
+  }
+
   function showLift(rec, message) {
     qmsRun++;
     const panel = el('qmsPanel');
@@ -1175,7 +1203,7 @@ const WlfHardware = (() => {
     const hist = (rec.history || []).map(x => `<li>${h(when(x.at, true))} · ${h(x.by)} · ${h(x.action)}${x.changes?.length ? '<ul class="hw-chg">' + x.changes.map(c => `<li><b>${h(c.f)}</b>: <span class="hw-old">${h(c.o) || '—'}</span> → <span class="hw-new">${h(c.n) || '—'}</span></li>`).join('') + '</ul>' : x.changed?.length ? ' (' + h(x.changed.join(', ')) + ')' : ''}</li>`).join('');
     panel.innerHTML = `<div class="card hw-out"><div class="hw-head"><div><div class="overview-eyebrow">QMS DATA</div><h3>${h(rec.liftId)} · ${h(rec.project)}</h3>
         <p class="note">Recorded by ${h(rec.createdName)} · Updated ${h(when(rec.updatedAt, true))} by ${h(rec.updatedName)}</p></div>
-      <div class="hw-toolbar"><button class="btn ghost" type="button" id="qmsBack">Back to search</button><button class="btn ghost" type="button" id="qmsExcel">Download Excel</button>
+      <div class="hw-toolbar"><button class="btn ghost" type="button" id="qmsBack">Back to search</button><button class="btn ghost" type="button" id="qmsExcel">Download Excel</button><button class="btn ghost" type="button" id="qmsPdf">Print / Save PDF</button>
         ${edit ? '<button class="btn" type="button" id="qmsEdit">Edit</button>' : ''}${del ? '<button class="btn danger" type="button" id="qmsDelete">Delete</button>' : ''}</div></div>
       <p class="note overview-status" id="qmsLiftStatus" role="status">${h(message || '')}</p></div>
       ${liftTables(rec)}
@@ -1184,6 +1212,7 @@ const WlfHardware = (() => {
     el('qmsBack').onclick = openData;
     if (el('qrSave')) bindQr(rec);
     el('qmsExcel').onclick = () => downloadLifts([rec], 'QMS-' + rec.liftId, el('qmsLiftStatus'));
+    el('qmsPdf').onclick = () => printLift(rec);
     if (edit) el('qmsEdit').onclick = async () => {
       await loadCatalogue();
       await loadQmsFields();
