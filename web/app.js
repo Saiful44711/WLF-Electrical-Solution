@@ -1,7 +1,7 @@
 
 var SESSION = null;
 var TOKEN_KEY = 'wlf2_identity:'+DEFAULT_BACKEND;
-var CREDIT = 'Design and develop by Md. Saiful Islam - Lift Electrical R&amp;I';
+var CREDIT = 'Design & Developed by Md. Saiful Islam - Lift Electrical R&amp;I';
 var ROLE_LABEL = { Admin: 'Admin', Full: 'Full + Troubleshooting', Selection: 'Selection + Troubleshooting' };
 var PAGES = {
   selection:   ['Component Selection', 'Choose your lift parameters to get the recommended components'],

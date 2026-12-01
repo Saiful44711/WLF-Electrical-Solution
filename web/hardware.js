@@ -1153,7 +1153,7 @@ const WlfHardware = (() => {
     el('qrPrint').onclick = () => {
       const win = window.open('', '_blank');
       if (!win) { status.textContent = 'Allow pop-ups to print the label, or use Save QR (PNG) and print the picture.'; return; }
-      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>QR ' + h(rec.liftId) + '</title><style>@page{size:auto;margin:8mm}body{font:14px system-ui,Arial;text-align:center;margin:0}.l{display:inline-block;padding:6mm;border:1px solid #000;margin:4mm}.l svg{width:60mm;height:60mm;display:block}.b{display:flex;align-items:center;justify-content:center;gap:2mm;margin-top:2mm}.b img{height:7mm}.b b{font-size:12px}</style></head><body><div class="l">'
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>QR ' + h(rec.liftId) + '</title><style>@page{size:auto;margin:0}body{font:14px system-ui,Arial;text-align:center;margin:0;padding:8mm}.l{display:inline-block;padding:6mm;border:1px solid #000;margin:4mm}.l svg{width:60mm;height:60mm;display:block}.b{display:flex;align-items:center;justify-content:center;gap:2mm;margin-top:2mm}.b img{height:7mm}.b b{font-size:12px}</style></head><body><div class="l">'
         + WlfQr.svg(qrText(rec)) + '<div class="b"><img src="' + h(new URL('company-logo.png', location.href).href) + '" alt=""><b>Walton Lift</b></div></div><script>onload=function(){setTimeout(function(){print()},400)}<\/script></body></html>');
       win.document.close();
     };

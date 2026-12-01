@@ -117,9 +117,10 @@ function formSheet(name,schema,records,baseHeaders,baseRow,getForm) {
 export function supportSheets(categories,tickets,options={}) {
   /* options.lean: Technical Support menu download — leaves out the bookkeeping columns (request id, people, timestamps) */
   const sheets=categories.map(c=>formSheet(supportNames[c.id]||c.name,c.schema,tickets.filter(r=>r.category===c.id),
-    ['Request ID','Workflow status','Submitted by','Submitted at (UTC)','Last updated (UTC)','Assigned to','Solved by','Solved at (UTC)','Solution'],
+    ['Request ID','Workflow status','Submitted by','Submitted at (UTC)','Last updated (UTC)','Assigned to','Solved by','Solved at (UTC)','Solution','Duration (min)','Hardware issue'],
     r=>[r.reference,r.status,r.authorName||r.createdBy,r.createdAt,r.updatedAt,r.assigneeName||r.assignedTo,
-      r.solverName||r.solvedBy,r.solvedAt,r.solution],r=>r.formSchema));
+      r.solverName||r.solvedBy,r.solvedAt,r.solution,
+      r.durationMinutes==null?'':Number(r.durationMinutes),r.hardwareIssue==null?'':r.hardwareIssue?'Yes':'No'],r=>r.formSchema));
   if (!options.lean) return sheets;
   const drop=new Set([0,2,3,4,5,6]);
   return sheets.map(sheet=>({...sheet,headers:sheet.headers.filter((_,i)=>!drop.has(i)),rows:sheet.rows.map(row=>row.filter((_,i)=>!drop.has(i)))}));
@@ -183,7 +184,8 @@ export function backupSheets(snapshot) {
     return {
       category:r.category,reference:r.reference,status:r.status,values:r.values,formSchema:r.form_schema,
       authorName:item.authorName,assigneeName:item.assigneeName,solverName:item.solverName,
-      createdAt:r.created_at,updatedAt:r.updated_at,solvedAt:r.solved_at,solution:r.solution
+      createdAt:r.created_at,updatedAt:r.updated_at,solvedAt:r.solved_at,solution:r.solution,
+      durationMinutes:r.duration_minutes,hardwareIssue:r.hardware_issue
     };
   }));
 }

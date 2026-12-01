@@ -45,3 +45,41 @@ html[data-theme=dark] .support-filter-panel{background:var(--card)}
 .appearance-menu>summary{position:relative}
 .menu-dot{position:absolute;top:2px;right:2px;width:11px;height:11px;border-radius:50%;background:#ef4444;border:2px solid var(--card,#fff);box-sizing:content-box}
 #nav [data-tab=account] .support-nav-badge{margin-left:auto}
+/* v2.8.6: "R&I working now" line (main page) and Waiting / In process strips (request cards) */
+.busy-ticker{position:sticky;bottom:0;z-index:5;display:flex;align-items:stretch;height:54px;margin:22px -2px 0;overflow:hidden;border-radius:12px;border:1px solid #374151;background:#0b1220;color:#e5e7eb}
+.busy-ticker .busy-label{flex:none;display:flex;align-items:center;gap:10px;padding:0 18px;background:#312e81;color:#e0e7ff;font-weight:700;font-size:14px;white-space:nowrap}
+.busy-ticker .busy-view{position:relative;flex:1;min-width:0;overflow:hidden;display:flex;align-items:center}
+.busy-ticker .busy-roll{display:inline-flex;align-items:center;flex:none;min-width:200%;white-space:nowrap;font-size:15px;animation:busyScroll var(--busy-time,40s) linear infinite}
+.busy-ticker .busy-set{display:flex;align-items:center;gap:44px;flex:none;min-width:50%;padding:0 44px 0 24px}
+.busy-ticker:hover .busy-roll,.busy-ticker:focus-within .busy-roll,.busy-ticker:active .busy-roll{animation-play-state:paused}
+.busy-ticker .busy-fade{position:absolute;right:0;top:0;bottom:0;width:70px;pointer-events:none;background:linear-gradient(90deg,transparent,#0b1220)}
+.busy-ticker .busy-item b{color:#a5b4fc}.busy-ticker .busy-item em{font-style:normal;color:#6ee7b7;font-weight:700}.busy-ticker .busy-item small{color:#94a3b8}
+.busy-ticker .busy-empty{padding-left:24px;color:#94a3b8;font-size:15px}
+.busy-dot,.req-pulse{width:9px;height:9px;border-radius:50%;background:#34d399;display:inline-block;flex:none;animation:busyPulse 1.8s ease-out infinite}
+@keyframes busyScroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@keyframes busyPulse{0%{box-shadow:0 0 0 0 rgba(52,211,153,.7)}70%{box-shadow:0 0 0 8px rgba(52,211,153,0)}100%{box-shadow:0 0 0 0 rgba(52,211,153,0)}}
+@media (prefers-reduced-motion:reduce){
+  .busy-ticker{height:auto;min-height:54px}
+  .busy-ticker .busy-roll{animation:none;min-width:0;white-space:normal;padding:10px 0}
+  .busy-ticker .busy-set{flex-wrap:wrap;gap:6px 28px;min-width:0}.busy-ticker .busy-copy{display:none}
+  .busy-ticker .busy-fade{display:none}.busy-dot,.req-pulse{animation:none}
+}
+.support-category.is-busy{border-color:#34d399}
+.support-category .busy-chip{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12px;color:#059669}
+html[data-theme=dark] .support-category .busy-chip{color:#6ee7b7}
+.support-category .busy-chip[hidden]{display:none}
+.support-status.status-pending{background:#fef3c7;color:#92400e}
+.support-status.status-in-process{background:#d1fae5;color:#065f46}
+html[data-theme=dark] .support-status.status-pending{background:#78350f;color:#fde68a}
+html[data-theme=dark] .support-status.status-in-process{background:#064e3b;color:#6ee7b7}
+.support-request.in-process{border-color:#047857}
+.req-strip{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;border-radius:10px;padding:9px 12px;font-size:13px;text-align:left}
+.req-strip.req-wait{background:#fffbeb;border:1px solid #fcd34d;color:#92400e}
+.req-strip.req-work{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46}
+.req-strip .req-who{margin-left:auto;font-weight:700}
+html[data-theme=dark] .req-strip.req-wait{background:#2a2315;border-color:#78350f;color:#fcd34d}
+html[data-theme=dark] .req-strip.req-work{background:#0b2a22;border-color:#047857;color:#a7f3d0}
+html[data-theme=dark] .req-strip .req-who{color:#6ee7b7}
+
+.field-missing{outline:2px solid #e5484d;outline-offset:2px;border-radius:10px}
+.field-error{color:#e5484d;font-weight:600;margin:4px 0 0;font-size:13px}

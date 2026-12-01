@@ -123,9 +123,10 @@ function formSheet(name,schema,records,baseHeaders,baseRow,getForm) {
 function supportSheets(categories,tickets,options={}) {
   /* options.lean: Technical Support menu download \u2014 leaves out the bookkeeping columns (request id, people, timestamps) */
   const sheets=categories.map(c=>formSheet(supportNames[c.id]||c.name,c.schema,tickets.filter(r=>r.category===c.id),
-    ['Request ID','Workflow status','Submitted by','Submitted at (UTC)','Last updated (UTC)','Assigned to','Solved by','Solved at (UTC)','Solution'],
+    ['Request ID','Workflow status','Submitted by','Submitted at (UTC)','Last updated (UTC)','Assigned to','Solved by','Solved at (UTC)','Solution','Duration (min)','Hardware issue'],
     r=>[r.reference,r.status,r.authorName||r.createdBy,r.createdAt,r.updatedAt,r.assigneeName||r.assignedTo,
-      r.solverName||r.solvedBy,r.solvedAt,r.solution],r=>r.formSchema));
+      r.solverName||r.solvedBy,r.solvedAt,r.solution,
+      r.durationMinutes==null?'':Number(r.durationMinutes),r.hardwareIssue==null?'':r.hardwareIssue?'Yes':'No'],r=>r.formSchema));
   if (!options.lean) return sheets;
   const drop=new Set([0,2,3,4,5,6]);
   return sheets.map(sheet=>({...sheet,headers:sheet.headers.filter((_,i)=>!drop.has(i)),rows:sheet.rows.map(row=>row.filter((_,i)=>!drop.has(i)))}));
@@ -189,7 +190,8 @@ function backupSheets(snapshot) {
     return {
       category:r.category,reference:r.reference,status:r.status,values:r.values,formSchema:r.form_schema,
       authorName:item.authorName,assigneeName:item.assigneeName,solverName:item.solverName,
-      createdAt:r.created_at,updatedAt:r.updated_at,solvedAt:r.solved_at,solution:r.solution
+      createdAt:r.created_at,updatedAt:r.updated_at,solvedAt:r.solved_at,solution:r.solution,
+      durationMinutes:r.duration_minutes,hardwareIssue:r.hardware_issue
     };
   }));
 }
@@ -748,11 +750,11 @@ function supportReport(data, generated) {
     blocks: supportBlocks(list.filter(r => r.team === id), total, 'in ' + name)});
   const order = [...teams.keys()];
   sheets.push({name: 'All requests', title: 'Technical Support \u00b7 All requests \u00b7 ' + monthName(month), subtitle: sub, ...info, blocks: [
-    block('All support requests of the month, by section', ['Section', 'Reference', 'Date (Dhaka)', 'Requester', 'Lift ID', 'Project', 'Problem category', 'Error code', 'Problem', 'Status', 'Solved by', 'Solution'],
-      ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text'],
+    block('All support requests of the month, by section', ['Section', 'Reference', 'Date (Dhaka)', 'Requester', 'Lift ID', 'Project', 'Problem category', 'Error code', 'Problem', 'Status', 'Solved by', 'Solution', 'Duration (min)', 'Hardware issue'],
+      ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text'],
       list.slice().sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team) || String(a.at).localeCompare(String(b.at)))
-        .map(r => ({cells: [r.section, r.reference, dhakaTime(r.at), r.requester, r.f.lift, r.f.project, r.f.problem, r.f.errors.join(', '), r.f.details, r.status, r.solver, clean(r.solution)]})),
-      {widths: [14, 12, 17, 20, 9, 18, 18, 12, 40, 10, 18, 34]})]});
+        .map(r => ({cells: [r.section, r.reference, dhakaTime(r.at), r.requester, r.f.lift, r.f.project, r.f.problem, r.f.errors.join(', '), r.f.details, r.status, r.solver, clean(r.solution), r.durationMinutes == null ? '' : String(Number(r.durationMinutes)), r.hardwareIssue == null ? '' : (r.hardwareIssue ? 'Yes' : 'No')]})),
+      {widths: [14, 12, 17, 20, 9, 18, 18, 12, 40, 10, 18, 34, 14, 14]})]});
   return {sheets, records: total};
 }
 
@@ -934,7 +936,7 @@ async function reportMaintenance({action, payload = {}, sql, drive, folderFor, Z
 
 // ---- Request handler
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,x-client-info,apikey,content-type,x-wlf-cron','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const EDGE_VERSION='2.8.5';   // shown on the System status card; must match the app
+const EDGE_VERSION='2.8.6';   // shown on the System status card; must match the app
 const digest=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});

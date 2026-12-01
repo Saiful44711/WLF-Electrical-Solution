@@ -202,11 +202,11 @@ export function supportReport(data, generated) {
     blocks: supportBlocks(list.filter(r => r.team === id), total, 'in ' + name)});
   const order = [...teams.keys()];
   sheets.push({name: 'All requests', title: 'Technical Support · All requests · ' + monthName(month), subtitle: sub, ...info, blocks: [
-    block('All support requests of the month, by section', ['Section', 'Reference', 'Date (Dhaka)', 'Requester', 'Lift ID', 'Project', 'Problem category', 'Error code', 'Problem', 'Status', 'Solved by', 'Solution'],
-      ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text'],
+    block('All support requests of the month, by section', ['Section', 'Reference', 'Date (Dhaka)', 'Requester', 'Lift ID', 'Project', 'Problem category', 'Error code', 'Problem', 'Status', 'Solved by', 'Solution', 'Duration (min)', 'Hardware issue'],
+      ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text'],
       list.slice().sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team) || String(a.at).localeCompare(String(b.at)))
-        .map(r => ({cells: [r.section, r.reference, dhakaTime(r.at), r.requester, r.f.lift, r.f.project, r.f.problem, r.f.errors.join(', '), r.f.details, r.status, r.solver, clean(r.solution)]})),
-      {widths: [14, 12, 17, 20, 9, 18, 18, 12, 40, 10, 18, 34]})]});
+        .map(r => ({cells: [r.section, r.reference, dhakaTime(r.at), r.requester, r.f.lift, r.f.project, r.f.problem, r.f.errors.join(', '), r.f.details, r.status, r.solver, clean(r.solution), r.durationMinutes == null ? '' : String(Number(r.durationMinutes)), r.hardwareIssue == null ? '' : (r.hardwareIssue ? 'Yes' : 'No')]})),
+      {widths: [14, 12, 17, 20, 9, 18, 18, 12, 40, 10, 18, 34, 14, 14]})]});
   return {sheets, records: total};
 }
 

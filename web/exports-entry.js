@@ -86,33 +86,55 @@ async function projectPpt(project,people) {
     return page;
   }
   const cover=slide(project.name,project.impact+'  •  '+project.status+'  •  '+progress(project.tasks)+'% complete');
-  add(cover,'Project lead  '+person(project.lead)+'\nCollaborators  '+(project.collaborators.map(person).join(', ')||'None')+
-    '\nSchedule  '+project.start+' to '+project.end+
-    '\nFinancial outcome  '+(project.financial?'Yes':'No')+'    Documentation  '+(project.documentation?'Yes':'No'),
-    {x:.6,y:2.37,w:12.0,h:1.75,fontSize:17,fit:'shrink'});
-  add(cover,'PROJECT BRIEFING',{x:.6,y:4.48,w:12,h:.28,fontSize:12,bold:true,color:palette.accent});
-  add(cover,project.brief||'No briefing recorded.',{x:.6,y:4.96,w:12,h:2.0,fontSize:16,fit:'shrink',valign:'top'});
-  const range=ganttRange(project), pageSize=7;
-  const count=Math.max(1,Math.ceil(project.tasks.length/pageSize));
-  for (let page=0;page<count;page++) {
-    const timeline=slide('Task schedule and progress',project.name+(count>1?'  •  Page '+(page+1)+' of '+count:''));
-    const tasks=project.tasks.slice(page*pageSize,(page+1)*pageSize);
-    if (!tasks.length) add(timeline,'No tasks recorded.',{x:.6,y:2.8,w:10,h:.4,fontSize:20});
-    for (let tick=0;tick<=4 && tasks.length;tick++) {
-      const day=new Date(range.start+(range.end-range.start-86400000)*tick/4).toISOString().slice(0,10);
-      add(timeline,day,{x:4.62+tick*1.88,y:2.13,w:1,h:.22,fontSize:9,color:palette.soft});
-    }
-    tasks.forEach((task,i)=>{
-      const y=2.55+i*.6, x=4.7+range.offset(task.start)*7.8, width=range.length(task.start,task.end)*7.8;
-      add(timeline,task.name,{x:.6,y,w:4,h:.26,fontSize:14,bold:true,fit:'shrink'});
-      add(timeline,person(task.owner)+'  •  '+task.status+'  •  '+task.progress+'%  •  '+task.start+' to '+task.end,
-        {x:.6,y:y+.28,w:4,h:.22,fontSize:9,color:palette.soft,fit:'shrink'});
-      timeline.addShape(deck.ShapeType.rect,{x:4.7,y:y+.14,w:7.8,h:.17,fill:{color:palette.track},line:{transparency:100}});
-      timeline.addShape(deck.ShapeType.rect,{x,y:y+.14,w:width,h:.17,fill:{color:palette.accent},line:{transparency:100}});
-      if(task.progress) timeline.addShape(deck.ShapeType.rect,{x,y:y+.14,w:width*task.progress/100,h:.17,
-        fill:{color:palette.done},line:{transparency:100}});
-    });
+  /* v2.8.6: coloured bold labels, fixed font sizes (no auto-shrink, PowerPoint only applies it after an edit), no empty briefing line */
+  const label=(name,value,last)=>[{text:name+'   ',options:{bold:true,color:palette.accent}},{text:String(value),options:{color:palette.white,breakLine:!last}}];
+  cover.addText([
+    ...label('Project lead',person(project.lead)),
+    ...label('Collaborators',project.collaborators.map(person).join(', ')||'None'),
+    ...label('Schedule',project.start+' to '+project.end),
+    ...label('Financial outcome',(project.financial?'Yes':'No')+'      Documentation  '+(project.documentation?'Yes':'No'),true)
+  ],{x:.6,y:2.3,w:12.0,h:1.9,margin:0,fontFace:'Arial',fontSize:16,valign:'top',paraSpaceAfter:6});
+  const brief=String(project.brief||'').trim();
+  if (brief) {
+    add(cover,'PROJECT BRIEFING',{x:.6,y:4.5,w:12,h:.28,fontSize:12,bold:true,color:palette.accent});
+    add(cover,brief.length>900?brief.slice(0,897)+'…':brief,{x:.6,y:4.9,w:12,h:2.2,fontSize:14,valign:'top'});
   }
+  const range=ganttRange(project);
+  /* v2.8.6: wide title column, 12 pt titles, every row as tall as its text (up to 3 lines); pages are filled by height, not by a fixed count */
+  const titleW=5.1, barX=6.1, barW=6.6, perLine=48, top=2.6, limit=7.1;
+  const clip=(text,max)=>text.length>max?text.slice(0,max-1)+'…':text;
+  const rows=project.tasks.map(task=>{
+    const title=clip(String(task.name||'').trim()||'Untitled task',perLine*3);
+    const lines=Math.min(3,Math.max(1,Math.ceil(title.length/perLine)));
+    return {task,title,lines,height:lines*.22+.26+.2};
+  });
+  const pages=[]; let current=[], used=0;
+  for (const row of rows) {
+    if (current.length && top+used+row.height>limit) { pages.push(current); current=[]; used=0; }
+    current.push(row); used+=row.height;
+  }
+  pages.push(current);
+  pages.forEach((chunk,pageNo)=>{
+    const timeline=slide('Task schedule and progress',project.name+(pages.length>1?'  •  Page '+(pageNo+1)+' of '+pages.length:''));
+    if (!chunk.length) add(timeline,'No tasks recorded.',{x:.6,y:2.8,w:10,h:.4,fontSize:20});
+    for (let tick=0;tick<=4 && chunk.length;tick++) {
+      const day=new Date(range.start+(range.end-range.start-86400000)*tick/4).toISOString().slice(0,10);
+      add(timeline,day,{x:barX-.08+tick*(barW/4),y:2.2,w:1,h:.22,fontSize:9,color:palette.soft});
+    }
+    let y=top;
+    for (const {task,title,lines,height} of chunk) {
+      const x=barX+range.offset(task.start)*barW, width=Math.max(.04,range.length(task.start,task.end)*barW);
+      const info=clip(person(task.owner),22)+'  •  '+task.status+'  •  '+task.progress+'%  •  '+task.start+' to '+task.end;
+      add(timeline,title,{x:.6,y,w:titleW,h:lines*.22,fontSize:12,bold:true,valign:'top',fit:'none',wrap:true});
+      add(timeline,info,{x:.6,y:y+lines*.22+.03,w:titleW,h:.2,fontSize:10,color:palette.soft,valign:'top',fit:'none',wrap:false});
+      const barY=y+(lines*.22+.23)/2-.08;
+      timeline.addShape(deck.ShapeType.rect,{x:barX,y:barY,w:barW,h:.17,fill:{color:palette.track},line:{transparency:100}});
+      timeline.addShape(deck.ShapeType.rect,{x,y:barY,w:width,h:.17,fill:{color:palette.accent},line:{transparency:100}});
+      if(task.progress) timeline.addShape(deck.ShapeType.rect,{x,y:barY,w:width*task.progress/100,h:.17,
+        fill:{color:palette.done},line:{transparency:100}});
+      y+=height;
+    }
+  });
   const stem=project.name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'-').trim().slice(0,90)||'project';
   await deck.writeFile({fileName:'WLF-'+stem+'.pptx'});
 }

@@ -224,9 +224,11 @@
   }
 
   /* ---------- A4 print ---------- */
-  @page{size:A4;margin:12mm;}
+  /* v2.8.6: zero page margin so the browser prints no web address / page number; the 12 mm spacing is made by the content itself on every page */
+  @page{size:A4;margin:0;}
   @media print{
-    html,body{background:#fff !important;}
+    html,body{background:#fff !important;margin:0 !important;}
+    #tab-selection,#tab-calculation,#apkPrintArea{padding:12mm !important;box-sizing:border-box;-webkit-box-decoration-break:clone;box-decoration-break:clone;}
     *{-webkit-print-color-adjust:exact;print-color-adjust:exact;}
     .sidebar,.topbar,.footer,.overlay,.no-print,#inputCard,#matchesCard,#globalMsg{display:none !important;}
     .tab-content{display:none !important;}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.8.6 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.8.5 → 2.8.6 · ১ ডিসেম্বর ২০২৬</p>
+  <h1>"R&amp;I এখন কাজ করছে" লাইন, In process কার্ড, Hardware Issue বাধ্যতামূলক, PPT ও PDF ঠিক: deployment নির্দেশিকা</h1>
+  <p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function, (৩) GitHub। শেষে System status কার্ডে তিনটাই 2.8.6 দেখাতে হবে।</p>
+</header>
+
+<section><h2>আগে একটা জরুরি কথা</h2>
+<div class="attention"><b>v2.8.5 চালানো থাকতে হবে।</b> আপনি আগেই জানিয়েছেন v2.8.5 ঠিকঠাক চলছে, তাই সরাসরি <code>UPDATE_V286.sql</code> চালালেই হবে। ক্রম: V285 → V286। এই প্যাকেজে v2.8.5-এর সবকিছুও আছে।</div></section>
+
+<section id="what"><h2>কী নতুন</h2><ol>
+<li><b>"R&amp;I WORKING NOW" স্ক্রলিং লাইন (Technical Support-এর প্রথম পেজের নিচে):</b>
+<ul><li>ডান থেকে বাঁয়ে ধীরে চলে। প্রতিটি আইটেমে: <b>সেকশন · যে ইউজার রিকোয়েস্ট করেছেন · Lift ID · প্রজেক্ট · সমস্যা · R&amp;I ইঞ্জিনিয়ারের নাম · কত মিনিট ধরে কাজ চলছে</b>।</li>
+<li>শুধু যে রিকোয়েস্ট এখন <b>Received</b> অবস্থায় আছে সেগুলো আসে। Solved, Forwarded বা Returned হলেই লাইন থেকে সরে যায়। কিছু না থাকলে "No active work right now"।</li>
+<li>যে ইউজারের যেকোনো একটা Technical Support সেকশনে অ্যাক্সেস আছে সে লাইনটা দেখে। সেকশন অনুযায়ী অ্যাক্সেস আগের মতোই, লাইনের আইটেমে ক্লিক করে অন্য সেকশনে ঢোকা যায় না।</li>
+<li>মাউস রাখলে বা আঙুল ছোঁয়ালে থামে। ডিভাইসে "reduce motion" চালু থাকলে চলে না, সাধারণ তালিকা হয়ে দেখায়।</li>
+<li>সেকশনের ঘরে (Commissioning, After Sales...) সবুজ বিন্দুসহ <b>"N being worked on now"</b> লেখা আসে।</li></ul></li>
+<li><b>রিকোয়েস্ট কার্ডে Waiting / In process:</b> Pending থাকলে হলুদ দাগ <b>"Waiting for an R&amp;I engineer to receive this request"</b> এবং স্ট্যাটাস <b>Pending receipt</b>। R&amp;I Receive করলেই সবুজ <b>In process · received by R&amp;I (নাম) · সময়</b> এবং ডান পাশে চলতি <b>"Working for 1 h 10 min"</b>। প্রতিটি রিকোয়েস্ট আলাদা। Solved, Forwarded বা Returned হলে দাগ চলে যায়।</li>
+<li><b>সময় গোনার নিয়ম:</b> Received থাকা পর্যন্ত গোনা চলে। Forward করলে থামে, Forwarded অবস্থায় কোনো সময় চলে না। কেউ সেটা আবার Receive করলে নতুন ঘড়ি <b>শূন্য থেকে</b> শুরু।</li>
+<li><b>সরকারি সময় = R&amp;I ইঞ্জিনিয়ারের লেখা "Duration (min)":</b> কার্ডের চলতি ঘড়ি শুধু দেখানোর জন্য, কোথাও সেভ হয় না। R&amp;I Solve করার সময় Duration ঘরে যে মিনিট লেখেন সেটাই ডাটাবেসে থাকে। এখন সেটা <b>Technical Support-এর Excel (ফিল্টারড ও ব্যাকআপ), মাসিক রিপোর্টের "All requests" শিট এবং Print / Save PDF রিপোর্টে</b> নতুন কলাম হিসেবে আসে (<b>Duration (min)</b> ও <b>Hardware issue</b>)। পুরোনো রিকোয়েস্টে এই ঘর ফাঁকা থাকবে।</li>
+<li><b>Solve করার আগে Hardware Issue (Yes / No) বাছা বাধ্যতামূলক:</b> বাছা না থাকলে "Mark solved" কাজ করে না। বার্তা আসে, ঘরটা লাল দাগে চিহ্নিত হয়। Duration (min)-ও Solve-এর সময় ফাঁকা রাখা যায় না। এই নিয়ম সার্ভারেও আছে, তাই এড়ানো যায় না। যে ফর্মে Hardware Issue বাটন দেখা যায় সবখানেই প্রযোজ্য। Not solved, Keep pending ও Forward-এ এটা বাধ্যতামূলক নয়।</li>
+<li><b>লগইন স্ক্রিনের লেখা:</b> দুই জায়গাতেই (বাঁ পাশের ছবির নিচে ও Log in কার্ডের নিচে) এখন <b>"Design &amp; Developed by Md. Saiful Islam - Lift Electrical R&amp;I"</b>। PDF-এর ফুটার আগের মতোই (Verified, Tested &amp; Approved by ...)।</li>
+<li><b>প্রজেক্ট PPT:</b> টাস্কের নাম এখন ১২ পয়েন্টে, চওড়া কলামে ২-৩ লাইনে ঠিকমতো বসে এবং নিচের ধূসর লাইনের সাথে মিলে যায় না। প্রতিটি সারির উচ্চতা লেখা অনুযায়ী হয়, তাই পাতায় কয়টা টাস্ক ধরবে তা নিজে ঠিক হয়। প্রথম স্লাইডে Project lead, Collaborators, Schedule লেবেল রঙিন ও বোল্ড। Briefing না থাকলে "No briefing recorded." আর দেখায় না। ("Controlller" বানানটা আপনার নিজের ডেটা, সেটা আমি বদলাইনি।)</li>
+<li><b>PDF-এ ওয়েবসাইটের লিংক নয়:</b> প্রিন্টের পাতার মার্জিন শূন্য করা হয়েছে এবং ১২ মিমি ফাঁকা জায়গা লেখার নিজের ভেতরে দেওয়া হয়েছে। ফলে Chrome/Edge পাতার উপরে-নিচে ঠিকানা ও পাতা নম্বর বসানোর জায়গা পায় না। Component Selection, সব Calculation, Technical Support রিপোর্ট ও QR স্টিকারে প্রযোজ্য।</li>
+</ol></section>
+
+<section id="steps"><h2>কী কী করতে হবে (এই ক্রমে)</h2>
+<h3>ধাপ ১: SQL</h3>
+<ol>
+<li>Supabase Dashboard → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li><code>UPDATE_V286.sql</code>-এর সব paste করে <b>Run</b>।</li>
+<li>ফলাফলে <code>v286_ready = true</code> ও <code>activity_ready = true</code> আসবে।</li>
+</ol>
+<h3>ধাপ ২: Edge Function</h3>
+<ol><li><b>Edge Functions</b> → <code>wlf-maintenance</code> → Code-এর সব মুছে প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code> paste → <b>Deploy</b> (Verify JWT বন্ধ থাকবে)।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>Repository → <b>Add file</b> → <b>Upload files</b> → <code>WLF-GitHub-v2.8.6-UPLOAD.zip</code> unzip করে ভেতরের সব ফোল্ডার ও ফাইল drag → <b>Commit changes</b> → Actions সবুজ পর্যন্ত অপেক্ষা।</li></ol>
+<div class="note"><b>নিরাপদ ক্রম:</b> SQL আগে চালালে পুরোনো অ্যাপ বন্ধ হয় না। শুধু Solve-এর সময় Hardware Issue না বাছলে পুরোনো অ্যাপেও সার্ভার থেকে বার্তা আসবে। GitHub সবুজ না হওয়া পর্যন্ত নতুন লাইন ও কার্ডের দাগ দেখা যাবে না। এতে কোনো ক্ষতি নেই।</div>
+<h3>ধাপ ৪: যাচাই</h3>
+<ol>
+<li>Ctrl+F5 (ফোনে অ্যাপ বন্ধ করে আবার খুলুন) → System status: তিনটাই <b>2.8.6</b>।</li>
+<li>লগইন পেজের দুই জায়গায় নতুন লেখা দেখুন।</li>
+<li>Technical Support → একটা রিকোয়েস্ট Receive করুন (R&amp;I হিসেবে) → প্রথম পেজে নিচে "R&amp;I WORKING NOW" লাইনে আইটেম আসে, সেকশনের ঘরে "1 being worked on now" লেখা আসে। সেকশনে ঢুকে কার্ডে সবুজ "In process" দাগ দেখুন।</li>
+<li>Hardware Issue না বেছে "Mark solved" চাপুন → আটকে যাবে। বেছে, Duration দিয়ে Solve করুন → লাইন থেকে আইটেম সরে যায়।</li>
+<li>Technical Support থেকে "Download filtered Excel" করুন → নতুন <b>Duration (min)</b> ও <b>Hardware issue</b> কলাম আছে কি না দেখুন।</li>
+<li>R&amp;I Project Manager থেকে একটা প্রজেক্টের PPT নামান → লেখা পরিষ্কার কি না দেখুন।</li>
+<li>Chrome-এ কোনো রিপোর্টে "Print / Save as PDF" চাপুন → পাতার নিচে ওয়েবসাইটের ঠিকানা না থাকলে ঠিক আছে। (থাকলে নিচের "সমস্যা হলে" দেখুন।)</li>
+</ol>
+</section>
+
+<section id="notes"><h2>জেনে রাখুন</h2><ul>
+<li>স্ক্রলিং লাইন প্রায় প্রতি মিনিটে নিজে হালনাগাদ হয়। কার্ডের চলতি সময় প্রতি ৩০ সেকেন্ডে বদলায়।</li>
+<li>কার্ডে ও লাইনে দেখানো "Working for ..." সময় শুধু দেখানোর জন্য। অফিসিয়াল সময় সবসময় R&amp;I-এর লেখা Duration (min)।</li>
+<li>পুরোনো রিকোয়েস্টে Duration ও Hardware Issue ফাঁকা থাকলে Excel-ও ফাঁকা দেখাবে।</li>
+<li>Hardware Issue "Yes" হলে Damage Demand আগে জমা দিতে হবে (আগের নিয়মই)। তাই Yes বেছে Solve করার আগে Demand জমা দিন।</li>
+</ul></section>
+
+<section id="trouble"><h2>সমস্যা হলে</h2>
+<div class="scroll"><table>
+<tr><th>লক্ষণ</th><th>কারণ</th><th>সমাধান</th></tr>
+<tr><td>"STOP: apply UPDATE_V285.sql first"</td><td>V285 চালানো হয়নি</td><td>আগে V285 চালান</td></tr>
+<tr><td>লাইনে সবসময় "No active work right now"</td><td>SQL চালানো হয়নি, বা কোনো রিকোয়েস্ট Received নেই, বা ইউজারের কোনো Technical Support সেকশনে অ্যাক্সেস নেই</td><td>V286 চালান, Ctrl+F5 দিন, একটা রিকোয়েস্ট Receive করে দেখুন</td></tr>
+<tr><td>Mark solved চাপলে "Choose Yes or No for Hardware Issue"</td><td>নিয়ম অনুযায়ী Hardware Issue বাছা হয়নি</td><td>No বা Yes বাছুন, Duration দিন, আবার চাপুন</td></tr>
+<tr><td>PDF-এ এখনো ওয়েবসাইটের ঠিকানা আসছে</td><td>ব্রাউজারের প্রিন্ট ডায়ালগে "Headers and footers" টিক চিহ্ন থাকলে কিছু ব্রাউজার ঠিকানা বসায়, অথবা পুরোনো অ্যাপ ক্যাশে আছে</td><td>Ctrl+F5 দিয়ে নতুন সংস্করণ নিন। তবু থাকলে প্রিন্ট ডায়ালগে "More settings" → "Headers and footers" টিক তুলে দিন এবং আমাকে ব্রাউজারের নাম ও ছবি পাঠান</td></tr>
+<tr><td>লগইনে পুরোনো লেখা</td><td>ব্রাউজার পুরোনো অ্যাপ ক্যাশ থেকে চালাচ্ছে</td><td>Ctrl+F5, ফোনে অ্যাপ বন্ধ করে আবার খুলুন</td></tr>
+</table></div></section>
+
+<section id="limits"><h2>যা এখানে যাচাই করা যায়নি</h2><ul>
+<li>আসল Supabase ও আসল ফোন: পরীক্ষা হয়েছে স্থানীয় Postgres ও Chromium-এ (ইউনিট টেস্ট ও পুরো ব্রাউজার টেস্ট পাস)।</li>
+<li><b>PDF-এ ওয়েবসাইটের লিংক:</b> আসল Chrome/Edge প্রিন্ট ডায়ালগে যাচাই করা যায়নি, কারণ এই পরিবেশে প্রিন্ট ডায়ালগ খোলে না। শূন্য মার্জিনের পদ্ধতিটাই Chrome-এ ঠিকানা সরানোর প্রচলিত উপায়। আপনার ব্রাউজারে ফল না এলে ছবি পাঠালে আমি ঠিক করব।</li>
+<li>প্রতি পাতার উপরে-নিচের ১২ মিমি ফাঁকা (Component Selection ও Calculation PDF): বহু পাতার লেখায় প্রতি পাতায় ফাঁকা থাকা Chrome-এর সংস্করণের ওপর কিছুটা নির্ভর করে। বেশির ভাগ রিপোর্ট ১ পাতার, তাই সমস্যা হওয়ার সম্ভাবনা কম।</li>
+<li>PPT দেখা হয়েছে LibreOffice-এ ছবি করে (৮টি টাস্কের নমুনা প্রজেক্ট)। আসল PowerPoint-এ আলাদা করে খোলা হয়নি।</li>
+<li>লাইনের স্ক্রলিং চলা অবস্থা ছবি হিসেবে দেখা হয়েছে (ডেস্কটপে)। ফোনের সরু স্ক্রিনে চলমান অবস্থা আলাদা করে দেখা হয়নি।</li>
+<li>GitHub CI।</li>
+</ul></section>
+
+<footer>Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>
