@@ -1,5 +1,14 @@
-# WLF Electrical Solution v2.8.3
+# WLF Electrical Solution v2.8.4
 
+## v2.8.4 Damage Demand from Production, mandatory Project Address, returned requests on My Profile, Nominal speed two decimals, controller-wise error categories (30 Nov 2026)
+- **Damage Demand** can be raised from Production support requests too (Commissioning, After Sales, Installation and Factory Maintenance already could). A new permission "Receive demands · Production" is in the Damage Demand group.
+- **Project Address** is mandatory in the Technical Support forms that have it (Commissioning, After Sales, Installation). Production, Factory Maintenance and QC forms are not changed. Old saved requests stay as they are.
+- **My Profile** lists the requests R&I returned for more information ("Returned to you") with an "Open and correct" button; they stay until the requester corrects and resubmits. The push notification on return already existed.
+- **Nominal car speed** (Speed & Slip calculation) shows exactly two decimals, cut and never rounded up (1.15, 1.75, 1.00).
+- **Problem Category** shows only the drive-error category of the chosen Control System Brand (MOT, NICE3000+ or MOTCUBE); all other categories are common.
+- Run supabase/UPDATE_V284.sql after UPDATE_V283.sql, then redeploy the Edge Function.
+
+## v2.8.3
 ## v2.8.3 Change history old/new values, custom selection, brake voltage, auto tune, layout PDF in Component Selection (30 Nov 2026)
 - **QMS change history:** every edit now keeps the old and the new value of each changed field (with who and when), for all QMS Input fields. Only edits made after this update have it.
 - **Custom selection** (QMS Input section 2 and Component Selection): the tick lists every motor model and adds "Custom" to Capacity so a typed capacity can be used with a database motor. The output shows the lift's capacity/speed and the motor database rating.

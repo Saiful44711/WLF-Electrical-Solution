@@ -97,6 +97,27 @@ const WlfOverview = (() => {
     </section>`;
   }
 
+  /* v2.8.4: support requests that R&I returned for more information stay on My Profile until they are corrected and sent back. */
+  async function loadReturned(session, run) {
+    try {
+      const data = await rpc('getReturnedToMe',[T()]);
+      const box = el('profileReturned');
+      if (!box || SESSION !== session || run !== profileRun) return;
+      const rows = data?.requests || [];
+      if (!rows.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<section class="card overview-panel profile-returned" id="profileReturnedCard">
+        <h3>Returned to you · ${rows.length}</h3>
+        <p class="note">R&amp;I needs more information. Open the request, correct it and send it back to R&amp;I. It stays here until you do.</p>
+        ${rows.map(r => `<div class="returned-row"><div><b>${h(r.reference)}</b> · ${h(teamName(r.category))}${r.project ? ' · ' + h(r.project) : ''}${r.lift ? ' · Lift ' + h(r.lift) : ''}
+          <div class="returned-note">${h(r.comment)}</div><small>${h(date(r.at))}</small></div>
+          <button class="btn" type="button" data-returned-id="${h(r.id)}" data-returned-cat="${h(r.category)}">Open and correct</button></div>`).join('')}
+      </section>`;
+      box.querySelectorAll('[data-returned-id]').forEach(b => b.onclick = () => {
+        if (typeof LiveWorkspace !== 'undefined' && LiveWorkspace.openRequest) LiveWorkspace.openRequest(b.dataset.returnedCat, b.dataset.returnedId);
+      });
+    } catch (err) { /* the list is a convenience; the profile itself still works */ }
+  }
+
   async function loadProfile(offset = 0) {
     const session = SESSION;
     const run = ++profileRun;
@@ -112,6 +133,7 @@ const WlfOverview = (() => {
       const {totals, projects} = data;
       root.innerHTML = `<div class="overview-stack">
         ${identity(data.profile)}
+        <div id="profileReturned"></div>
         <section class="overview-section">
           <div class="overview-heading"><div><h3>Performance</h3>
             <p class="note">Your recorded work across the sections you can access</p></div>
@@ -138,6 +160,7 @@ const WlfOverview = (() => {
         <p class="note overview-status" id="profileStatus" role="status"></p>
       </div>`;
       el('profileRefresh').onclick = () => loadProfile();
+      loadReturned(session, run);
     } catch (err) {
       if (SESSION === session && run === profileRun) el('profileStatus').textContent = cleanError(err);
     }

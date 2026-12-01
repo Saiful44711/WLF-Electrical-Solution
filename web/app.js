@@ -543,6 +543,9 @@ function toggleGearFields() {
   $('ssResult').innerHTML = '';
 }
 
+/* v2.8.4: car speed with exactly two decimals, cut (never rounded up): 1.756 shows 1.75, 1 shows 1.00 */
+function cut2(n) { var t = Number(n).toFixed(6), i = t.indexOf('.'); return t.slice(0, i + 3); }
+
 function calcSpeedSlip() {
   var input = {
     diameter: $('ss-diameter').value, roping: $('ss-roping').value, motorType: $('ss-type').value,
@@ -551,7 +554,7 @@ function calcSpeedSlip() {
   };
   $('ssResult').innerHTML = '<p class="note">Calculating...</p>';
   calculatorRun().withSuccessHandler(function (r) {
-    var rows = [['Lift Nominal Car Speed', r.carSpeed.toFixed(4) + ' m/s', true], ['Traction sheave speed', r.sheaveRpm + ' rpm']];
+    var rows = [['Lift Nominal Car Speed', cut2(r.carSpeed) + ' m/s', true], ['Traction sheave speed', r.sheaveRpm + ' rpm']];
     if (r.motorType === 'Geared') {
       rows.push(['Gear reduction ratio', r.gearRatio + ':1']);
       rows.push(['Synchronous motor speed', r.syncRpm + ' rpm']);

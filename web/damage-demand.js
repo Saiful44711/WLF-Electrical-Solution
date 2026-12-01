@@ -5,7 +5,7 @@ const WlfDamage = (() => {
   const el = id => document.getElementById(id);
   const h = value => esc(String(value ?? ''));
   const priceText = v => Number(v).toLocaleString('en-GB', {minimumFractionDigits: 2, maximumFractionDigits: 2});
-  const teams = ['commissioning', 'aftersales', 'installation', 'maintenance'];
+  const teams = ['commissioning', 'aftersales', 'installation', 'maintenance', 'production'];
   const teamName = key => (AccessCore.supportTitles[key] || key).replace(/ Team Support Request$/, '');
   const teamChoices = teams.map(key => [key, teamName(key)]);
   const allowed = option => AccessCore.damageAccess(SESSION, option);

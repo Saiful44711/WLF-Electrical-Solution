@@ -1,3 +1,4 @@
+v2.8.4: run supabase/UPDATE_V284.sql after UPDATE_V283.sql (v284_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.8.3: run supabase/UPDATE_V283.sql after UPDATE_V282.sql (v283_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.8.2: run supabase/UPDATE_V282.sql after UPDATE_V281.sql (v282_ready = true, serial_312743 = 261129...2035).
 v2.8.1: run supabase/UPDATE_V281.sql after UPDATE_V280.sql (v281_ready = true).

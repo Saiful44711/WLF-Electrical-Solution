@@ -39,3 +39,7 @@ body.motion-on:before{content:'';pointer-events:none;position:fixed;inset:0;z-in
 
 @media screen{html[data-theme="dark"] .chip{background:#1f2937;color:#e5edf8;border-color:#64748b}html[data-theme="dark"] .chip b,html[data-theme="dark"] .chip span{color:#e5edf8;opacity:1}html[data-theme="dark"] .chip.active{background:#3730a3;border-color:#a5b4fc;color:#fff}html[data-theme="dark"] .chip.active b,html[data-theme="dark"] .chip.active span{color:#fff}}
 #realtimeStatus{display:block;padding:8px;color:var(--muted);font-size:11px} .appearance-menu #installWlf,.appearance-menu #updateWlf{display:block;margin:8px;max-width:230px;padding:8px;font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px}
+.profile-returned{border-left:4px solid #d89523}
+.returned-row{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line,#d8e3e9)}
+.returned-row>div{flex:1 1 240px;min-width:0;overflow-wrap:anywhere}
+.returned-note{margin:4px 0;font-weight:600}

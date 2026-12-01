@@ -24,6 +24,9 @@ const WlfFields = (() => {
       || ['name & id','name & (id)','name (id)','full name-id','responder name & id'].includes(field.label.toLowerCase()))) return 'identity';
     return '';
   }
+  /* v2.8.4: the three drive-error categories follow the chosen Control System Brand; every other category is common. */
+  const CAT_FOR={'MOT drive Error':'MOT','NICE3000+ drive error':'NICE3000+','MOTCUBE drive error':'MOTCUBE'};
+  const catsFor=(list,brand,keep)=>list.filter(o=>!CAT_FOR[o]||CAT_FOR[o]===brand||o===keep);
   function control(field,value,editing,all) {
     const label=h(field.label)+(field.required?' *':'');
     const options=field.options||[];
@@ -65,7 +68,8 @@ const WlfFields = (() => {
     if (field.type==='select') {
       const otherValue=otherOpt?otherText(otherOpt,value):null;
       const current=otherValue!=null?otherOpt:value;
-      body='<select'+input+'>'+option('','Select…',current)+options.map(o=>option(o,o,current)).join('')+'</select>'+otherBox(otherValue,otherOpt&&current===otherOpt);
+      const shown=field.id==='problem_category'?catsFor(options,String(all?.controller??''),current):options;
+      body='<select'+input+(field.id==='problem_category'?' data-all-options="'+h(JSON.stringify(options))+'"':'')+'>'+option('','Select…',current)+shown.map(o=>option(o,o,current)).join('')+'</select>'+otherBox(otherValue,otherOpt&&current===otherOpt);
     } else if (field.type==='textarea' || field.type==='text' && /^(problem|problem details|remarks|task details|solution details)$/i.test(field.label)) {
       body='<textarea rows="3" maxlength="4000"'+input+'>'+h(value)+'</textarea>';
       return '<div class="field span-all"><label for="'+inputId+'">'+label+'</label>'+body+details+'</div>';
@@ -183,6 +187,14 @@ const WlfFields = (() => {
     const holder=t.closest('fieldset')||t.closest('.field'); const chosen=Array.from((holder||document).querySelectorAll('[name="'+CSS.escape(t.name)+'"]'))
       .some(x=>x.tagName==='SELECT'?isOther(x.value):x.checked&&isOther(x.value));
     box.hidden=!chosen; if(chosen&&event.isTrusted) box.focus();
+  });
+  // v2.8.4: when the Control System Brand changes, the Problem Category list is rebuilt for that brand.
+  document.addEventListener('change',event=>{
+    const t=event.target, form=t&&t.name==='controller'&&t.closest('form'); if(!form) return;
+    const sel=form.querySelector('select[name="problem_category"][data-all-options]'); if(!sel) return;
+    const keep=sel.value, all=JSON.parse(sel.dataset.allOptions||'[]'), list=catsFor(all,t.value,'');
+    sel.innerHTML='<option value="">Select…</option>'+list.map(o=>'<option value="'+h(o)+'"'+(o===keep?' selected':'')+'>'+h(o)+'</option>').join('');
+    if(!list.includes(keep)){sel.value='';sel.dispatchEvent(new Event('change',{bubbles:true}));}
   });
   // v2.5.2: show/hide the sub-category when its parent changes; open the popup straight away when there is a list.
   document.addEventListener('change',event=>{
