@@ -139,7 +139,7 @@ export function projectSheets(records) {
       rows:records.map(r=>{const d=r.project.data||{};return [r.project.id,d.name,d.status,d.lead,d.start,d.end,r.ownerName,when(r.project.created_at),
         when(r.project.updated_at),tasks(r).length,progress(tasks(r)),d.brief];})},
     {name:'Tasks',headers:['Project','Task','Assignee','Start','End','Status','Progress %'],
-      rows:records.flatMap(r=>tasks(r).map(t=>[r.project.data?.name,t.name,t.owner,t.start,t.end,t.status,Number(t.progress||0)]))}
+      rows:records.flatMap(r=>tasks(r).map(t=>[r.project.data?.name,t.name,[t.owner,...(Array.isArray(t.owners)?t.owners:[])].filter(Boolean).join(', '),t.start,t.end,t.status,Number(t.progress||0)]))}
   ];
 }
 export function qmsSheets(records) {

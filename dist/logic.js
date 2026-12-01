@@ -285,6 +285,10 @@ function calculatePowerAndAVR(input) {
   var pf = num(input.powerFactor, 0.9, 'Power factor');
   if (!(pf > 0 && pf <= 1)) throw new Error('Power factor must be more than 0 and not more than 1.');
   var carQty = num(input.carLightQty, 0), carW = num(input.carLightW, 15);
+  // v2.8.8: cabin lighting is entered as spotlights (5 W), tube lights (10 W) and panel lights (24 W); the old single cabin light line still works for saved scripts
+  var spotQty = num(input.spotLightQty, 0), spotW = num(input.spotLightW, 5);
+  var tubeQty = num(input.tubeLightQty, 0), tubeW = num(input.tubeLightW, 10);
+  var panelQty = num(input.panelLightQty, 0), panelW = num(input.panelLightW, 24);
   var shaftQty = num(input.shaftLightQty, 0), shaftW = num(input.shaftLightW, 15);
   var mrQty = num(input.machineRoomLightQty, 0), mrW = num(input.machineRoomLightW, 15);
   var sockQty = num(input.socketQty, 0), sockW = num(input.socketW, 300);
@@ -294,7 +298,7 @@ function calculatePowerAndAVR(input) {
   var otherW = num(input.otherW, 0);
   var g = {
     g1: kw(motorPowerKW), g2: kw(motorPowerKW * k2), g3: brakeW > 0 ? kw(brakeW / 1000) : kw(motorPowerKW * k3), g4: kw(motorPowerKW * k4),
-    g5: kw(carQty * carW / 1000), g6: kw(shaftQty * shaftW / 1000), g7: kw(mrQty * mrW / 1000), g8: kw(sockQty * sockW / 1000),
+    g5: kw((carQty * carW + spotQty * spotW + tubeQty * tubeW + panelQty * panelW) / 1000), g6: kw(shaftQty * shaftW / 1000), g7: kw(mrQty * mrW / 1000), g8: kw(sockQty * sockW / 1000),
     g9: kw((carFanQty * carFanW + mrFanQty * mrFanW) / 1000), g10: kw(acQty * acW / 1000), g11: kw(otherW / 1000)
   };
   var total = kw(g.g1 + g.g2 + g.g3 + g.g4 + g.g5 + g.g6 + g.g7 + g.g8 + g.g9 + g.g10 + g.g11);

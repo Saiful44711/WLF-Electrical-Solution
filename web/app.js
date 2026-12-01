@@ -446,7 +446,7 @@ function pdfStamp() {
   return { date: date, time: time, who: who.trim() };
 }
 function pdfHeadHTML(title) {
-  return '<div class="report-head pdf-head"><img class="report-company-logo" src="' + companyLogoURL() + '" alt="Walton Lift"><div><h2>' + esc(title) + '</h2></div></div>';
+  return '<div class="report-head pdf-head"><img class="report-company-logo" src="' + (window.__wlfLogo || companyLogoURL()) + '" alt="Walton Lift"><div><h2>' + esc(title) + '</h2></div></div>';
 }
 function pdfFootHTML() {
   var st = pdfStamp();
@@ -462,6 +462,32 @@ function fillCalcPrint() {
   foot.innerHTML = pdfFootHTML();
 }
 window.addEventListener('beforeprint', fillCalcPrint);
+/* v2.8.8: every PDF is the same clean light page, whatever theme the app uses; the logo is held in the page as data so it never prints as an empty box */
+(function () {
+  var saved = null;
+  window.WlfPrintLight = function (on) {
+    var d = document.documentElement;
+    if (on) { if (saved === null) saved = d.getAttribute('data-theme') || ''; d.setAttribute('data-theme', 'light'); d.classList.add('wlf-printing'); }
+    else if (saved !== null) { if (saved) d.setAttribute('data-theme', saved); else d.removeAttribute('data-theme'); saved = null; d.classList.remove('wlf-printing'); }
+  };
+  window.addEventListener('beforeprint', function () { window.WlfPrintLight(true); });
+  window.addEventListener('afterprint', function () { window.WlfPrintLight(false); });
+  /* waits (at most 2 s) until the pictures inside the print area are decoded */
+  window.WlfPrintReady = function (root) {
+    var imgs = Array.prototype.slice.call((root || document).querySelectorAll('img'));
+    var all = Promise.all(imgs.map(function (i) { return i.complete && i.naturalWidth ? Promise.resolve() : (i.decode ? i.decode().catch(function () {}) : Promise.resolve()); }));
+    return Promise.race([all, new Promise(function (r) { setTimeout(r, 2000); })]);
+  };
+  function loadLogo() {
+    try {
+      fetch(companyLogoURL()).then(function (r) { return r.blob(); }).then(function (b) {
+        var fr = new FileReader(); fr.onload = function () { window.__wlfLogo = fr.result; try { fillCalcPrint(); } catch (e) {} }; fr.readAsDataURL(b);
+      }).catch(function () {});
+    } catch (e) {}
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadLogo); else loadLogo();
+  window.addEventListener('wlf-ready', function () { try { fillCalcPrint(); } catch (e) {} });
+})();
 
 function printReport() {
   try { window.print(); }
@@ -470,6 +496,7 @@ function printReport() {
 
 /* ---------------- calculators ---------------- */
 function openCalcPane(name) {
+  try { setTimeout(fillCalcPrint, 0); } catch (e) {}
   document.querySelectorAll('#calcSeg button').forEach(function (b) {
     b.classList.toggle('active', b.getAttribute('data-pane') === name);
   });
@@ -533,7 +560,7 @@ function calcPower() {
   var v = function (id) { return $(id).value; };
   var input = {
     motorPowerKW: v('pw-motor'), brakeW: v('pw-brake-w'), powerFactor: v('pw-pf'), k2: v('pw-k2'), k3: v('pw-k3'), k4: v('pw-k4'),
-    carLightQty: v('pw-car-qty'), carLightW: v('pw-car-w'), shaftLightQty: v('pw-shaft-qty'), shaftLightW: v('pw-shaft-w'),
+    spotLightQty: v('pw-spot-qty'), spotLightW: v('pw-spot-w'), tubeLightQty: v('pw-tube-qty'), tubeLightW: v('pw-tube-w'), panelLightQty: v('pw-panel-qty'), panelLightW: v('pw-panel-w'), shaftLightQty: v('pw-shaft-qty'), shaftLightW: v('pw-shaft-w'),
     machineRoomLightQty: v('pw-mr-qty'), machineRoomLightW: v('pw-mr-w'), socketQty: v('pw-sock-qty'), socketW: v('pw-sock-w'),
     carFanQty: v('pw-carfan-qty'), carFanW: v('pw-carfan-w'), machineRoomFanQty: v('pw-mrfan-qty'), machineRoomFanW: v('pw-mrfan-w'),
     acQty: v('pw-ac-qty'), acW: v('pw-ac-w'), otherW: v('pw-other')
@@ -545,7 +572,7 @@ function calcPower() {
       ['2 · Inverter, G2', kw(r.g2)],
       ['3 · Electromechanical brake, G3', kw(r.g3)],
       ['4 · General equipment, G4', kw(r.g4)],
-      ['5 · Cabin lighting, G5', kw(r.g5)],
+      ['5 · Cabin lighting (spot, tube and panel), G5', kw(r.g5)],
       ['6 · Shaft lighting, G6', kw(r.g6)],
       ['7 · Machine room lighting, G7', kw(r.g7)],
       ['8 · Sockets, G8', kw(r.g8)],

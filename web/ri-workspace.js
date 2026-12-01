@@ -271,10 +271,13 @@ const WlfRi = (() => {
       <h4>Gantt chart</h4>${gantt(p)}
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Task</th><th>Assignee</th><th>Start</th><th>End</th><th>Status</th>
         <th>Progress</th>${can?'<th>Actions</th>':''}</tr></thead><tbody>${p.tasks.map(t=>`<tr><td>${h(t.name)}</td>
-        <td>${h(labelPerson(t.owner))}</td><td>${h(t.start)}</td><td>${h(t.end)}</td><td>${badge(t.status)}</td><td>${t.progress}%</td>
+        <td>${h(taskPeople(t))}</td><td>${h(t.start)}</td><td>${h(t.end)}</td><td>${badge(t.status)}</td><td>${t.progress}%</td>
         ${can?'<td>'+button('Edit task','edit-task',row.id+'|'+t.id)+button('Delete task','delete-task',row.id+'|'+t.id)+'</td>':''}</tr>`).join('')||
         '<tr><td colspan="7">No tasks added.</td></tr>'}</tbody></table></div></details>`;
   }
+  /* v2.8.8: a task can have several assignees: the main one (owner) first, then the others (owners) */
+  const taskIds=t=>[...new Set([t.owner,...(Array.isArray(t.owners)?t.owners:[])].filter(Boolean))];
+  const taskPeople=t=>taskIds(t).map(labelPerson).join(', ')||'-';
   function gantt(p) {
     if(!p.tasks.length)return '<p class="note">Add dated tasks to build the timeline.</p>';
     const range=WlfExports.ganttRange(p);
@@ -373,11 +376,12 @@ const WlfRi = (() => {
     const id=task?.id||crypto.randomUUID(),operation=crypto.randomUUID(),people=peopleList(),added=new Set();
     // Assignee: only the project lead and collaborators (plus the earlier user when editing). No auto-fill.
     const members=[...new Set([p.lead,...(p.collaborators||[])].filter(Boolean))];
-    if(data.owner&&!members.includes(data.owner))members.push(data.owner);
-    const memberOptions=members.map(m=>option(m,labelPerson(m)+(m===p.lead?' · Project lead':''),data.owner)).join('');
+    taskIds(data).forEach(m=>{if(!members.includes(m))members.push(m);});
+    const picked=new Set(task?taskIds(task):[]);
+    const box=m=>`<label class="assignee-pick"><input type="checkbox" name="assignee" value="${h(m)}"${picked.has(m)?' checked':''}> <span>${h(labelPerson(m)+(m===p.lead?' · Project lead':''))}</span></label>`;
     dialog(task?'Edit task':'Add task',`<div class="review-fields">
       ${input('Task name','name','text',data.name,'required maxlength="180"')}
-      <label>Assignee<select name="owner" required>${option('','Select user',data.owner)}${memberOptions}</select></label>
+      <fieldset class="assignee-set"><legend>Assignees (select one or more)</legend><div class="assignee-list">${members.map(box).join('')}</div></fieldset>
       ${input('Add user to this project','new-user','text','','list="riPeopleOptions" autocomplete="off" placeholder="Type a name, then Add user"')}
       <button class="btn ghost" type="button" data-add-user style="align-self:end;justify-self:start;height:auto">Add user</button>
       ${input('Start date','start','date',data.start,'required')}${input('End date','end','date',data.end,'required')}
@@ -385,8 +389,10 @@ const WlfRi = (() => {
       </div>${people.html}<p class="note">A user added here also becomes a collaborator of this project when you save.</p>`,async form=>{
         const values=Object.fromEntries(new FormData(form));
         delete values['new-user'];
-        if(!values.owner||!members.includes(values.owner))throw Error('Select the user for this task (project lead or a collaborator).');
-        const update={...values,id,owner:values.owner,progress:Number(values.progress)};
+        const chosen=[...form.querySelectorAll('input[name=assignee]:checked')].map(x=>x.value).filter(x=>members.includes(x));
+        if(!chosen.length)throw Error('Select at least one user for this task (project lead or a collaborator).');
+        delete values.assignee;
+        const update={...values,id,owner:chosen[0],owners:chosen.slice(1),progress:Number(values.progress)};
         const tasks=task?p.tasks.map(t=>t.id===id?update:t):[...p.tasks,update];
         const collaborators=[...new Set([...(p.collaborators||[]),...[...added].filter(x=>x!==p.lead)])];
         await saveProject(row,row.id,operation,{...p,collaborators,tasks});
@@ -397,8 +403,8 @@ const WlfRi = (() => {
             const user=people.idFor(field.value.trim());
             if(!user)return;
             if(!members.includes(user)){members.push(user);added.add(user);
-              form.elements.owner.insertAdjacentHTML('beforeend',option(user,labelPerson(user)+' · New collaborator',''));}
-            form.elements.owner.value=user;field.value='';status.textContent='';
+              form.querySelector('.assignee-list').insertAdjacentHTML('beforeend',box(user).replace('</span>',' · New collaborator</span>'));}
+            const cb=[...form.querySelectorAll('input[name=assignee]')].find(x=>x.value===user);if(cb)cb.checked=true;field.value='';status.textContent='';
           }catch(err){status.textContent=err.message;}
         };
       });

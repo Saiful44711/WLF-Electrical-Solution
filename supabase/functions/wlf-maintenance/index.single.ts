@@ -145,7 +145,7 @@ function projectSheets(records) {
       rows:records.map(r=>{const d=r.project.data||{};return [r.project.id,d.name,d.status,d.lead,d.start,d.end,r.ownerName,when(r.project.created_at),
         when(r.project.updated_at),tasks(r).length,progress(tasks(r)),d.brief];})},
     {name:'Tasks',headers:['Project','Task','Assignee','Start','End','Status','Progress %'],
-      rows:records.flatMap(r=>tasks(r).map(t=>[r.project.data?.name,t.name,t.owner,t.start,t.end,t.status,Number(t.progress||0)]))}
+      rows:records.flatMap(r=>tasks(r).map(t=>[r.project.data?.name,t.name,[t.owner,...(Array.isArray(t.owners)?t.owners:[])].filter(Boolean).join(', '),t.start,t.end,t.status,Number(t.progress||0)]))}
   ];
 }
 function qmsSheets(records) {
@@ -936,7 +936,7 @@ async function reportMaintenance({action, payload = {}, sql, drive, folderFor, Z
 
 // ---- Request handler
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,x-client-info,apikey,content-type,x-wlf-cron','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const EDGE_VERSION='2.8.7';   // shown on the System status card; must match the app
+const EDGE_VERSION='2.8.8';   // shown on the System status card; must match the app
 const digest=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});

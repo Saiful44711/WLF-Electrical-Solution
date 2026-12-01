@@ -10,6 +10,8 @@ function standalone(){return (window.matchMedia&&matchMedia('(display-mode: stan
 function bytes(b64){var s=atob(String(b64).replace(/-/g,'+').replace(/_/g,'/')+'='.repeat((4-String(b64).length%4)%4)),out=new Uint8Array(s.length);for(var i=0;i<s.length;i++)out[i]=s.charCodeAt(i);return out;}
 function same(buf,key){if(!buf)return false;var a=new Uint8Array(buf),b=bytes(key);if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true;}
 function flush(){try{if(navigator.onLine)client().functions.invoke('wlf-push',{body:{}}).catch(function(){});}catch(e){}}
+/* v2.8.8: every phone step gets a time limit, so the button can never stay on "Turning on…" forever */
+function limit(p,ms,msg){var t;return Promise.race([Promise.resolve(p),new Promise(function(_,rej){t=setTimeout(function(){rej(Error(msg));},ms);})]).then(function(v){clearTimeout(t);return v;},function(e){clearTimeout(t);throw e;});}
 async function current(){if(!supported())return null;var reg=await navigator.serviceWorker.getRegistration();return reg?reg.pushManager.getSubscription():null;}
 async function publicKey(){
  var key=SESSION&&SESSION.pushPublicKey;if(key)return key;
@@ -23,12 +25,14 @@ async function save(sub){var j=sub.toJSON();return rpc('savePushSubscription',[T
 async function enable(){
  if(busy)return;busy=true;note('Turning on…');
  try{
-  var permission=await Notification.requestPermission();
+  var permission=await limit(Notification.requestPermission(),90000,'The phone did not show the notification permission question. Open phone Settings > Apps > this app or Chrome > Notifications, switch them on, close the app completely and try again.');
   if(permission!=='granted')throw Error(permission==='denied'?'Notifications are blocked for this site. Allow them in the browser/phone settings, then try again.':'Notification permission was not given.');
-  var key=await publicKey(),reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+  var key=await limit(publicKey(),25000,'Could not reach the notification service (internet or server is slow). Check the connection and try again.');
+  var reg=await limit(navigator.serviceWorker.ready,15000,'The app is still starting. Close it completely, open it again, wait a few seconds and try again.');
+  var sub=await limit(reg.pushManager.getSubscription(),10000,'The phone did not answer. Close the app completely and try again.');
   if(sub&&!same(sub.options&&sub.options.applicationServerKey,key)){await sub.unsubscribe();sub=null;}
-  if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(key)});
-  await save(sub);if(SESSION)SESSION.pushPublicKey=key;
+  if(!sub)sub=await limit(reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:bytes(key)}),30000,'The phone could not register with Google\'s notification service. Turn off Battery saver, allow background use for this app in phone Settings > Battery, make sure Google Play services is up to date and the internet works, then try again.');
+  await limit(save(sub),25000,'Notifications were registered on the phone but saving to the server was slow. Try again.');if(SESSION)SESSION.pushPublicKey=key;
   await render('Notifications are on for this device.');
  }catch(err){await render();note(cleanError(err),'error');}finally{busy=false;}
 }
@@ -44,7 +48,7 @@ async function render(message){
  var card=el('pushCard');if(!card)return;if(!SESSION){card.hidden=true;return;}card.hidden=false;
  var head='<div class="card-head"><div class="card-icon ci-indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg></div><div><h3>Notifications</h3><p>'+esc(who())+'</p></div></div>';
  if(!supported()){card.innerHTML=head+'<p class="note">'+(ios()&&!standalone()?'On iPhone/iPad: tap Share → <b>Add to Home Screen</b>, open WLF from the Home Screen icon, then turn notifications on here.':'This browser does not support notifications. Use Chrome, Edge or the installed app.')+'</p>';return;}
- var sub=null;try{sub=await current();}catch(e){}
+ var sub=null;try{sub=await limit(current(),8000,'slow');}catch(e){}
  var blocked=Notification.permission==='denied',on=!!sub&&Notification.permission==='granted';
  card.innerHTML=head+'<div class="push-row"><span class="overview-pill push-state'+(on?' on':'')+'">'+(on?'On for this device':blocked?'Blocked in settings':'Off for this device')+'</span>'+
   (on?'<button type="button" class="btn ghost" id="pushOff">Turn off</button>':'<button type="button" class="btn" id="pushOn"'+(blocked?' disabled':'')+'>Turn on notifications</button>')+'</div>'+

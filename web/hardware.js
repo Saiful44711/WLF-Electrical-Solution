@@ -1190,10 +1190,12 @@ const WlfHardware = (() => {
     if (!area) return;
     area.innerHTML = pdfHeadHTML('QMS Lift Record · ' + rec.liftId + ' · ' + rec.project) + `<div class="qms-print">${liftTables(rec)}</div>` + qcFootHTML(rec);
     document.body.classList.add('printing');
+    if (window.WlfPrintLight) WlfPrintLight(true);
     try {
+      if (window.WlfPrintReady) await WlfPrintReady(area);
       if (window.LiftNative && LiftNative.isNative && LiftNative.print) await LiftNative.print.print();
       else window.print();
-    } finally { document.body.classList.remove('printing'); area.innerHTML = ''; }
+    } finally { document.body.classList.remove('printing'); if (window.WlfPrintLight) WlfPrintLight(false); area.innerHTML = ''; }
   }
 
   function showLift(rec, message) {

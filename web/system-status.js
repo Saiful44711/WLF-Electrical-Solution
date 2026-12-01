@@ -23,6 +23,17 @@ const WLF_APP_VERSION = '__WLF_VERSION__';
   window.addEventListener('error', e => report(e.message || (e.error && e.error.message), (e.error && e.error.stack) || ((e.filename || '') + ':' + (e.lineno || ''))));
   window.addEventListener('unhandledrejection', e => { const r = e.reason || {}; report(r.message || String(r), r.stack || ''); });
   window.WlfReportError = report;
+  /* v2.8.8: slow login / Technical Support opening is written to the Error log (only when it took 4 s or more), so the Super Admin can see real phone timings */
+  function slow(label, ms) {
+    if (!(ms >= 4000)) return;
+    const c = navigator.connection || {};
+    report('Slow: ' + label + ' took ' + (ms / 1000).toFixed(1) + ' s', 'network=' + (c.effectiveType || '?') + (c.rtt != null ? ' rtt=' + c.rtt + 'ms' : '') + (c.downlink != null ? ' downlink=' + c.downlink + 'Mbps' : ''));
+  }
+  let loginAt = 0;
+  document.addEventListener('click', ev => { if (ev.target && ev.target.closest && ev.target.closest('#loginBtn')) loginAt = performance.now(); }, true);
+  document.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target && ev.target.id === 'loginPassword') loginAt = performance.now(); }, true);
+  window.addEventListener('wlf-ready', () => { if (loginAt) { slow('Login', performance.now() - loginAt); loginAt = 0; } });
+  window.WlfSlow = slow;
 })();
 
 const WlfSystemStatus = (() => {

@@ -50,3 +50,12 @@ test('Motor Power justification checks the nameplate kW (Ziehl-Abegg SM500.16AL-
  assert.throws(()=>core.calculate('calculateMotorPower',{ratedRpm:95,torque:640,frequency:19,poles:23}),/even whole number/);
 });
 test('component adapter preserves input and selected report mapping',()=>{const c={};vm.createContext(c);vm.runInContext(fs.readFileSync('web/component-core.js','utf8'),c);const source=JSON.parse(fs.readFileSync('data/component-source.json','utf8'));const snap=c.componentSnapshot({headers:source.headers,records:source.records.map(r=>({sheetRow:r.id,values:r.values}))});assert.equal(snap.index.length,77);assert.equal(snap.componentDetails[3].inputs.capacity,450);assert.equal(snap.componentDetails[3].categories[0].items.find(i=>i.label==='Motor Power (kW)').value,'3.9');});
+test('v2.8.8: cabin lighting = spotlights (5 W) + tube lights (10 W) + panel lights (24 W), watts editable',()=>{
+ const r=core.calculate('calculatePowerAndAVR',{motorPowerKW:10,spotLightQty:6,tubeLightQty:2,panelLightQty:1});
+ // 6x5 + 2x10 + 1x24 = 74 W
+ assert.equal(r.g5,.07);
+ const e=core.calculate('calculatePowerAndAVR',{motorPowerKW:10,spotLightQty:10,spotLightW:8,panelLightQty:2,panelLightW:30});
+ assert.equal(e.g5,.14);
+ // the old single cabin light line still adds on
+ assert.equal(core.calculate('calculatePowerAndAVR',{motorPowerKW:10,carLightQty:4,carLightW:15,tubeLightQty:1}).g5,.07);
+});

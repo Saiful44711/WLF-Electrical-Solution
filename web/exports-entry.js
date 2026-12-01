@@ -124,7 +124,7 @@ async function projectPpt(project,people) {
     let y=top;
     for (const {task,title,lines,height} of chunk) {
       const x=barX+range.offset(task.start)*barW, width=Math.max(.04,range.length(task.start,task.end)*barW);
-      const info=clip(person(task.owner),22)+'  •  '+task.status+'  •  '+task.progress+'%  •  '+task.start+' to '+task.end;
+      const info=clip([task.owner,...(Array.isArray(task.owners)?task.owners:[])].filter(Boolean).map(person).join(', ')||person(task.owner),34)+'  •  '+task.status+'  •  '+task.progress+'%  •  '+task.start+' to '+task.end;
       add(timeline,title,{x:.6,y,w:titleW,h:lines*.22,fontSize:12,bold:true,valign:'top',fit:'none',wrap:true});
       add(timeline,info,{x:.6,y:y+lines*.22+.03,w:titleW,h:.2,fontSize:10,color:palette.soft,valign:'top',fit:'none',wrap:false});
       const barY=y+(lines*.22+.23)/2-.08;
