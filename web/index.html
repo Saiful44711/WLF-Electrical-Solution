@@ -184,6 +184,7 @@
 
         <!-- ===== Calculations ===== -->
         <section id="tab-calculation" class="tab-content hidden">
+          <div id="calcPrintHead" class="print-only"></div>
           <div class="seg" id="calcSeg">
             <button class="active" data-pane="travel">Travel Time</button>
             <button data-pane="power">Total Power</button>
@@ -337,6 +338,7 @@
           <div id="pane-solar" class="calc-pane hidden">
             <div class="card"><div class="card-head"><div><h3>Solar supply, elevator drive &amp; battery sizing</h3><p>Motor kW, backup operation and daily energy determine the sourcing requirements</p></div></div><div id="solarForm"></div><div id="solarResult" aria-live="polite"></div></div>
           </div>
+<div id="calcPrintFoot" class="print-only"></div>
 <div class="card no-print" id="recordTools"><h3>Save as PDF</h3><p class="note">Print this page or save it as a PDF (A4). Calculations are not stored in the database.</p><div class="engineering-actions"><button class="btn" id="printCalcBtn" data-onclick="printCalculation()">Print / Save as PDF (A4)</button></div></div>        </section>
 
         <!-- ===== Account ===== -->

@@ -6,7 +6,7 @@
 - **My Profile** lists the requests R&I returned for more information ("Returned to you") with an "Open and correct" button; they stay until the requester corrects and resubmits. The push notification on return already existed.
 - **Nominal car speed** (Speed & Slip calculation) shows exactly two decimals, cut and never rounded up (1.15, 1.75, 1.00).
 - **Problem Category** shows only the drive-error category of the chosen Control System Brand (MOT, NICE3000+ or MOTCUBE); all other categories are common.
-- Run supabase/UPDATE_V284.sql after UPDATE_V283.sql, then redeploy the Edge Function.
+- Run supabase/UPDATE_V285.sql after UPDATE_V284.sql (UPDATE_V284.sql first if not yet run), then redeploy the Edge Function.
 
 ## v2.8.3
 ## v2.8.3 Change history old/new values, custom selection, brake voltage, auto tune, layout PDF in Component Selection (30 Nov 2026)

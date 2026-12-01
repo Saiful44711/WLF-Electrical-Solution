@@ -379,9 +379,7 @@ function resetSelection() {
 function renderReport(d) {
   ENGINE_SELECTED = d;
   var i = d.inputs;
-  var html = '<div class="report-head"><div class="logo-mark"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M12 3v18"/><path d="M8.5 9.5L8.5 7M7 8.2l1.5-1.5L10 8.2"/><path d="M15.5 14.5V17M14 15.8l1.5 1.5 1.5-1.5"/></svg></div>' +
-    '<img class="report-company-logo" src="' + companyLogoURL() + '" alt="Walton Lift"><div><h2>Lift Component Selection Report</h2><p>Generated ' + esc(new Date().toLocaleString()) +
-    ' &middot; Prepared by ' + esc(SESSION.name) + '</p></div></div>';
+  var html = pdfHeadHTML('Lift Component Selection Report');
   html += '<table class="crit"><tr><th>Capacity</th><th>Speed</th><th>Usage Type</th><th>Roping</th>' + (d.custom ? '<th>Selection</th>' : '') + '</tr><tr>' +
     '<td>' + esc(i.capacity) + ' kg</td><td>' + esc(i.speed) + ' m/s</td><td>' + esc(i.usageType) + '</td><td>' + esc(i.roping) + '</td>' +
     (d.custom ? '<td>Custom selection' + (d.dbRating ? '<br><small>Motor database rating: ' + esc(d.dbRating.capacity) + ' kg &middot; ' + esc(d.dbRating.speed) + ' m/s</small>' : '') + '</td>' : '') + '</tr></table>';
@@ -393,7 +391,7 @@ function renderReport(d) {
     });
     html += '</tbody></table></div>';
   });
-  html += '</div><div class="report-foot">' + CREDIT + '</div>';
+  html += '</div>' + pdfFootHTML();
   $('report').innerHTML = html;
   $('reportWrap').classList.remove('hidden');
   $('reportWrap').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -435,6 +433,35 @@ function readSelectionLayout(ev) {
     };
   }).catch(function (err) { box.innerHTML='<div class="msg error" style="margin:0;">'+esc(err&&err.message||String(err))+'</div>'; });
 }
+
+
+/* v2.8.5: one official format for every PDF (Component Selection report and all calculations):
+   Walton Lift logo + title on top; at the end the verification line, date, time and who made it. */
+var PDF_APPROVAL = 'Verified, Tested & Approved by Walton Lift Electrical R&I Team';
+function pdfStamp() {
+  var now = new Date(), tz = { timeZone: 'Asia/Dhaka' };
+  var date = now.toLocaleDateString('en-GB', Object.assign({ day: '2-digit', month: 'short', year: 'numeric' }, tz));
+  var time = now.toLocaleTimeString('en-GB', Object.assign({ hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }, tz));
+  var who = (SESSION && SESSION.name ? SESSION.name : '') + (SESSION && SESSION.empId ? ' (' + SESSION.empId + ')' : '');
+  return { date: date, time: time, who: who.trim() };
+}
+function pdfHeadHTML(title) {
+  return '<div class="report-head pdf-head"><img class="report-company-logo" src="' + companyLogoURL() + '" alt="Walton Lift"><div><h2>' + esc(title) + '</h2></div></div>';
+}
+function pdfFootHTML() {
+  var st = pdfStamp();
+  return '<div class="report-foot pdf-foot"><div class="pdf-approval">' + esc(PDF_APPROVAL) + '</div>' +
+    '<div class="pdf-stamp"><span>Prepared by: ' + esc(st.who || '-') + '</span><span>Date: ' + esc(st.date) + '</span><span>Time: ' + esc(st.time) + '</span></div></div>';
+}
+/* the calculation pages print the active pane; its head and foot are filled just before printing */
+function fillCalcPrint() {
+  var head = document.getElementById('calcPrintHead'), foot = document.getElementById('calcPrintFoot');
+  if (!head || !foot) return;
+  var b = document.querySelector('#calcSeg button.active');
+  head.innerHTML = pdfHeadHTML((b ? b.textContent.replace(/\s+/g, ' ').trim() : 'Calculation') + ' Calculation');
+  foot.innerHTML = pdfFootHTML();
+}
+window.addEventListener('beforeprint', fillCalcPrint);
 
 function printReport() {
   try { window.print(); }

@@ -87,7 +87,7 @@ function applySettings(){
   writeStore('wlf-appearance',APK_SETTINGS);refreshShell();document.getElementById('settingsDialog').close();
 }
 /* v2.6.3: calculations are no longer saved; the old on-device outbox is cleared. */
-function printCalculation(){document.body.classList.add('printing-calc');try{if(window.LiftNative&&LiftNative.isNative&&LiftNative.print)LiftNative.print.print();else window.print();}finally{setTimeout(function(){document.body.classList.remove('printing-calc');},500);}}
+function printCalculation(){try{fillCalcPrint();}catch(x){}document.body.classList.add('printing-calc');try{if(window.LiftNative&&LiftNative.isNative&&LiftNative.print)LiftNative.print.print();else window.print();}finally{setTimeout(function(){document.body.classList.remove('printing-calc');},500);}}
 function syncOutbox(){}
 function renderRecords(){}
 try{localStorage.removeItem('lift-records');}catch(_){}
@@ -101,7 +101,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var tbody=document.querySelector('#usersTable tbody');if(tbody)tbody.innerHTML='';
     compData=null;editingRow=null;
   };
-  printReport=async function(){var area=document.getElementById('apkPrintArea');area.innerHTML='<h1>Lift component report</h1><p>'+esc('Live')+'</p>'+document.getElementById('report').innerHTML;document.body.classList.add('printing');try{if(window.LiftNative&&LiftNative.isNative)await LiftNative.print.print();else window.print();}finally{document.body.classList.remove('printing');}};
+  printReport=async function(){var area=document.getElementById('apkPrintArea');area.innerHTML=document.getElementById('report').innerHTML;document.body.classList.add('printing');try{if(window.LiftNative&&LiftNative.isNative)await LiftNative.print.print();else window.print();}finally{document.body.classList.remove('printing');}};
 });
 window.addEventListener('online',async function(){
   refreshShell();if(!SESSION)return;
