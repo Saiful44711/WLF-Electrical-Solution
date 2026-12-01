@@ -1581,7 +1581,7 @@ await page.screenshot({path:'test-results/v263/02-calculation-print.png',fullPag
   await page.emulateMedia({media:'screen'});
   await page.evaluate(()=>{window.dispatchEvent(new Event('afterprint'));document.body.classList.remove('printing-calc');});
   assert.equal(await page.evaluate(()=>document.documentElement.getAttribute('data-theme')),theme,'the app theme is restored after printing');
-  const info=execFileSync('pdfinfo',[f]).toString();assert.match(info,/Page size:\s+59[45]\.\d+ x 84[12]\.\d+ pts \(A4\)/);const pg=Number((info.match(/Pages:\s+(\d+)/)||[])[1]);console.log('v2.8.8 total power PDF',f,pg);assert.equal(pg,1,'Total Power PDF is one page');
+  const raw=fs.readFileSync(f).toString('latin1');const box=raw.match(/\/MediaBox\s*\[\s*0\s+0\s+([\d.]+)\s+([\d.]+)/);assert.ok(box&&Math.abs(Number(box[1])-595)<2&&Math.abs(Number(box[2])-842)<2,'Total Power PDF is A4: '+(box&&box[0]));const pg=(raw.match(/\/Type\s*\/Page(?![\w])/g)||[]).length;console.log('v2.8.8 total power PDF',f,pg);assert.equal(pg,1,'Total Power PDF is one page');
  }
  await page.evaluate(()=>setAppearance('light'));
 }
