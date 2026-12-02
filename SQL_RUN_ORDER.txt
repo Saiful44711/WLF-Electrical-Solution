@@ -1,3 +1,4 @@
+v2.8.9: run supabase/UPDATE_V289.sql after UPDATE_V288.sql (v289_ready = true, qms_groups_ready = true, ri_access_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.8.8: run supabase/UPDATE_V288.sql after UPDATE_V287.sql (v288_ready = true, multi_assignee = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.8.7: run supabase/UPDATE_V287.sql after UPDATE_V286.sql (v287_ready = true, installation_area = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.8.6: run supabase/UPDATE_V286.sql after UPDATE_V285.sql (v286_ready = true, activity_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).

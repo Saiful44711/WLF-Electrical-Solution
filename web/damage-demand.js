@@ -492,7 +492,7 @@ const WlfDamage = (() => {
         ['Confirmation by', d.confirmedBy], ['Duration (Min)', d.durationMinutes],
         ['Item name', d.itemName], ['Item code', d.itemCode],
         ['Item Model/Spec', d.itemSpec], ['Item price (৳)', d.itemPrice == null ? 'Not in the Hardware Database' : priceText(d.itemPrice)], ['Item Quantity', d.quantity],
-        ...(d.receivedAt ? [['Received by', d.receivedBy], ['Received at (Dhaka)', time(d.receivedAt)]] : [])
+        ...(d.receivedAt ? [['Received by', d.receivedBy], ['Received at (Dhaka)', time(d.receivedAt)]] : []), ...(d.receivedComment ? [['Received comment', d.receivedComment]] : [])
       ])}
       <h3>Solution statement</h3><p class="damage-solution">${h(d.solutionStatement)}</p>
       <details class="support-form-values"><summary>Submitted support form details</summary>
@@ -501,11 +501,27 @@ const WlfDamage = (() => {
       ${supplierBlock(d)}
       <p id="damageDetailStatus" role="status" aria-live="polite">${h(message)}</p>
       <div class="engineering-actions">
-        ${d.status === 'Pending' && visible() && state?.pane === 'demand' && AccessCore.damageAccess(SESSION, 'receive', d.category) ? '<button type="button" class="btn" id="damageReceive">Receive demand</button>' : ''}
+        ${d.status === 'Pending' && visible() && state?.pane === 'demand' && AccessCore.damageAccess(SESSION, 'receive', d.category) ? '<label class="damage-receive-comment">Comment (optional)<textarea id="damageReceiveComment" rows="2" maxlength="500"></textarea></label><button type="button" class="btn" id="damageReceive">Receive demand</button>' : ''}
+        ${SESSION && SESSION.role === 'Super Admin' ? '<button type="button" class="btn ghost" id="damageDelete">Delete damage demand</button>' : ''}
         <button type="button" class="btn ghost" data-damage-close>Close</button>
       </div>`);
     const close = node.querySelector('[data-damage-close]');
     close.onclick = () => node.close();
+    const del = el('damageDelete');
+    if (del) del.onclick = async () => {
+      const status = el('damageDetailStatus');
+      if (del.dataset.armed !== '1') { del.dataset.armed = '1'; del.textContent = 'Click again to delete this damage demand (the Technical Support request stays)'; return; }
+      del.disabled = close.disabled = true;
+      try {
+        await call('deleteDamageDemand', {id: d.id});
+        node.close();
+        if (state?.pane === 'demand' && visible()) load();
+      } catch (err) {
+        if (status) status.textContent = cleanError(err);
+        del.disabled = close.disabled = false;
+        delete del.dataset.armed;
+      }
+    };
     bindSupplier(node, d);
     const receive = el('damageReceive');
     if (!receive) return;
@@ -515,7 +531,7 @@ const WlfDamage = (() => {
       const status = el('damageDetailStatus');
       status.textContent = 'Receiving demand…';
       try {
-        const saved = await call('receiveDamageDemand', {id: d.id});
+        const saved = await call('receiveDamageDemand', {id: d.id, comment: (el('damageReceiveComment')?.value || '').trim()});
         if (node.open && node.contains(receive)) renderDetail(saved, 'Demand received.');
         if (state?.pane === 'demand' && visible()) load();
       } catch (err) {

@@ -377,33 +377,30 @@ const WlfOverview = (() => {
     }
     case 'qms': {
       const q = data.insights?.qms, all = data.insights?.qmsScope === 'all';
-      const scope = `<div class="overview-filters ap-filters"><label>Lifts<select id="apQmsScope"><option value="period" ${all ? '' : 'selected'}>Recorded in this period</option><option value="all" ${all ? 'selected' : ''}>All lift records</option></select></label></div>`;
+      const scope = `<div class="overview-filters ap-filters"><label>Lifts<select id="apQmsScope"><option value="period" ${all ? '' : 'selected'}>Date range above (From to To)</option><option value="all" ${all ? 'selected' : ''}>All lift records</option></select></label></div>`;
       if (!q) return apCard('QMS', period, scope + '<p class="note">' + h(data.insightsNote || 'QMS figures are loading…') + '</p>');
       const where = all ? 'All lift records' : period;
       const kpi = `<div class="overview-metrics">${metric('Lifts recorded', count(q.lifts), 'violet')}${metric('Projects', count(q.projects), 'blue')}${metric('Control systems', count(q.systems.length), 'teal')}${metric('All lift records', count(q.allLifts), 'teal')}</div>`;
-      const systems = q.systems.length ? table(['Control system','Projects','Lifts','Share of lifts','Controller models'], q.systems.map(x => [h(x.system), count(x.projects), count(x.lifts), q.lifts ? Math.round(x.lifts * 1000 / q.lifts) / 10 + '%' : '—',
+      const systems = q.systems.length ? table(['Control system','Projects','Lifts','Share of lifts','Controller models'], q.systems.map(x => [h(sysLabel(x.system)), count(x.projects), count(x.lifts), q.lifts ? Math.round(x.lifts * 1000 / q.lifts) / 10 + '%' : '—',
           h((x.controllers || []).map(m => m.model + ' (' + m.lifts + ')').join(', ') || '—')]), 'Projects and lifts by control system') : '<p class="note">No lifts recorded' + (all ? '.' : ' in this period.') + '</p>';
       const cats = q.categories || [];
       if (!cats.some(c => c.category === AQ.category)) AQ.category = cats[0]?.category || '';
       const cat = cats.find(c => c.category === AQ.category);
       const term = AQ.search.trim().toLowerCase();
       const models = cat ? cat.models.filter(m => !term || (m.model + ' ' + m.code + ' ' + m.brand).toLowerCase().includes(term) || m.sites.some(x => (x.project + ' ' + x.liftId).toLowerCase().includes(term))) : [];
-      const tracking = cats.length ? `<div class="overview-filters ap-filters">
-          <label>Hardware category<select id="apQmsCategory">${cats.map(c => `<option value="${h(c.category)}" ${c.category === AQ.category ? 'selected' : ''}>${h(c.category)} (${count(c.models.length)} model${c.models.length === 1 ? '' : 's'})</option>`).join('')}</select></label>
-          <label>Search<input id="apQmsSearch" type="search" placeholder="Model, item code, project or Lift ID" value="${h(AQ.search)}"></label></div>
-        <p class="note">${h(cat.category)}: used in ${count(cat.projects)} project${cat.projects === 1 ? '' : 's'} and ${count(cat.lifts)} lift${cat.lifts === 1 ? '' : 's'}. Press Sites to see where a model went.</p>
-        <div class="tbl-wrap overview-table" tabindex="0" aria-label="Models in ${h(cat.category)}"><table class="tbl" id="apQmsModels"><thead><tr>${['Model','Item code','Brand','Projects','Lifts',''].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
-          models.map(m => { const key = cat.category + '|' + m.model, open = AQ.open === key;
-            return `<tr><td>${h(m.model)}</td><td>${h(m.code || '—')}</td><td>${h(m.brand || '—')}</td><td>${count(m.projects)}</td><td>${count(m.lifts)}</td><td><button class="btn ghost" type="button" data-qms-sites="${h(key)}" aria-expanded="${open}">${open ? 'Hide' : 'Sites'}</button></td></tr>`
-              + (open ? `<tr class="ap-sites"><td colspan="6">${m.sites.length ? `<table class="tbl"><thead><tr><th>Project</th><th>Lift ID</th><th>Control system</th><th>Recorded</th></tr></thead><tbody>${m.sites.map(x => `<tr><td>${h(x.project)}</td><td>${h(x.liftId)}</td><td>${h(x.system)}</td><td>${h(date(x.at))}</td></tr>`).join('')}</tbody></table>${m.lifts > m.sites.length ? `<p class="note">Showing the latest ${count(m.sites.length)} of ${count(m.lifts)} lifts.</p>` : ''}` : '—'}</td></tr>` : '');
-          }).join('') || '<tr><td colspan="6">Nothing matches the search.</td></tr>'
-        }</tbody></table></div>` : '<p class="note">No hardware was recorded on these lifts.</p>';
+      const groupTitle = {Controller: 'Controllers (MOT and NICE3000+)', AVR: 'AVR by capacity model', 'COP display': 'COP display models', 'LOP display': 'LOP display models', 'Transom display': 'Transom display models'};
+      const bigParts = q.bigParts || [];
+      const tracking = bigParts.length ? bigParts.map(g => `<h4 class="ap-group">${h(groupTitle[g.group] || g.group)}</h4><div class="tbl-wrap overview-table" tabindex="0" aria-label="${h(g.group)} models"><table class="tbl"><thead><tr>${['Model', 'Item code', 'Control system', 'Lifts', '% of lifts', 'Projects', '% of projects'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
+          g.models.map(m => `<tr><td>${h(m.name)}</td><td>${h(m.code || '—')}</td><td>${h(sysLabel(m.system))}</td><td>${count(m.lifts)}</td><td>${h(String(m.pctLifts))}%</td><td>${count(m.projects)}</td><td>${h(String(m.pctProjects))}%</td></tr>`).join('') || '<tr><td colspan="7">No models.</td></tr>'
+        }</tbody></table></div>`).join('') : '<p class="note">No hardware models in the Hardware Database yet.</p>';
       return apCard('QMS · ' + where, 'Projects and lifts by control system. Deleted lifts are not counted.', scope + kpi + systems)
-        + apCard('Project tracking by hardware category', where, tracking);
+        + apCard('Delivery share by hardware model', where, tracking);
     }
     default: return curveCard('curves');
     }
   }
+
+  const sysLabel = sys => /MOT/i.test(sys || '') && !/NICE/i.test(sys || '') ? 'MOT control system' : /NICE/i.test(sys || '') ? 'NICE3000+ control system' : (sys || 'Not set') + ' control system';
 
   function dashboardFilters(filters, data) {
     const users = apUsers();

@@ -385,18 +385,24 @@ const WlfRi = (() => {
       ${input('Add user to this project','new-user','text','','list="riPeopleOptions" autocomplete="off" placeholder="Type a name, then Add user"')}
       <button class="btn ghost" type="button" data-add-user style="align-self:end;justify-self:start;height:auto">Add user</button>
       ${input('Start date','start','date',data.start,'required')}${input('End date','end','date',data.end,'required')}
-      ${select('Status','status',taskStates,data.status)}${input('Progress %','progress','number',data.progress,'min="0" max="100" step="1" required')}
+      ${select('Status','status',taskStates,data.status)}${input('Progress %','progress','number',data.status==='Done'?100:(data.status==='Pending'?0:data.progress),'min="0" max="100" step="1" required'+(data.status==='In Progress'?'':' readonly data-locked="1"'))}
       </div>${people.html}<p class="note">A user added here also becomes a collaborator of this project when you save.</p>`,async form=>{
         const values=Object.fromEntries(new FormData(form));
         delete values['new-user'];
         const chosen=[...form.querySelectorAll('input[name=assignee]:checked')].map(x=>x.value).filter(x=>members.includes(x));
         if(!chosen.length)throw Error('Select at least one user for this task (project lead or a collaborator).');
         delete values.assignee;
-        const update={...values,id,owner:chosen[0],owners:chosen.slice(1),progress:Number(values.progress)};
+        const update={...values,id,owner:chosen[0],owners:chosen.slice(1),progress:values.status==='Done'?100:(values.status==='Pending'?0:Number(values.progress))};
         const tasks=task?p.tasks.map(t=>t.id===id?update:t):[...p.tasks,update];
         const collaborators=[...new Set([...(p.collaborators||[]),...[...added].filter(x=>x!==p.lead)])];
         await saveProject(row,row.id,operation,{...p,collaborators,tasks});
       },form=>{
+        const stEl=form.elements.status,prEl=form.elements.progress;let lastInProgress=Number(data.progress)||0;
+        /* v2.8.9: Done = 100 %, Pending = 0 %, only In Progress lets the percentage change */
+        const applyProgress=()=>{if(stEl.value==='In Progress'){if(prEl.readOnly)prEl.value=lastInProgress;prEl.readOnly=false;prEl.removeAttribute('data-locked');return;}
+          if(prEl.readOnly===false&&prEl.value!==''){lastInProgress=Number(prEl.value)||0;}
+          prEl.value=stEl.value==='Done'?100:(stEl.value==='Pending'?0:prEl.value);prEl.readOnly=true;prEl.setAttribute('data-locked','1');};
+        stEl.addEventListener('change',applyProgress);prEl.addEventListener('input',()=>{if(stEl.value==='In Progress')lastInProgress=Number(prEl.value)||0;});applyProgress();
         form.querySelector('[data-add-user]').onclick=()=>{
           const status=form.querySelector('[role=status]'),field=form.elements['new-user'];
           try{

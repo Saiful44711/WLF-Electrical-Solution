@@ -559,7 +559,7 @@ const WlfHardware = (() => {
     const copDisplays = copRows.filter(r => r.grp === 'COP Display'), copButtons = copRows.filter(r => r.grp === 'COP Button');
     const otherChecked = new Set(d.pickOther ?? d.parts.filter(x => x.section === 'other').map(x => x.catalogueId));
     return `<form id="qmsLiftForm" class="hw-qms" novalidate>
-      <label class="hw-check hw-test"><input type="checkbox" name="isTest" ${d.isTest ? 'checked' : ''} ${record && record.qmsSerial ? 'disabled' : ''}> <b>This is a test entry</b> <small>${record && record.qmsSerial ? '(this lift already has a serial number)' : '(no serial number is given and no number is used up; delete test entries later)'}</small></label>
+      <label class="hw-check hw-test"><input type="checkbox" name="isTest" ${d.isTest ? 'checked' : ''} ${record && record.qmsSerial ? 'disabled' : ''} ${isSuper() ? '' : 'disabled'}> <b>This is a test entry</b> <small>${record && record.qmsSerial ? '(this lift already has a serial number)' : isSuper() ? '(no serial number is given and no number is used up; test entries are left out of the dashboard)' : '(only the Super Admin can mark a test entry)'}</small></label>
       ${sec('1 · Project information', (record ? '' : `<div class="hw-laypdf"><label class="btn ghost hw-file">Upload layout PDF<input type="file" id="hwLayoutFile" accept="application/pdf,.pdf" hidden></label>
         <span class="note">Reads the project details from a Walton layout PDF inside your browser. The file is not uploaded.</span></div><div id="hwLayoutReview" role="status"></div>`) + `<div class="hw-grid">
         <label>Lift ID *<input name="liftId" required maxlength="80" value="${h(d.liftId)}" ${record && !record.canEdit ? 'readonly' : ''}></label>
