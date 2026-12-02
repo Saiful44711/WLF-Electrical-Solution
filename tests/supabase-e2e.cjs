@@ -2203,6 +2203,11 @@ fs.mkdirSync('test-results/v268',{recursive:true});
   await category();await page.locator('#supportFilterQuery').fill('997788');await page.locator(`[data-ticket="${made.ticket.id}"]`).click();
   await page.locator('#supportComment').fill('Encoder cable fixed; watching for a week');await page.locator('#supportDuration').fill('40');
   await page.locator('#supportHardware input[value=false]').check();
+  // v2.9.1: a background refresh (here the Refresh button) must keep what was typed in the open request
+  await page.locator('#supportRefresh').click();await page.waitForTimeout(1500);
+  assert.equal(await page.locator('#supportComment').inputValue(),'Encoder cable fixed; watching for a week','typed statement kept after refresh');
+  assert.equal(await page.locator('#supportDuration').inputValue(),'40','typed Duration kept after refresh');
+  assert.ok(await page.locator('#supportHardware input[value=false]').isChecked(),'Hardware Issue choice kept after refresh');
   await page.locator('#observeSupport').click();await page.locator('#supportDetail .support-status').filter({hasText:'Under Observation'}).waitFor();
   await page.locator('#supportHome').click();await page.locator('#busyTicker').waitFor();
   assert.doesNotMatch(await busyText(),/997788/,'Under Observation is not in the working line');
