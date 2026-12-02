@@ -202,3 +202,12 @@ html[data-theme=dark] .clog-deleted{background:#3f1717;color:#fca5a5}
 .hw-scan-zoom{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px;color:var(--muted)}
 .hw-scan-zoom input{flex:1}
 .hw-scan-photo{cursor:pointer}
+
+/* v2.9.0 QMS delivery share: one category at a time, total row, item search */
+#apQmsShare,#apQmsFound{min-width:640px}
+#apQmsShare td,#apQmsFound td{overflow-wrap:normal;word-break:normal}
+#apQmsShare td:first-child,#apQmsFound td:first-child{min-width:200px}
+#apQmsShare tfoot th,#apQmsShare tfoot td{font-weight:700;border-top:2px solid var(--line);text-align:left;text-transform:none;letter-spacing:normal;font-size:inherit;color:inherit;background:transparent}
+.mgmt-card .tbl tr.ap-qms-sites>td{padding:6px 10px 12px;background:color-mix(in srgb,var(--line) 35%,transparent)}
+.mgmt-card .tbl tr.ap-qms-sites ul{margin:0;padding-left:18px}
+.mgmt-card .tbl tr.ap-qms-sites li{margin:3px 0}

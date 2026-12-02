@@ -98,7 +98,7 @@ async function buildWorkbookInner(Zip,groups) {
 
 const supportNames={
   commissioning:'Commissioning',aftersales:'After Sales',production:'Production',
-  maintenance:'Factory Maintenance',qc:'QC',installation:'Installation'
+  maintenance:'Factory Maintenance',qc:'QC',installation:'Installation',sales:'Sales'
 };
 const fieldKey=field=>field.id+'\0'+field.label;
 function formSheet(name,schema,records,baseHeaders,baseRow,getForm) {

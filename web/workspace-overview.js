@@ -191,7 +191,9 @@ const WlfOverview = (() => {
   const AP_GROUP = {team:'R&I team activity', support:'Technical Support', damage:'Damage Demand', claims:'Supplier claim'};
   const AP = {dash:'team', user:'all', range:12, mode:'together', metric:{team:'entries', support:'received', damage:'damage', claims:'claims', curves:'entries'}, hidden:new Set()};
   /* v2.7.1: QMS and Supplier Claim dashboards (getAdminInsights) */
-  const AQ = {scope:'period', category:'', search:'', open:''};
+  const AQ = {scope:'period', category:'', search:'', open:'', part:''};
+  /* v2.9.0: R&I Team Activity and R&I Project Manager list only users with that access (a user without the flag, from an older database, stays) */
+  const riAllowed = (id, key) => { const u = (apData?.panel?.users || []).find(x => x.id === id); return !u || u[key] !== false; };
   let apData = null, apFilters = null, chartSeq = 0;
   const apCharts = {};
   const MONTHS = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -288,7 +290,8 @@ const WlfOverview = (() => {
 
   function curveCard(dash) {
     const group = dash === 'curves' ? null : dash, key = AP.metric[dash];
-    const everyone = apUsers(), mine = apSelected(), multi = mine.length > 1;
+    const keep = list => dash === 'team' ? list.filter(u => riAllowed(u.id, 'riActivity')) : list;
+    const everyone = keep(apUsers()), mine = keep(apSelected()), multi = mine.length > 1;
     if (!everyone.length) return apCard('Curve', '', '<p class="note">No approved R&amp;I users.</p>');
     const end = apData.series.end, name = metricName(key);
     const view = list => list.map(u => { const sr = apSeries(u.s[key] || [], AP.range, end); return {name:u.name, col:u.col, curve:sr.vals, labels:sr.labels}; });
@@ -321,6 +324,8 @@ const WlfOverview = (() => {
     const who = one ? one.name : 'all R&I users';
     switch (AP.dash) {
     case 'team': {
+      if (one && one.riActivity === false) return apCard('R&I team activity · ' + who, period, '<p class="note">This user has no R&amp;I Team Activity access, so the user is not listed here.</p>');
+      const panel = panelAll.filter(u => u.riActivity !== false && (AP.user === 'all' || u.id === AP.user));
       const tot = k => sumOf(panel, u => sumOf(u.sectors, x => x[k]));
       const kpi = `<div class="overview-metrics">${metric('Activity entries', count(tot('entries')), 'blue')}${metric('Time recorded', minutesText(tot('minutes')), 'teal')}${metric('Completed', count(tot('completed')), 'teal')}${metric('Ongoing', count(tot('ongoing')), 'amber')}${metric('Incomplete', count(tot('incomplete')), 'violet')}</div>`;
       const share = tot('minutes');
@@ -336,9 +341,10 @@ const WlfOverview = (() => {
     }
     case 'projects': {
       const pr = data.projects, st = ['In Progress','On Hold','Done','Cancelled'];
+      const leads = [...pr.leads, ...panelAll.filter(u => u.riProjects === true && !pr.leads.some(l => l.name === u.name)).map(u => ({name:u.name, total:0, statuses:{}}))];
       return apCard('R&I Project Manager', 'All current projects · ' + count(pr.startedInPeriod) + ' started in this period',
         `<div class="overview-metrics">${st.map((s, i) => metric(s, count(pr.statuses[s]), ['blue','amber','teal','violet'][i])).join('')}</div>
-        ${pr.leads.length ? table(['Project lead','Projects',...st], pr.leads.map(l => [h(l.name || '—'), count(l.total), ...st.map(s => count(l.statuses[s]))]), 'Projects by lead') : '<p class="note">No projects.</p>'}
+        ${leads.length ? table(['Project lead','Projects',...st], leads.map(l => [h(l.name || '—'), count(l.total), ...st.map(s => count(l.statuses[s]))]), 'Projects by lead') : '<p class="note">No projects.</p>'}
         ${Object.keys(pr.tasks).length ? `<p class="note">Tasks: ${Object.entries(pr.tasks).map(([s, n]) => h(s) + ' ' + count(n)).join(' · ')}</p>` : ''}`);
     }
     case 'support': {
@@ -383,18 +389,37 @@ const WlfOverview = (() => {
       const kpi = `<div class="overview-metrics">${metric('Lifts recorded', count(q.lifts), 'violet')}${metric('Projects', count(q.projects), 'blue')}${metric('Control systems', count(q.systems.length), 'teal')}${metric('All lift records', count(q.allLifts), 'teal')}</div>`;
       const systems = q.systems.length ? table(['Control system','Projects','Lifts','Share of lifts','Controller models'], q.systems.map(x => [h(sysLabel(x.system)), count(x.projects), count(x.lifts), q.lifts ? Math.round(x.lifts * 1000 / q.lifts) / 10 + '%' : '—',
           h((x.controllers || []).map(m => m.model + ' (' + m.lifts + ')').join(', ') || '—')]), 'Projects and lifts by control system') : '<p class="note">No lifts recorded' + (all ? '.' : ' in this period.') + '</p>';
-      const cats = q.categories || [];
-      if (!cats.some(c => c.category === AQ.category)) AQ.category = cats[0]?.category || '';
-      const cat = cats.find(c => c.category === AQ.category);
+      /* v2.9.0: delivery share for one category at a time (Hardware Database names, small to big), and a search by item code or item name */
+      const bd = q.breakdown || [];
+      if (!bd.some(g => g.key === AQ.part)) AQ.part = bd[0]?.key || '';
+      const part = bd.find(g => g.key === AQ.part);
       const term = AQ.search.trim().toLowerCase();
-      const models = cat ? cat.models.filter(m => !term || (m.model + ' ' + m.code + ' ' + m.brand).toLowerCase().includes(term) || m.sites.some(x => (x.project + ' ' + x.liftId).toLowerCase().includes(term))) : [];
-      const groupTitle = {Controller: 'Controllers (MOT and NICE3000+)', AVR: 'AVR by capacity model', 'COP display': 'COP display models', 'LOP display': 'LOP display models', 'Transom display': 'Transom display models'};
-      const bigParts = q.bigParts || [];
-      const tracking = bigParts.length ? bigParts.map(g => `<h4 class="ap-group">${h(groupTitle[g.group] || g.group)}</h4><div class="tbl-wrap overview-table" tabindex="0" aria-label="${h(g.group)} models"><table class="tbl"><thead><tr>${['Model', 'Item code', 'Control system', 'Lifts', '% of lifts', 'Projects', '% of projects'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
-          g.models.map(m => `<tr><td>${h(m.name)}</td><td>${h(m.code || '—')}</td><td>${h(sysLabel(m.system))}</td><td>${count(m.lifts)}</td><td>${h(String(m.pctLifts))}%</td><td>${count(m.projects)}</td><td>${h(String(m.pctProjects))}%</td></tr>`).join('') || '<tr><td colspan="7">No models.</td></tr>'
-        }</tbody></table></div>`).join('') : '<p class="note">No hardware models in the Hardware Database yet.</p>';
+      const pct = v => h(String(v ?? 0)) + '%';
+      const tools = `<div class="overview-filters ap-filters ap-qms-tools"><label>Category<select id="apQmsPart">${bd.map(g => `<option value="${h(g.key)}" ${g.key === AQ.part ? 'selected' : ''}>${h(g.label)}</option>`).join('')}</select></label>
+        <label>Search item code or item name<input id="apQmsSearch" type="search" value="${h(AQ.search)}" placeholder="e.g. 417144 or TFT" autocomplete="off"></label></div>`;
+      let shareBody;
+      if (term) {
+        const share = (n, t) => t ? Math.round(n * 1000 / t) / 10 + '%' : '0%';
+        const found = (q.categories || []).flatMap(c => c.models.map(m => ({...m, category:c.category})))
+          .filter(m => (m.model + ' ' + (m.code || '')).toLowerCase().includes(term))
+          .sort((a, b) => b.lifts - a.lifts || String(a.model).localeCompare(String(b.model)));
+        shareBody = found.length ? `<p class="note">${count(found.length)} item(s) found for "${h(AQ.search.trim())}". Percentages are of all ${count(q.lifts)} lifts and ${count(q.projects)} projects in this view.</p>
+          <div class="tbl-wrap overview-table" tabindex="0" aria-label="Search results"><table class="tbl" id="apQmsFound"><thead><tr>${['Item','Item code','Category','Lifts','% of lifts','Projects','% of projects',''].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
+            found.map(m => { const k = m.category + '|' + m.model + '|' + (m.code || ''), open = AQ.open === k;
+              const byProject = {}; (m.sites || []).forEach(x => { (byProject[x.project || '—'] = byProject[x.project || '—'] || []).push(x.liftId); });
+              return `<tr><td>${h(m.model)}</td><td>${h(m.code || '—')}</td><td>${h(m.category)}</td><td>${count(m.lifts)}</td><td>${share(m.lifts, q.lifts)}</td><td>${count(m.projects)}</td><td>${share(m.projects, q.projects)}</td>
+                <td><button type="button" class="btn ghost ap-qms-more" data-qms-sites="${h(k)}" aria-expanded="${open}">${open ? 'Hide projects' : 'Projects'}</button></td></tr>` +
+                (open ? `<tr class="ap-qms-sites"><td colspan="8"><ul>${Object.entries(byProject).map(([pj, ids]) => `<li><b>${h(pj)}</b> · ${ids.length} lift(s): ${h(ids.join(', '))}</li>`).join('')}</ul>${(m.sites || []).length < m.lifts ? `<p class="note">Showing the newest ${(m.sites || []).length} of ${count(m.lifts)} lifts.</p>` : ''}</td></tr>` : ''); }).join('')
+          }</tbody></table></div>` : `<p class="note">No item in the QMS records of this view matches "${h(AQ.search.trim())}".</p>`;
+      } else if (part) {
+        const allName = part.key === 'avr' ? 'All lifts' : 'All ' + sysLabel(part.system).replace(' control system', '') + ' lifts';
+        shareBody = `<div class="tbl-wrap overview-table" tabindex="0" aria-label="${h(part.label)} models"><table class="tbl" id="apQmsShare"><thead><tr>${['Model','Item code','Lifts','% of lifts','Projects','% of projects'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
+            part.models.map(m => `<tr><td>${h(m.name)}</td><td>${h(m.code || '—')}</td><td>${count(m.lifts)}</td><td>${pct(m.pctLifts)}</td><td>${count(m.projects)}</td><td>${pct(m.pctProjects)}</td></tr>`).join('') || '<tr><td colspan="6">No models in the Hardware Database for this category.</td></tr>'
+          }</tbody><tfoot><tr><th scope="row">${h(allName)}</th><td></td><td>${count(part.baseLifts)}</td><td>100%</td><td>${count(part.baseProjects)}</td><td>100%</td></tr></tfoot></table></div>
+          <p class="note">Each % is of all ${part.key === 'avr' ? '' : h(sysLabel(part.system).replace(' control system', '')) + ' '}lifts and projects in this view. One lift can have more than one item of a category, so item rows can add up to more than 100%.</p>`;
+      } else shareBody = '<p class="note">' + h(data.insightsNote || 'Run UPDATE_V290.sql in Supabase to see the delivery share per category.') + '</p>';
       return apCard('QMS · ' + where, 'Projects and lifts by control system. Deleted lifts are not counted.', scope + kpi + systems)
-        + apCard('Delivery share by hardware model', where, tracking);
+        + apCard('Delivery share by hardware model', where, tools + shareBody);
     }
     default: return curveCard('curves');
     }
@@ -436,7 +461,8 @@ const WlfOverview = (() => {
     if (rangeSelect) rangeSelect.onchange = () => { AP.range = Number(rangeSelect.value); if (AP.range === 1) AP.mode = 'separate'; paintBody(); };
     root.querySelectorAll('[data-ap-mode]').forEach(b => { b.onclick = () => { AP.mode = b.dataset.apMode; paintBody(); }; });
     root.querySelectorAll('[data-ap-user]').forEach(b => { b.onclick = () => { const n = b.dataset.apUser; AP.hidden.has(n) ? AP.hidden.delete(n) : AP.hidden.add(n); paintBody(); }; });
-    const scope = el('apQmsScope'), cat = el('apQmsCategory'), search = el('apQmsSearch');
+    const scope = el('apQmsScope'), cat = el('apQmsCategory'), search = el('apQmsSearch'), part = el('apQmsPart');
+    if (part) part.onchange = () => { AQ.part = part.value; AQ.open = ''; paintBody(); };
     if (scope) scope.onchange = () => { AQ.scope = scope.value; AQ.open = ''; loadInsights(); };
     if (cat) cat.onchange = () => { AQ.category = cat.value; AQ.open = ''; AQ.search = ''; paintBody(); };
     if (search) search.oninput = () => { AQ.search = search.value; clearTimeout(paintBody.t); paintBody.t = setTimeout(() => { paintBody(); const s2 = el('apQmsSearch'); if (s2) { s2.focus(); s2.setSelectionRange(s2.value.length, s2.value.length); } }, 250); };
@@ -534,6 +560,9 @@ const WlfOverview = (() => {
             rows:data.insights.qms.systems.map(x => [x.system, x.projects, x.lifts, (x.controllers || []).map(m => m.model + ' (' + m.lifts + ')').join(', ')])},
           {name:'QMS by hardware',headers:['Hardware category','Model','Item code','Brand','Projects','Lifts','Project','Lift ID'],
             rows:data.insights.qms.categories.flatMap(c => c.models.flatMap(m => m.sites.map((x, i) => [i ? '' : c.category, i ? '' : m.model, i ? '' : m.code, i ? '' : m.brand, i ? '' : m.projects, i ? '' : m.lifts, x.project, x.liftId])))},
+          {name:'QMS delivery share',headers:['Category','Model','Item code','Lifts','% of lifts','Projects','% of projects'],
+            rows:(data.insights.qms.breakdown || []).flatMap(g => [...g.models.map(m => [g.label, m.name, m.code || '', m.lifts, m.pctLifts, m.projects, m.pctProjects]),
+              [g.label, 'Total (all lifts of this view)', '', g.baseLifts, 100, g.baseProjects, 100]])},
           {name:'Supplier claims',headers:['Supplier','Claims','Pending','Received','Units','Component claimed most','Units of it'],
             rows:data.insights.claims.suppliers.map(x => [x.supplier, x.claims, x.pending, x.received, x.units, x.topItem || '', x.topUnits || 0])},
           {name:'Components claimed most',headers:['Component','Supplier','Claims','Units','Pending'],

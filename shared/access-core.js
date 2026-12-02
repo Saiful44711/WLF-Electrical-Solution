@@ -3,11 +3,15 @@
 var supportTitles={
  commissioning:'Commissioning Team Support Request', aftersales:'After Sales Team Support Request',
  production:'Production Team Support Request', maintenance:'Factory Maintenance Team Support Request',
- qc:'QC Team Support Request', installation:'Installation Team Support Request'
+ qc:'QC Team Support Request', installation:'Installation Team Support Request',
+ sales:'Sales Team Support Request'
 };
 var categories=Object.keys(supportTitles),roles=['Super Admin','R&I','User'];
+/* v2.9.0: Solved, Cancelled (Sales) and Under Observation are not counted as unsolved; Hold is (Sales only) */
+var closedStatuses=['Solved','Cancelled','Under Observation'];
+function isClosed(status){return closedStatuses.indexOf(status)>=0;}
 var sections=['Sales','R&I Electrical','R&I Mechanical','Production','QM','Installation','Commissioning','After Sales','SCM','Dispatch','Process','Business Planning & Development','Factory Maintenance'];
-var teamSections={commissioning:'Commissioning',aftersales:'After Sales',installation:'Installation',production:'Production',qc:'QM',maintenance:'Factory Maintenance'};
+var teamSections={commissioning:'Commissioning',aftersales:'After Sales',installation:'Installation',production:'Production',qc:'QM',maintenance:'Factory Maintenance',sales:'Sales'};
 function roleFor(section){return section==='R&I Electrical'||section==='R&I Mechanical'?'R&I':'User';}
 function label(u){if(!u)return '';var n=u.name||u.email||'';return u.empId?n+' ('+u.empId+')':n;}
 var calculators={calculateTravelTime:'calc:travel',calculatePowerAndAVR:'calc:power',calculateSpeedSlip:'calc:speed',calculateMotorPower:'calc:motor',calculateTraffic:'calc:traffic',calculateEnergyBill:'calc:energy',calculateSolarSizing:'calc:solar'};
@@ -47,7 +51,7 @@ function reference(t){
  if(!lift||!/^\d{4}-\d{2}-\d{2}$/.test(date))return t.id;
  return (t.category==='commissioning'?'TCS-':'TAS-')+lift+'-'+date.replace(/-/g,'');
 }
-function unresolvedCount(tickets,user,category){return tickets.filter(function(t){return t.status!=='Solved'&&visible(user,t)&&(!category||t.category===category);}).length;}
+function unresolvedCount(tickets,user,category){return tickets.filter(function(t){return !isClosed(t.status)&&visible(user,t)&&(!category||t.category===category);}).length;}
 function pendingCount(tickets,user,category){return tickets.filter(function(t){return t.status==='Pending'&&visible(user,t)&&(!category||t.category===category);}).length;}
 function clean(v,n){var s=String(v==null?'':v).trim();if(s.length>n)throw Error('Text is too long.');return s;}
 function validateForm(schema,values){
@@ -120,7 +124,7 @@ function apiCan(u,a){if(!approved(u))return false;
 function validateSchema(raw){if(!raw||!Array.isArray(raw.fields)||raw.fields.length<1||raw.fields.length>60)throw Error('A form needs 1–60 valid fields.');var seen={};var fields=raw.fields.map(function(f){var id=clean(f.id,100),label=clean(f.label,180),help=clean(f.help,2000),type=String(f.type||'text');if(!/^[-a-zA-Z0-9_]{4,100}$/.test(id)||seen[id]||!label||['text','date','select','multi'].indexOf(type)<0)throw Error('Check field name, type and unique ID.');seen[id]=true;var options=Array.from(new Set((Array.isArray(f.options)?f.options:[]).map(function(o){return clean(o,300);}).filter(Boolean)));if(options.length>100||(['select','multi'].indexOf(type)>=0&&!options.length))throw Error('Choice fields need 1–100 valid options.');return {id:id,label:label,help:help,type:type,required:!!f.required,options:['select','multi'].indexOf(type)>=0?options:[]};});if(JSON.stringify(fields).length>28000)throw Error('Form definition is too large.');return fields;}
 function entryKey(e){return e.controller==='GENERAL'?'tb:general:'+e.id:e.kind==='procedure'?'tb:option:'+e.id:'tb:'+e.controller+':error';}
 /* v2.5.8: readable names for the stored activity-history actions (submit, receive, notSolved ...) */
-var historyNames={submit:'Submitted',receive:'Received',forward:'Forwarded',forwarded:'Forwarded',solve:'Solved',solved:'Solved',notSolved:'Not Solved',pending:'Kept Pending',comment:'Comment',restore:'Restored',delete:'Deleted',edit:'Edited',reassign:'Reassigned','return':'Returned to requester',resubmit:'Resubmitted'};
+var historyNames={submit:'Submitted',receive:'Received',forward:'Forwarded',forwarded:'Forwarded',solve:'Solved',solved:'Solved',notSolved:'Not Solved',pending:'Kept Pending',observe:'Under observation',hold:'Hold',cancel:'Cancelled',comment:'Comment',restore:'Restored',delete:'Deleted',edit:'Edited',reassign:'Reassigned','return':'Returned to requester',resubmit:'Resubmitted'};
 function historyLabel(action){var a=String(action==null?'':action).trim();if(!a)return '';if(Object.prototype.hasOwnProperty.call(historyNames,a))return historyNames[a];return a.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ').replace(/\b([a-z])/g,function(m){return m.toUpperCase();});}
-return {catalogueAccess:catalogueAccess,catalogueRead:catalogueRead,historyLabel:historyLabel,usageAccess:usageAccess,componentLogAccess:componentLogAccess,announcementAccess:announcementAccess,catalogueLogAccess:catalogueLogAccess,sections:sections,teamSections:teamSections,roleFor:roleFor,label:label,dateKey:dateKey,reference:reference,unresolvedCount:unresolvedCount,categories:categories,supportTitles:supportTitles,roles:roles,calculators:calculators,superUser:superUser,approved:approved,read:read,operate:operate,categoryRead:categoryRead,damageAccess:damageAccess,supplierAccess:supplierAccess,workspaceAccess:workspaceAccess,handler:handler,visible:visible,validateForm:validateForm,transition:transition,entryKey:entryKey,apiAllowed:apiAllowed,apiCan:apiCan,liveActions:liveActions,validateSchema:validateSchema,canReport:canReport,pendingCount:pendingCount,filterTickets:filterTickets,performance:performance};
+return {isClosed:isClosed,closedStatuses:closedStatuses,catalogueAccess:catalogueAccess,catalogueRead:catalogueRead,historyLabel:historyLabel,usageAccess:usageAccess,componentLogAccess:componentLogAccess,announcementAccess:announcementAccess,catalogueLogAccess:catalogueLogAccess,sections:sections,teamSections:teamSections,roleFor:roleFor,label:label,dateKey:dateKey,reference:reference,unresolvedCount:unresolvedCount,categories:categories,supportTitles:supportTitles,roles:roles,calculators:calculators,superUser:superUser,approved:approved,read:read,operate:operate,categoryRead:categoryRead,damageAccess:damageAccess,supplierAccess:supplierAccess,workspaceAccess:workspaceAccess,handler:handler,visible:visible,validateForm:validateForm,transition:transition,entryKey:entryKey,apiAllowed:apiAllowed,apiCan:apiCan,liveActions:liveActions,validateSchema:validateSchema,canReport:canReport,pendingCount:pendingCount,filterTickets:filterTickets,performance:performance};
 });

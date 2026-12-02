@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.9.0 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.8.9 → 2.9.0 · ২ ডিসেম্বর ২০২৬</p>
+<h1>Under Observation, নতুন Sales সেকশন, Admin Panel-এর R&amp;I তালিকা ঠিক, QMS ড্রপডাউন ও সার্চ</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function, (৩) GitHub। তারপর User Management-এ Sales-এর টিক দিতে হবে। শেষে System status কার্ডে তিনটাই 2.9.0 দেখাতে হবে। এই প্যাকেজে আগের সব ভার্সনের সবকিছু আছে।</p>
+</header>
+<section><h2>আগে একটা জরুরি কথা</h2>
+<div class="attention"><b>v2.8.9 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V290.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V289.sql first" লিখবে, কিছু নষ্ট হবে না। পুরোনো রিকোয়েস্ট, ফর্ম বা ডাটা বদলায় না।</div>
+<div class="note">সফটওয়্যার লাইভ (৬১ জন ইউজার), তাই কম ব্যস্ত সময়ে করুন। SQL চালানোর সময় কয়েক সেকেন্ড Technical Support-এর রিকোয়েস্ট টেবিল লক থাকতে পারে।</div></section>
+<section id="what"><h2>কী নতুন</h2><ol>
+<li><b>Under Observation (সব সেকশনে):</b>
+<ul><li>রিকোয়েস্ট Receive করার পর <b>Mark solved</b> ও <b>Not solved</b>-এর পাশে নতুন বাটন <b>Under observation</b>।</li>
+<li>চাপতে solution statement ও <b>Duration (min)</b> লাগবে। স্ট্যাটাস হবে "Under Observation", লেখাটা "Solution under observation" হিসেবে দেখাবে।</li>
+<li>এই অবস্থায় রিকোয়েস্ট "being worked on now"-এ আসবে না, নিচের <b>R&amp;I WORKING NOW</b> লাইনেও আসবে না। এগুলো শুধু Received অবস্থার জন্য।</li>
+<li>উপরের <b>Status</b> ফিল্টারে <b>Under Observation</b> বাছলে আপনার সব অবজারভেশনের কাজ একসাথে দেখা যাবে।</li>
+<li>পিরিয়ড শেষে রিকোয়েস্ট খুলে <b>Mark solved</b> বা <b>Not solved</b> দিয়ে বন্ধ করুন। আগের লেখা statement বক্সে থেকে যায়। Damage Demand-এর সেকশনে Solved-এর সময় Hardware Issue আগের মতোই জিজ্ঞেস করবে।</li>
+<li>সমস্যা ফিরে এলে <b>Receive again (work on it now)</b> চাপলে আবার Received হবে।</li>
+<li>রিকোয়েস্টকারী নোটিফিকেশন পাবেন: "Your support request is under observation"।</li></ul></li>
+<li><b>নতুন Sales সেকশন</b> (Technical Support-এর ৭ নম্বর কার্ড):
+<ul><li><b>ফর্ম:</b> Date, Name, ID (লগইন থেকে), Project Name (বাধ্যতামূলক), Lift ID (ঐচ্ছিক), Sales Wing (General Sales, Tender Sales, CSD), Support Category (Development idea, Technical support, Technical Meeting, Physical Meeting, Client Briefing, Testing tower visit, Layout, Others; Others বাছলে নাম লিখতে হয়), Details (ঐচ্ছিক)।</li>
+<li><b>অ্যাক্সেস:</b> Super Admin প্রতিটি ইউজারকে আলাদা করে দেবেন (নিচে ধাপ ৪)। শুধু R&amp;I ইউজাররা Receive করতে পারবেন। নতুন রিকোয়েস্টের নোটিফিকেশন বাকি সেকশনের মতোই R&amp;I-এর কাছে যাবে। "Return to requester" আগের মতোই কাজ করে।</li>
+<li><b>স্ট্যাটাস:</b> Solved, Not Solved, <b>Hold</b>, <b>Cancel</b> (স্ট্যাটাসে "Cancelled" দেখাবে), Keep Pending, আর Under Observation।</li>
+<li><b>Duration (min) ও solution statement বাধ্যতামূলক:</b> Solved, Not solved, Hold, Cancel ও Under observation, প্রতিটিতে। Keep pending-এ লাগে না।</li>
+<li><b>Hold:</b> কাজ থেমে আছে। "being worked on now"-এ আসে না, কিন্তু unsolved হিসেবে গোনা হয়। আবার শুরু করতে Receive again, অথবা সরাসরি Solved / Not solved / Cancel।</li>
+<li><b>Cancelled:</b> বন্ধ। আর Receive করা যায় না।</li>
+<li><b>আলাদা থাকা:</b> সেলসে Hardware Issue প্রশ্ন নেই, Damage Demand নেই, Supplier Claim-এর সাথে সম্পর্ক নেই, QMS বা Hardware Database-এর কোনো লিংক নেই।</li>
+<li><b>ফিল্টার:</b> Status, Sales Wing, Support Category, তারিখ, সার্চ। আর Download filtered Excel ও Print / Save PDF।</li>
+<li><b>ফর্মের ফিল্ড:</b> বাকি সেকশনের মতোই Super Admin <b>Manage form fields</b> থেকে ফিল্ড যোগ, বাদ, ম্যান্ডেটরি বা নন-ম্যান্ডেটরি করতে পারবেন।</li></ul></li>
+<li><b>Admin Panel-এর R&amp;I তালিকা ঠিক করা হয়েছে</b> (ফাহিমের সমস্যা):
+<ul><li><b>R&amp;I team activity</b> টেবিল ও কার্ভে এখন শুধু সেই ইউজাররা, যাদের User Management-এ <b>R&amp;I Team Activity</b> টিক আছে। ডেট রেঞ্জে কাজ না থাকলেও নাম থাকবে, সংখ্যা 0।</li>
+<li><b>R&amp;I Project Manager</b> টেবিলে <b>R&amp;I Project Manager</b> টিক আছে এমন সবাই, প্রজেক্ট না থাকলে 0।</li>
+<li>Technical Support, Damage Demand ও Supplier claim ড্যাশবোর্ডে সব R&amp;I ইউজার আগের মতোই থাকবেন, মেকানিক্যাল ইউজাররাও।</li>
+<li>অ্যাক্সেসহীন কাউকে উপরের "R&amp;I user" থেকে বাছলে লেখা আসবে: "This user has no R&amp;I Team Activity access"।</li></ul></li>
+<li><b>Admin Panel → QMS → Delivery share by hardware model:</b>
+<ul><li>পাঁচটা টেবিলের বদলে একটা <b>Category</b> ড্রপডাউন: MOT control system, NICE3000+ control system, MOT/NICE3000+ COP, LOP, Transom, other components, paid feature, আর AVR (মোট ১৩টি)। একসাথে একটা টেবিল।</li>
+<li>Hardware Database-এর নাম, ছোট থেকে বড় (যেমন 5.5 kW, 7.5 kW, 11 kW)। সবার নিচে মোট সারি, যেমন "All MOT lifts", 100%।</li>
+<li>একই আইটেম কোড একাধিক জায়গায় থাকলে (যেমন 139845 COP ও LOP দুটোতেই) এখন শুধু যেখানে বাছা হয়েছিল সেখানেই গোনা হয়।</li>
+<li><b>Search item code or item name</b> ঘর: কোড বা নাম লিখলে আইটেমের লিফট ও প্রজেক্টের সংখ্যা ও শতাংশ দেখাবে। <b>Projects</b> চাপলে কোন প্রজেক্টে কোন Lift ID-তে গেছে দেখাবে।</li>
+<li>Download Excel-এ নতুন শিট "QMS delivery share" (সব ক্যাটাগরি)।</li>
+<li>আগের ভার্সনের একটা ভুলও ঠিক হয়েছে: Controllers টেবিলে COP, LOP, Transom ইত্যাদির নামও কন্ট্রোলার হিসেবে দেখাত। এখন শুধু আসল কন্ট্রোলার মডেল।</li></ul></li>
+</ol></section>
+<section id="steps"><h2>কী কী করতে হবে (এই ক্রমে)</h2>
+<h3>ধাপ ১: SQL</h3>
+<ol><li>Supabase Dashboard → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li><code>UPDATE_V290.sql</code>-এর সব paste করে <b>Run</b>।</li>
+<li>ফলাফলে চারটা <code>true</code> আসবে: <code>v290_ready</code>, <code>sales_ready</code>, <code>observation_ready</code>, <code>qms_breakdown_ready</code>।</li></ol>
+<h3>ধাপ ২: Edge Function</h3>
+<ol><li><b>Edge Functions</b> → <code>wlf-maintenance</code> → Code-এর সব মুছে প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code> paste → <b>Deploy</b> (Verify JWT বন্ধ থাকবে)।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>Repository → <b>Add file</b> → <b>Upload files</b> → <code>WLF-GitHub-v2.9.0-UPLOAD.zip</code> unzip করে ভেতরের সব ফোল্ডার ও ফাইল drag → <b>Commit changes</b> → Actions সবুজ পর্যন্ত অপেক্ষা।</li></ol>
+<div class="note"><b>নিরাপদ ক্রম:</b> SQL আগে চালালে পুরোনো অ্যাপ বন্ধ হয় না। GitHub সবুজ না হওয়া পর্যন্ত নতুন বাটন দেখা যাবে না, কোনো ক্ষতি নেই।</div>
+<h3>ধাপ ৪: Sales-এর অ্যাক্সেস দিন</h3>
+<ol><li>User Management → ইউজার খুলুন → <b>Technical Support</b> গ্রুপে নতুন টিক <b>Sales Team</b>।</li>
+<li>সেলসের যারা রিকোয়েস্ট পাঠাবেন তাদের, আর যে R&amp;I ইউজাররা সেলসের রিকোয়েস্ট নেবেন তাদের এই টিক দিন → <b>Save user &amp; access</b>।</li></ol>
+<h3>ধাপ ৫: যাচাই</h3>
+<ol>
+<li>Ctrl+F5 (ফোনে অ্যাপ বন্ধ করে আবার খুলুন) → System status: তিনটাই <b>2.9.0</b>।</li>
+<li>Technical Support → যেকোনো সেকশন → একটা রিকোয়েস্ট Receive → <b>Under observation</b> চাপুন → মূল পাতায় সেই কাজ "being worked on now" ও স্ক্রলিং লাইনে নেই।</li>
+<li>Status ফিল্টারে <b>Under Observation</b> → রিকোয়েস্ট খুলে <b>Mark solved</b>।</li>
+<li>Technical Support → <b>Sales</b> কার্ড → নতুন রিকোয়েস্ট (Sales টিক থাকা ইউজার দিয়ে)।</li>
+<li>Admin Panel → R&amp;I team activity → ফাহিমের নাম আর নেই।</li>
+<li>Admin Panel → QMS → Category বদলে দেখুন; সার্চে একটা আইটেম কোড লিখুন।</li>
+</ol></section>
+<section><h2>আমার ধরে নেওয়া সিদ্ধান্ত (চাইলে বদলানো যাবে)</h2><ul>
+<li><b>Under Observation</b> "unsolved" সংখ্যায় গোনা হয় না, আর হলুদ / লাল দিনের রং পায় না। কারণ সমাধান হয়ে গেছে, শুধু নিশ্চিত হওয়া বাকি। <b>Hold</b> unsolved-এ গোনা হয়।</li>
+<li>Sales ফর্মে একটা ঐচ্ছিক <b>Details</b> ঘর রেখেছি, যাতে কী দরকার লেখা যায়। না চাইলে Manage form fields থেকে মুছে দিন।</li>
+<li>QMS-এর COP ক্যাটাগরিতে COP Display ও COP Button দুটোই আছে। Travelling cable, COP Faceplate ও MOTCUBE ড্রপডাউনে নেই, তবে সার্চে পাওয়া যায়।</li>
+<li>QMS-এর % সেই কন্ট্রোল সিস্টেমের সব লিফটের ভিত্তিতে (AVR-এ সব লিফট)। একটা লিফটে একই ক্যাটাগরির একাধিক আইটেম থাকতে পারে, তাই আইটেমের সারি যোগ করলে 100%-এর বেশি হতে পারে।</li>
+<li>Admin Panel-এর Project Manager টেবিলে অ্যাক্সেস না থাকা কেউ যদি এখনো কোনো প্রজেক্টের লিড হন, তার সারি থাকবে, যাতে প্রজেক্টের হিসাব না হারায়।</li></ul></section>
+<section><h2>ফর্মের ফিল্ড নিয়ন্ত্রণ (আগে বলা v2.9.1)</h2>
+<p>পরীক্ষা করে দেখেছি, এটা আগে থেকেই আছে: প্রতিটি সেকশনে Super Admin-এর <b>Manage form fields</b> থেকে ফিল্ড যোগ, বাদ, Required টিক দিয়ে ম্যান্ডেটরি বা নন-ম্যান্ডেটরি করা যায়। নতুন Sales সেকশনেও একই ব্যবস্থা। তাই আলাদা v2.9.1 লাগছে না। এর বাইরে কিছু চাইলে জানাবেন।</p></section>
+<section><h2>যা আমি যাচাই করতে পারিনি</h2><ul>
+<li>আসল Supabase-এ চালানো। টেস্ট হয়েছে একই SQL দিয়ে আমার নিজস্ব Postgres-এ, পুরো ইউনিট টেস্ট (২৭৫টি) ও পুরো ব্রাউজার টেস্টসহ।</li>
+<li>আপনার আসল ডাটার পরিমাণে QMS ড্যাশবোর্ডের গতি। টেস্টে কয়েকটা লিফট ছিল; হাজার হাজার লিফটে Category টেবিল আসতে একটু বেশি সময় লাগতে পারে।</li>
+<li>ফোনে নতুন স্ট্যাটাসের আসল push নোটিফিকেশন।</li></ul></section>
+<footer class="small">Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

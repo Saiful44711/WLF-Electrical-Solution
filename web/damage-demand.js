@@ -57,7 +57,7 @@ const WlfDamage = (() => {
     const demand = ticket.damageDemand;
     const details = readOnly ? [
       ticket.durationMinutes != null ? `Duration (Min) ${h(ticket.durationMinutes)}` : '',
-      ticket.hardwareIssue != null ? `Hardware Issue ${ticket.hardwareIssue ? 'Yes' : 'No'}` : ''
+      ticket.hardwareIssue != null && ticket.category !== 'sales' ? `Hardware Issue ${ticket.hardwareIssue ? 'Yes' : 'No'}` : ''
     ].filter(Boolean) : [];
     if (!demand && !details.length) return '';
     return `<div class="damage-ticket-summary">${details.map(detail => `<span>${detail}</span>`).join('')}
@@ -68,6 +68,11 @@ const WlfDamage = (() => {
     if (!capable()) return '';
     const duration = draft ? draft.durationMinutes : ticket.durationMinutes;
     const issue = ticket.damageDemand ? true : draft ? draft.hardwareIssue : ticket.hardwareIssue;
+    /* v2.9.0: Sales records Duration only; it has no Hardware Issue and no Damage Demand */
+    if (ticket.category === 'sales') return `<div class="damage-review-inputs">
+      <label for="supportDuration">Duration (Min)</label>
+      <input id="supportDuration" type="number" inputmode="decimal" min="0" max="999999.99" step="0.01" required value="${h(duration)}">
+    </div>`;
     return `<div class="damage-review-inputs">
       <label for="supportDuration">Duration (Min)</label>
       <input id="supportDuration" type="number" inputmode="decimal" min="0" max="999999.99" step="0.01" required value="${h(duration)}">
@@ -83,7 +88,7 @@ const WlfDamage = (() => {
   function readReview() {
     const duration = el('supportDuration');
     if (!duration) return null;
-    const choice = el('supportHardware').querySelector('input:checked')?.value;
+    const choice = el('supportHardware')?.querySelector('input:checked')?.value;
     return {durationMinutes: duration.value, hardwareIssue: choice == null ? null : choice === 'true'};
   }
 
