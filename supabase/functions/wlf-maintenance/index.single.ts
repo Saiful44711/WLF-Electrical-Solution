@@ -120,15 +120,23 @@ function formSheet(name,schema,records,baseHeaders,baseRow,getForm) {
     })
   };
 }
+/* v2.9.1: the time a support request was made, in Dhaka time (dd/mm/yyyy, hh:mm) */
+function requestedWhen(value) {
+  if (!value) return '';
+  const d = new Date(value);
+  if (Number.isNaN(d.getTime())) return '';
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', {timeZone: 'Asia/Dhaka', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}).formatToParts(d).map(x => [x.type, x.value]));
+  return parts.day + '/' + parts.month + '/' + parts.year + ', ' + parts.hour + ':' + parts.minute;
+}
 function supportSheets(categories,tickets,options={}) {
   /* options.lean: Technical Support menu download \u2014 leaves out the bookkeeping columns (request id, people, timestamps) */
   const sheets=categories.map(c=>formSheet(supportNames[c.id]||c.name,c.schema,tickets.filter(r=>r.category===c.id),
-    ['Request ID','Workflow status','Submitted by','Submitted at (UTC)','Last updated (UTC)','Assigned to','Solved by','Solved at (UTC)','Solution','Duration (min)','Hardware issue'],
-    r=>[r.reference,r.status,r.authorName||r.createdBy,r.createdAt,r.updatedAt,r.assigneeName||r.assignedTo,
+    ['Request ID','Workflow status','Submitted by','Submitted at (UTC)','Requested at (Dhaka)','Last updated (UTC)','Assigned to','Solved by','Solved at (UTC)','Solution','Duration (min)','Hardware issue'],
+    r=>[r.reference,r.status,r.authorName||r.createdBy,r.createdAt,requestedWhen(r.createdAt),r.updatedAt,r.assigneeName||r.assignedTo,
       r.solverName||r.solvedBy,r.solvedAt,r.solution,
       r.durationMinutes==null?'':Number(r.durationMinutes),r.hardwareIssue==null?'':r.hardwareIssue?'Yes':'No'],r=>r.formSchema));
   if (!options.lean) return sheets;
-  const drop=new Set([0,2,3,4,5,6]);
+  const drop=new Set([0,2,3,5,6,7]);
   return sheets.map(sheet=>({...sheet,headers:sheet.headers.filter((_,i)=>!drop.has(i)),rows:sheet.rows.map(row=>row.filter((_,i)=>!drop.has(i)))}));
 }
 function activitySheets(categories,entries) {
@@ -936,7 +944,7 @@ async function reportMaintenance({action, payload = {}, sql, drive, folderFor, Z
 
 // ---- Request handler
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,x-client-info,apikey,content-type,x-wlf-cron','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const EDGE_VERSION='2.9.0';   // shown on the System status card; must match the app
+const EDGE_VERSION='2.9.1';   // shown on the System status card; must match the app
 const digest=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});

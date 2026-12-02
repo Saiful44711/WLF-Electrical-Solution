@@ -415,7 +415,7 @@ const WlfOverview = (() => {
         const allName = part.key === 'avr' ? 'All lifts' : 'All ' + sysLabel(part.system).replace(' control system', '') + ' lifts';
         shareBody = `<div class="tbl-wrap overview-table" tabindex="0" aria-label="${h(part.label)} models"><table class="tbl" id="apQmsShare"><thead><tr>${['Model','Item code','Lifts','% of lifts','Projects','% of projects'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
             part.models.map(m => `<tr><td>${h(m.name)}</td><td>${h(m.code || '—')}</td><td>${count(m.lifts)}</td><td>${pct(m.pctLifts)}</td><td>${count(m.projects)}</td><td>${pct(m.pctProjects)}</td></tr>`).join('') || '<tr><td colspan="6">No models in the Hardware Database for this category.</td></tr>'
-          }</tbody><tfoot><tr><th scope="row">${h(allName)}</th><td></td><td>${count(part.baseLifts)}</td><td>100%</td><td>${count(part.baseProjects)}</td><td>100%</td></tr></tfoot></table></div>
+          }</tbody><tfoot><tr><th scope="row">${h(allName)}</th><td></td><td>${count(part.baseLifts)}</td><td>${part.baseLifts > 0 ? '100%' : '0%'}</td><td>${count(part.baseProjects)}</td><td>${part.baseProjects > 0 ? '100%' : '0%'}</td></tr></tfoot></table></div>
           <p class="note">Each % is of all ${part.key === 'avr' ? '' : h(sysLabel(part.system).replace(' control system', '')) + ' '}lifts and projects in this view. One lift can have more than one item of a category, so item rows can add up to more than 100%.</p>`;
       } else shareBody = '<p class="note">' + h(data.insightsNote || 'Run UPDATE_V290.sql in Supabase to see the delivery share per category.') + '</p>';
       return apCard('QMS · ' + where, 'Projects and lifts by control system. Deleted lifts are not counted.', scope + kpi + systems)
@@ -536,7 +536,10 @@ const WlfOverview = (() => {
     status.textContent = 'Building Excel report…';
     try {
       const curve = (series) => Object.entries(series).map(([k, v]) => [teamName(k), ...v]);
-      await WlfExports.excel([
+      // v2.9.1: with the QMS dashboard selected, the Excel holds only the QMS sheets (and the period)
+      const qmsOnly = AP.dash === 'qms';
+      const qmsSheets = ['Period', 'QMS', 'QMS by control system', 'QMS by hardware', 'QMS delivery share'];
+      const allSheets = [
         {name:'Period',headers:['Item','Value'],rows:[['From (Dhaka)',data.from],['To (Dhaka)',data.to],['Downloaded',date(new Date(),true)]]},
         {name:'R&I Team Activity',headers:['Form','Section','Total','Person','Entries'],
           rows:data.ri.flatMap(r => r.people.length ? r.people.map((p, i) => [i ? '' : r.form, i ? '' : (riSection[r.section] || r.section), i ? '' : r.total, p.name, p.n]) : [[r.form, riSection[r.section] || r.section, r.total, '', '']])},
@@ -562,12 +565,13 @@ const WlfOverview = (() => {
             rows:data.insights.qms.categories.flatMap(c => c.models.flatMap(m => m.sites.map((x, i) => [i ? '' : c.category, i ? '' : m.model, i ? '' : m.code, i ? '' : m.brand, i ? '' : m.projects, i ? '' : m.lifts, x.project, x.liftId])))},
           {name:'QMS delivery share',headers:['Category','Model','Item code','Lifts','% of lifts','Projects','% of projects'],
             rows:(data.insights.qms.breakdown || []).flatMap(g => [...g.models.map(m => [g.label, m.name, m.code || '', m.lifts, m.pctLifts, m.projects, m.pctProjects]),
-              [g.label, 'Total (all lifts of this view)', '', g.baseLifts, 100, g.baseProjects, 100]])},
+              [g.label, 'Total (all lifts of this view)', '', g.baseLifts, g.baseLifts>0?100:0, g.baseProjects, g.baseProjects>0?100:0]])},
           {name:'Supplier claims',headers:['Supplier','Claims','Pending','Received','Units','Component claimed most','Units of it'],
             rows:data.insights.claims.suppliers.map(x => [x.supplier, x.claims, x.pending, x.received, x.units, x.topItem || '', x.topUnits || 0])},
           {name:'Components claimed most',headers:['Component','Supplier','Claims','Units','Pending'],
             rows:data.insights.claims.components.map(k => [k.item, k.supplier, k.claims, k.units, k.pending])}] : [])
-      ],'WLF-Admin-Panel-'+data.from+'-to-'+data.to);
+      ];
+      await WlfExports.excel(allSheets.filter(sheet => !qmsOnly || qmsSheets.includes(sheet.name)),'WLF-Admin-Panel-'+(qmsOnly ? 'QMS-' : '')+data.from+'-to-'+data.to);
       if (status.isConnected) status.textContent = 'Excel downloaded.';
     } catch (err) {
       if (status.isConnected) status.textContent = cleanError(err);

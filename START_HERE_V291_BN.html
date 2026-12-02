@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.9.1 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.9.0 → 2.9.1 · ২ ডিসেম্বর ২০২৬</p>
+<h1>Technical Support-এ আলাদা টিক (স্ট্যাটাস কার্ড ও রিপোর্ট), Factory Maintenance-এ Warranty বাধ্যতামূলক, Excel-এ অনুরোধের সময়, QMS ঠিক</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function, (৩) GitHub। তারপর Super Admin User Management-এ নতুন টিক বসাবে। শেষে System status কার্ডে তিনটাই 2.9.1 দেখাতে হবে।</p>
+</header>
+<section><h2>আগে একটা জরুরি কথা</h2>
+<div class="attention"><b>v2.9.0 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V291.sql</code> চালান। এটা বারবার চালালেও সমস্যা নেই। পুরোনো রিকোয়েস্ট, ফর্ম, ইউজার বা ডাটা বদলায় না।</div>
+<div class="note">সফটওয়্যার লাইভ (৬১ জন ইউজার), তাই কম ব্যস্ত সময়ে করুন। SQL চালানোর সময় কয়েক সেকেন্ড Technical Support-এর রিকোয়েস্ট টেবিল লক থাকতে পারে।</div></section>
+<section id="what"><h2>কী নতুন</h2><ol>
+<li><b>Technical Support: স্ট্যাটাস দেখার আলাদা টিক (প্রতিটি সেকশনের জন্য):</b>
+<ul><li>Super Admin কোনো ইউজারকে <b>"&lt;সেকশন&gt; · see all request status (cards only)"</b> টিক দিলে সে ওই সেকশনের সব রিকোয়েস্টের শুধু কার্ড দেখবে: রেফারেন্স, স্ট্যাটাস, প্রজেক্ট, লিফট, সমস্যা, অনুরোধকারী ও সময়।</li>
+<li>এই টিকে সমাধান (solution), হার্ডওয়্যার, ইতিহাস বা কোনো বাটন দেখাবে না। বাইরের রিকোয়েস্ট খুললে লেখা আসবে "Only the requester can open this request."</li>
+<li>Received অবস্থায় থাকলে কার্ডে "In process", R&amp;I কে কে রিসিভ করেছে ও কতক্ষণ ধরে চলছে তা দেখাবে।</li>
+<li>স্ট্যাটাস ও সার্চ ফিল্টার কার্ডেও কাজ করবে।</li></ul></li>
+<li><b>Technical Support: রিপোর্ট ডাউনলোডের আলাদা টিক (প্রতিটি সেকশনের জন্য):</b>
+<ul><li>"&lt;সেকশন&gt; · download filtered report" টিক থাকলে ইউজার R&amp;I-এর মতো ফিল্টার করে রিপোর্ট ডাউনলোড করতে পারবে (Excel ও Print)।</li>
+<li>এই টিক ছাড়া কেউ রিপোর্ট পাবে না। R&amp;I ও Super Admin আগের মতোই পূর্ণ অ্যাক্সেস পাবে।</li></ul></li>
+<li><b>Factory Maintenance: Warranty / Non-warranty বাধ্যতামূলক:</b>
+<ul><li>নতুন রিকোয়েস্ট ফর্মে Project Name ও Lift ID-এর পর <b>Warranty / Non-warranty</b> চিপ (একটা অবশ্যই বাছতে হবে)।</li>
+<li>না বাছলে রিকোয়েস্ট তৈরি হবে না। ফর্মের বাকি সব ফিল্ড আগের মতো।</li></ul></li>
+<li><b>Technical Support Excel (সব সেকশন, Full ও Lean দুটোতেই):</b> নতুন কলাম <b>"Requested at (Dhaka)"</b>। এখানে দেখাবে রিকোয়েস্ট কখন করা হয়েছে (ঢাকা সময়)। আগের সব কলাম আছে।</li>
+<li><b>Admin Panel QMS:</b>
+<ul><li>NICE3000+ ডেলিভারি শেয়ারের সারি এখন kW অনুযায়ী সাজানো: 7.5 kW আগে, তারপর 11 kW ইত্যাদি।</li>
+<li>কোনো সিস্টেমে লিফট না থাকলে "All &lt;system&gt; lifts" মোট সারিতে এখন <b>0%</b> দেখাবে (আগে 100% দেখাত)। Excel-এর "QMS delivery share" শিটেও একই।</li></ul></li>
+<li><b>Admin Panel Download Excel:</b> ড্যাশবোর্ড ক্যাটাগরি <b>QMS</b> হলে শুধু QMS শিটগুলো (Period সহ) ডাউনলোড হবে। ফাইলের নামেও QMS লেখা থাকবে।</li>
+</ol></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol>
+<li>Supabase Dashboard খুলুন → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>এই প্যাকেজের <code>supabase/UPDATE_V291.sql</code> ফাইলটি পুরোটা কপি করে পেস্ট করুন।</li>
+<li><b>Run</b> চাপুন। শেষে একটা সারি আসবে যেখানে <code>v291_ready</code>, <code>report_ready</code>, <code>status_tick_ready</code>, <code>warranty_ready</code> সব <b>true</b> থাকবে।</li>
+<li>যদি "apply UPDATE_V290.sql first" লেখা আসে, তাহলে আগে v2.9.0-এর SQL চালান।</li>
+</ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol>
+<li>Supabase Dashboard → <b>Edge Functions</b> → <code>wlf-maintenance</code> → <b>Edit / Deploy</b>।</li>
+<li>এই প্যাকেজের <code>supabase/functions/wlf-maintenance/index.ts</code> ফাইলের পুরো কোড পেস্ট করে Deploy করুন।</li>
+<li><b>Verify JWT</b> বন্ধ (Off) থাকতে হবে। আগের মতোই।</li>
+</ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol>
+<li>GitHub-এ রিপোজিটরি খুলুন → <b>Add file → Upload files</b>।</li>
+<li><code>WLF-GitHub-v2.9.1-UPLOAD.zip</code> খুলে ভেতরের ফাইলগুলো (শুধু বদলানো ফাইল) ড্র্যাগ করে আপলোড করুন। পুরোনো ফাইল Replace হবে।</li>
+<li>Commit changes চাপুন। GitHub Actions/Pages শেষ হওয়া পর্যন্ত ২-৩ মিনিট অপেক্ষা করুন।</li>
+<li>পুরো সোর্স দরকার হলে <code>WLF-GitHub-v2.9.1.zip</code> ব্যবহার করুন।</li>
+</ol>
+<h3>ধাপ ৪: Super Admin টিক দিন</h3>
+<ol>
+<li>Super Admin হিসেবে লগইন → <b>User Management</b> → ইউজার বাছুন → <b>Access</b>।</li>
+<li><b>Technical Support</b> গ্রুপে প্রতিটি সেকশনের জন্য দুটি নতুন টিক পাবেন: <b>see all request status (cards only)</b> ও <b>download filtered report</b>।</li>
+<li>যাকে যা দেখাতে চান শুধু সেটাই টিক দিন। সেভ করুন।</li>
+</ol>
+<h3>ধাপ ৫: যাচাই</h3>
+<ol>
+<li>System status কার্ডে তিনটি (App, Edge Function, Database) 2.9.1 দেখাতে হবে।</li>
+<li>Factory Maintenance-এ নতুন রিকোয়েস্ট খুলুন: Warranty / Non-warranty না বাছলে Submit হবে না।</li>
+<li>Technical Support Excel ডাউনলোড করে "Requested at (Dhaka)" কলাম আছে কিনা দেখুন।</li>
+<li>Admin Panel → Dashboard QMS → Download Excel: শুধু QMS শিট আসবে।</li>
+</ol></section>
+<section id="verified"><h2>যা যাচাই করা হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b> ২৮২টি ইউনিট টেস্ট (সব পাস), নতুন SQL ইন-মেমোরি PostgreSQL-এ পুরো চেইনে চলেছে, নতুন টিক ও রিপোর্টের অ্যাক্সেস সার্ভার-সাইডে পরীক্ষা হয়েছে, Warranty বাধ্যতামূলক হওয়া যাচাই হয়েছে, QMS-এর kW ক্রম ও 0% যাচাই হয়েছে, মোবাইল ও ডার্ক মোডে স্ট্যাটাস কার্ড পরীক্ষা হয়েছে।</div>
+<div class="attention"><b>যাচাই হয়নি (আপনার Supabase/GitHub-এ চালিয়ে দেখতে হবে):</b>
+<ul><li>আসল Supabase-এ <code>UPDATE_V291.sql</code> চালানো (শুধু লোকাল টেস্ট হয়েছে)।</li>
+<li>ব্রাউজার থেকে QMS-only Excel ও "Requested at (Dhaka)" কলামের ডাউনলোড ফাইল।</li>
+<li>পুশ নোটিফিকেশন।</li>
+<li>একটি এন্ড-টু-এন্ড ব্রাউজার টেস্ট একবার ব্যর্থ হয়ে পরে পাস হয়েছে (ড্রাফট রিফ্রেশের সময়)। কারণ পুরোপুরি ধরা যায়নি। GitHub-এ বিল্ড লাল হলে সেই ধাপের লগ পাঠাবেন।</li></ul></div>
+</section>
+<section id="open"><h2>একটি প্রশ্ন বাকি</h2>
+<p>টেস্ট এন্ট্রিগুলো Excel ডাউনলোড ও ব্যাকআপ থেকে বাদ দেওয়া হবে কিনা, এই প্যাকেজে তা করা হয়নি। এ বিষয়ে আপনার সিদ্ধান্ত জানালে পরের আপডেটে করা হবে।</p></section>
+<footer class="small">Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>
