@@ -70,3 +70,33 @@ button.damage-metric:focus-visible { outline:2px solid var(--tone); outline-offs
 .damage-team-tab.active{background:#5b45d6;border-color:#5b45d6;color:#fff}
 .damage-team-tab b{min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#e5484d;color:#fff;font-size:12px;display:inline-grid;place-items:center}
 .damage-team-tab small{font-weight:500;opacity:.75}
+
+/* v2.9.2: item flow, Damage Repair and Damage Waste */
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.damage-flow.flow-pending{background:#fef3c7;color:#92400e}
+.damage-flow.flow-process{background:#dbeafe;color:#1e40af}
+.damage-flow.flow-sent{background:#dcfce7;color:#166534}
+.damage-flow.flow-returned{background:#ccfbf1;color:#115e59}
+.damage-flow.flow-wasted{background:#ffe4e6;color:#9f1239}
+html[data-theme=dark] .damage-flow.flow-pending{background:#78350f;color:#fde68a}
+html[data-theme=dark] .damage-flow.flow-process{background:#1e3a8a;color:#bfdbfe}
+html[data-theme=dark] .damage-flow.flow-sent{background:#14532d;color:#bbf7d0}
+html[data-theme=dark] .damage-flow.flow-returned{background:#134e4a;color:#99f6e4}
+html[data-theme=dark] .damage-flow.flow-wasted{background:#881337;color:#fecdd3}
+.damage-items-box{margin:18px 0;border:1px solid var(--line);border-radius:12px;padding:14px}
+.damage-items-box h3{margin:0 0 10px}
+.damage-items td small,.damage-flow-table td small,.damage-more-items{display:block;color:var(--muted);font-size:11px;margin-top:3px;overflow-wrap:anywhere}
+.damage-item-actions{white-space:normal}
+.damage-item-actions .btn{margin:2px 4px 2px 0;padding:7px 11px;font-size:12px}
+.damage-flow-history{margin-top:12px;font-size:12px}
+.damage-flow-history summary{cursor:pointer;font-weight:700}
+.damage-flow-history li{margin:6px 0;line-height:1.6}
+.damage-new-items td{font-size:13px}
+.damage-flow-metrics{grid-template-columns:repeat(auto-fit,minmax(min(100%,140px),1fr))}
+.damage-flow-page .damage-toolbar h3{margin:0}
+@media(max-width:650px){.damage-item-actions .btn{width:100%;margin:3px 0}}
+.tbl.damage-items{min-width:0;width:100%}
+.damage-items .damage-item-actions{margin-top:6px}
+.damage-items .support-status{white-space:normal;display:inline-block;line-height:1.4}
+.damage-items .damage-item-actions .btn{white-space:normal;max-width:100%}
+@media(max-width:650px){.tbl.damage-items td,.tbl.damage-items th{padding:8px 6px}}

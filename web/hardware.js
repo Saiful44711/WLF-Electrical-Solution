@@ -1402,7 +1402,22 @@ const WlfHardware = (() => {
       if (!state.picked) throw new Error('Select the component to demand.');
       return {catalogId: state.picked};
     }
-    return {html, bind, read};
+    /* v2.9.2: a demand can hold several items; the form lists the items already added */
+    function describe(form) {
+      if (state.manual) {
+        const f = Object.fromEntries(new FormData(form));
+        return [String(f.itemName || '').trim(), [f.itemCode, f.itemSpec].filter(Boolean).join(' · '), String(f.supplierName || '').trim()].filter(Boolean).join(' · ');
+      }
+      const r = CAT.rows.find(x => x.id === state.picked);
+      return r ? [label(r), r.spec, r.supplier].filter(Boolean).join(' · ') : '';
+    }
+    function clear(form) {
+      state.picked = '';
+      if (state.manual) for (const n of ['itemName', 'itemCode', 'itemSpec']) if (form.elements[n]) form.elements[n].value = '';
+      paint();
+    }
+    const chosen = form => state.manual ? !!String(form.elements.itemName?.value || '').trim() : !!state.picked;
+    return {html, bind, read, describe, clear, chosen};
   }
 
   /* ---------------------------------------------------------------- page wiring */

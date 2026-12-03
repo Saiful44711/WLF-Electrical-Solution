@@ -4,7 +4,7 @@ const WlfDataBackup=(()=>{
   const h=v=>esc(String(v==null?'':v));
   const OPTIONS=[
     ['Technical Support',/^public\.wlf_(requests|history|operations|records|forms)$|^wlf_private\.(support_form_updates|archived_operations|purge_log)$/],
-    ['Damage Demand and Supplier Claim',/^wlf_private\.damage_demands$/],
+    ['Damage Demand and Supplier Claim',/^wlf_private\.damage_(demands|items|item_events)$/],
     ['QMS lift records',/^wlf_private\.(qms_lifts|qms_components|hw_snap)$/],
     ['Hardware Database',/^wlf_private\.(hw_catalogue|hw_suggest)$/],
     ['Components Data',/^public\.wlf_components$|^wlf_private\.component_log$/],
@@ -62,7 +62,7 @@ const WlfDataBackup=(()=>{
       status('Hardware Database backup downloaded ('+data.rows.length+' rows).');
     }
     async function backupQms(){
-      const out={app:'WLF',kind:'qms',version:'2.9.1',exportedAt:new Date().toISOString(),rows:[]};
+      const out={app:'WLF',kind:'qms',version:'2.9.2',exportedAt:new Date().toISOString(),rows:[]};
       for(let offset=0;;){
         status('Preparing the QMS backup… '+out.rows.length+' lifts');
         const part=await call('adminExportData',{kind:'qms',offset,limit:100});

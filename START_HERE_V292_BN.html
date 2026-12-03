@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.9.2 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.9.1 → 2.9.2 · ৩ ডিসেম্বর ২০২৬</p>
+<h1>Damage Demand-এ একাধিক আইটেম, Send to Site / Receive at Factory, নতুন Damage Repair ও Damage Waste, Super Admin-এর Undo</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function, (৩) GitHub। তারপর Super Admin User Management-এ নতুন টিকগুলো দেবেন। শেষে System status কার্ডে তিনটাই 2.9.2 দেখাতে হবে।</p>
+</header>
+<section><h2>আগে একটা জরুরি কথা</h2>
+<div class="attention"><b>v2.9.1 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V292.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V291.sql first" লিখবে, কিছু নষ্ট হবে না। এটা বারবার চালালেও সমস্যা নেই।</div>
+<div class="note">পুরোনো সব Damage Demand থাকবে। প্রতিটি পুরোনো ডিমান্ড এক আইটেমের ডিমান্ড হয়ে যাবে: রিসিভ না হয়ে থাকলে <b>Pending</b>, রিসিভ হয়ে থাকলে <b>In Process</b>। সাপ্লায়ার ক্লেম আগের মতোই চলবে।</div>
+<div class="attention">আগে রিসিভ হওয়া পুরোনো ডিমান্ডগুলো এখন In Process দেখাবে, কারণ সেগুলো সাইটে গেছে কিনা তার কোনো রেকর্ড আগে রাখা হয়নি। যেগুলোর মাল আগেই সাইটে চলে গেছে, সেগুলো ডিমান্ড খুলে টিক দিয়ে একসাথে <b>Send to Site</b> করে দিন।</div>
+<div class="note">সফটওয়্যার লাইভ (৬১ জন ইউজার), তাই কম ব্যস্ত সময়ে করুন।</div></section>
+<section id="what"><h2>কী নতুন</h2><ol>
+<li><b>একাধিক আইটেম:</b> R&amp;I যখন Damage Demand রেইজ করবে, একটা আইটেম ও Quantity বেছে <b>+ Add this item and choose another</b> চাপবে। আইটেমটা নিচের তালিকায় চলে যাবে, তারপর পরের আইটেম বাছবে। শেষে <b>Submit demand</b> চাপলে সব আইটেম মিলে একটা ডিমান্ড হবে (সর্বোচ্চ ৩০টি)। তালিকা থেকে Remove করাও যায়। একটা আইটেম হলে আগের মতোই সরাসরি Submit করা যায়।</li>
+<li><b>ডিমান্ডের স্ট্যাটাস:</b> রিসিভের আগে Pending। রিসিভের পর <b>In Process</b>, যতক্ষণ না আইটেম সাইটে যায়। কিছু আইটেম গেলে <b>Partly sent</b>, সব গেলে <b>Sent to Site</b>, সব নষ্ট মাল ফেরত এলে <b>Returned to Factory</b>।</li>
+<li><b>Send to Site ও Receive at Factory:</b> ডিমান্ড খুললে প্রতিটি আইটেমের পাশে বাটন থাকবে। আলাদা করে চাপা যায়, আবার টিক দিয়ে একসাথেও করা যায়। Receive at Factory চাপলে নষ্ট আইটেমটি সরাসরি <b>Damage Repair</b>-এ Pending হিসেবে চলে যাবে।</li>
+<li><b>Damage Repair (নতুন মেনু, Damage Demand-এর নিচে):</b>
+<ul><li>Pending আইটেমে দুটি বাটন: <b>Repair Receive</b> (মেরামত হয়েছে) আর <b>Waste</b> (মেরামত হয়নি; দুবার চাপতে হয়)।</li>
+<li>Repaired হলে <b>Send to Warranty Store</b> চাপুন। এতে আইটেমটি পুনরায় ব্যবহারের জন্য Warranty Support Store-এ দেওয়া হয়েছে বলে রেকর্ড হবে।</li>
+<li>উপরে হিসাব: সাইটে গেছে, ফ্যাক্টরিতে এসেছে, রিপেয়ারের অপেক্ষায়, রিপেয়ার্ড, ওয়ারেন্টি স্টোরে দেওয়া, ওয়েস্টেজ (সব পিস হিসেবে)। নিচে কম্পোনেন্ট অনুযায়ী টেবিল।</li>
+<li>ফিল্টার: স্ট্যাটাস, টিম, কম্পোনেন্ট, সার্চ, তারিখ। ফিল্টার করা ডাটা Excel-এ ডাউনলোড করা যায়।</li></ul></li>
+<li><b>Damage Waste (নতুন মেনু):</b> ওয়েস্টেজ হওয়া আইটেমের তালিকা। এখানেও হিসাব, কম্পোনেন্ট টেবিল, ফিল্টার ও Excel আছে।</li>
+<li><b>Super Admin-এর Undo:</b> ভুল করে কোনো বাটন চাপা হলে Super Admin আইটেমের পাশে <b>Undo &lt;বাটনের নাম&gt;</b> দেখবেন (দুবার চাপতে হয়)। প্রতিবার আইটেম এক ধাপ পেছনে যায়। রিসিভও Undo করা যায় (<b>Undo Receive demand</b>), তবে শুধু যখন কোনো আইটেম এখনো সাইটে পাঠানো হয়নি। প্রতিটি ধাপ ও প্রতিটি Undo কে, কখন করেছে তা ডিমান্ডের <b>Item history</b>-তে থাকে। কিছু মুছে যায় না।</li>
+<li><b>Damage Demand Dashboard:</b> Damaged units ও কম্পোনেন্ট চার্টে এখন ডিমান্ডের সব আইটেম গোনা হয়। Excel-এ নতুন দুটি কলাম আছে: "Flow status" ও "All items"।</li>
+<li><b>দুটি পুরোনো সমস্যা ঠিক করা হয়েছে:</b>
+<ul><li>Super Admin-এর <b>Delete damage demand</b> বাটন অ্যাপে "Unsupported action" দেখাত। এখন কাজ করবে।</li>
+<li>ডিলিট করা Damage Demand Recycle bin থেকে Restore করা যেত না। এখন আইটেমসহ Restore হবে।</li></ul></li>
+</ol></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol>
+<li>Supabase Dashboard খুলুন → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>এই প্যাকেজের <code>supabase/UPDATE_V292.sql</code> ফাইলটি পুরোটা কপি করে পেস্ট করুন।</li>
+<li><b>Run</b> চাপুন। শেষে একটা সারি আসবে, যেখানে <code>v292_ready</code>, <code>items_ready</code>, <code>ticks_ready</code> তিনটাই <b>true</b> থাকবে।</li>
+</ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol>
+<li>Supabase Dashboard → <b>Edge Functions</b> → <code>wlf-maintenance</code> → <b>Edit / Deploy</b>।</li>
+<li>এই প্যাকেজের <code>supabase/functions/wlf-maintenance/index.ts</code> ফাইলের পুরো কোড পেস্ট করে Deploy করুন। শুধু ভার্সন নম্বর বদলেছে।</li>
+<li><b>Verify JWT</b> বন্ধ (Off) রাখুন, আগের মতোই।</li>
+</ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol>
+<li>GitHub-এ রিপোজিটরি খুলুন → <b>Add file → Upload files</b>।</li>
+<li><code>WLF-GitHub-v2.9.2-UPLOAD.zip</code> খুলে ভেতরের ফোল্ডার ও ফাইলগুলো ড্র্যাগ করে আপলোড করুন। নতুন ফাইল <code>web/damage-flow.js</code> ও <code>dist/damage-flow.js</code>-ও এর মধ্যে আছে।</li>
+<li><b>Commit changes</b> চাপুন। GitHub Actions সবুজ হওয়া পর্যন্ত অপেক্ষা করুন।</li>
+</ol>
+<h3>ধাপ ৪: Super Admin টিক দিন</h3>
+<ol>
+<li>Super Admin হিসেবে লগইন → <b>User Management</b> → ইউজার বাছুন → Access।</li>
+<li><b>Damage Demand</b> গ্রুপে নতুন টিক: <b>Send to Site</b>, <b>Receive at Factory</b>।</li>
+<li><b>Damage Repair</b> গ্রুপ: <b>see the list and dashboard</b>, <b>Repair Receive</b>, <b>Send to Warranty Store</b>, <b>Waste</b>।</li>
+<li><b>Damage Waste</b> গ্রুপ: <b>see the list and dashboard</b>।</li>
+<li>যাকে যা দরকার শুধু সেটাই দিন। Repair Receive, Warranty Store বা Waste-এর যেকোনো টিক থাকলে Damage Repair মেনু নিজেই দেখাবে। Undo শুধু Super Admin পাবেন।</li>
+<li>Send to Site / Receive at Factory বাটন ডিমান্ডের ভেতরে থাকে। তাই সেই ইউজারের Damage Demand দেখার টিকও (Demand / View demand queue) থাকতে হবে।</li>
+</ol>
+<h3>ধাপ ৫: যাচাই</h3>
+<ol>
+<li>System status কার্ডে App, Database ও Edge Function তিনটাই 2.9.2 দেখাতে হবে।</li>
+<li>একটা টেস্ট ডিমান্ডে দুটি আইটেম দিয়ে দেখুন। তারপর Receive → Send to Site → Receive at Factory করুন। আইটেম Damage Repair-এ চলে আসবে।</li>
+<li>দরকার হলে টেস্ট ডিমান্ডটি Super Admin <b>Delete damage demand</b> দিয়ে মুছে দিন।</li>
+</ol></section>
+<section id="verified"><h2>যা যাচাই করা হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b> ২৮৮টি ইউনিট টেস্ট সব পাস করেছে। এর মধ্যে নতুন ৬টি টেস্ট দেখে: একাধিক আইটেম, ভুল আইটেম থাকলে পুরো ডিমান্ড বাতিল, প্রতিটি ধাপ ও টিক, Undo, Recycle bin Restore আর Dashboard-এর হিসাব। পুরো ব্রাউজার টেস্টও চালানো হয়েছে: R&amp;I দুটি আইটেম দিয়ে ডিমান্ড দিল, তারপর Super Admin Receive → একসাথে Send to Site → Receive at Factory → Undo → Damage Repair-এ Repair Receive → Warranty Store → Waste → Damage Waste করলেন, Excel ডাউনলোড হলো। টিক ছাড়া মেনু লুকানো থাকে কিনা সেটাও দেখা হয়েছে। মোবাইল (390px) ও ডার্ক মোডের স্ক্রিনশট দেখা হয়েছে।</div>
+<div class="attention"><b>যাচাই হয়নি (আপনার Supabase/GitHub-এ দেখতে হবে):</b>
+<ul><li>আসল Supabase-এ <code>UPDATE_V292.sql</code> চালানো (শুধু লোকাল PostgreSQL-এ পরীক্ষা হয়েছে)।</li>
+<li>আসল ডাটার পুরোনো ডিমান্ডগুলো নতুন তালিকায় কেমন দেখায়।</li>
+<li>পুশ নোটিফিকেশন: নতুন ধাপগুলোর জন্য কোনো নোটিফিকেশন যোগ করা হয়নি।</li>
+<li>মাসিক Excel ব্যাকআপে (Google Drive) Damage Demand-এর পুরোনো শিটটাই যায়, নতুন আইটেম তালিকা সেখানে যোগ করা হয়নি। সম্পূর্ণ ডাটাবেস ব্যাকআপ (backup-kit) নতুন টেবিলসহ নেয়।</li></ul></div>
+</section>
+<footer class="small">Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

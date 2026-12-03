@@ -32,6 +32,8 @@ const WlfDamage = (() => {
     ['Request submitted by', d => d.requesterName],
     ['Confirmation by', d => d.confirmedBy],
     ['Demand status', d => d.status],
+    ['Flow status', d => d.flow || d.status],
+    ['All items (item × quantity · status)', d => (d.items || []).map(i => `${i.itemName} × ${i.quantity} · ${stageText(i.stage)}`).join('; ')],
     ['Demand submitted (Dhaka)', d => time(d.createdAt)],
     ['Received by', d => d.receivedBy],
     ['Received at (Dhaka)', d => time(d.receivedAt)],
@@ -46,6 +48,22 @@ const WlfDamage = (() => {
     if (account !== SESSION) throw Error('Session changed.');
     return result;
   }
+
+  /* v2.9.2: item stages and the demand flow status */
+  const stageNames = {'Demand': 'Pending', 'In Process': 'In Process', 'Sent to Site': 'Sent to Site', 'Repair Pending': 'At factory · Damage Repair (Pending)',
+    'Repaired': 'Repaired', 'In Warranty Store': 'In Warranty Store', 'Wasted': 'Wasted'};
+  const stageText = stage => stageNames[stage] || stage || '';
+  const flowTone = {'Pending': 'pending', 'In Process': 'process', 'Partly sent': 'process', 'Sent to Site': 'sent', 'Returned to Factory': 'returned'};
+  function flowBadge(flow) {
+    return `<span class="support-status damage-flow flow-${flowTone[flow] || 'pending'}">${h(flow)}</span>`;
+  }
+  function stageBadge(stage) {
+    const tone = {'Demand': 'pending', 'In Process': 'process', 'Sent to Site': 'sent', 'Repair Pending': 'returned', 'Repaired': 'sent', 'In Warranty Store': 'sent', 'Wasted': 'wasted'}[stage] || 'pending';
+    return `<span class="support-status damage-flow flow-${tone}">${h(stageText(stage))}</span>`;
+  }
+  const itemSteps = i => [i.sentAt && `Sent to Site ${time(i.sentAt)} · ${i.sentBy}`, i.factoryAt && `Received at Factory ${time(i.factoryAt)} · ${i.factoryBy}`,
+    i.repairedAt && `Repaired ${time(i.repairedAt)} · ${i.repairedBy}`, i.storeAt && `Warranty Store ${time(i.storeAt)} · ${i.storeBy}`,
+    i.wastedAt && `Wasted ${time(i.wastedAt)} · ${i.wastedBy}`].filter(Boolean);
 
   function statusBadge(status) {
     const style = status === 'Received' ? 'received' : 'pending';
@@ -125,7 +143,9 @@ const WlfDamage = (() => {
         <form id="damageCreateForm">
           <label>Confirmation by<input name="confirmedBy" value="${h(SESSION.name)}" readonly></label>
           ${picker.html}
-          <label>Item Quantity *<input name="quantity" type="number" inputmode="numeric" min="1" max="999999" step="1" required></label>
+          <label>Item Quantity *<input name="quantity" type="number" inputmode="numeric" min="1" max="999999" step="1"></label>
+          <div class="engineering-actions"><button type="button" class="btn ghost" id="damageAddItem">+ Add this item and choose another</button></div>
+          <div id="damageItemList" aria-live="polite"></div>
           <p role="status" aria-live="polite"></p>
           <div class="engineering-actions">
             <button type="submit" class="btn">Submit demand</button>
@@ -139,6 +159,31 @@ const WlfDamage = (() => {
       const message = form.querySelector('[role=status]');
       let operation;
       let lastPayload;
+      const items = [];
+      const takeCurrent = () => {
+        const q = form.elements.quantity;
+        if (!/^[0-9]{1,6}$/.test(q.value.trim()) || Number(q.value) < 1) { q.focus(); throw new Error('Enter the item quantity (a whole number from 1).'); }
+        const chosen = picker.read(form);
+        return {payload: chosen, label: picker.describe(form), quantity: q.value.trim()};
+      };
+      const paintItems = () => {
+        const box = el('damageItemList');
+        box.innerHTML = items.length ? `<p class="note"><b>Items in this demand: ${items.length}</b>. Choose another item above and press Add, or press Submit demand. An item still chosen above is added when you submit.</p>
+          <div class="tbl-wrap"><table class="tbl damage-new-items"><thead><tr><th scope="col">#</th><th scope="col">Item</th><th scope="col">Qty</th><th scope="col"></th></tr></thead>
+          <tbody>${items.map((it, i) => `<tr><td>${i + 1}</td><td>${h(it.label)}</td><td>${h(it.quantity)}</td>
+            <td><button type="button" class="btn ghost" data-remove-item="${i}" aria-label="Remove item ${i + 1}">Remove</button></td></tr>`).join('')}</tbody></table></div>` : '';
+        box.querySelectorAll('[data-remove-item]').forEach(b => b.onclick = () => { items.splice(Number(b.dataset.removeItem), 1); paintItems(); });
+      };
+      el('damageAddItem').onclick = () => {
+        try {
+          if (items.length >= 30) throw new Error('A demand can have up to 30 items.');
+          items.push(takeCurrent());
+          picker.clear(form);
+          form.elements.quantity.value = '';
+          message.textContent = `Item ${items.length} added. Choose the next item, or press Submit demand.`;
+          paintItems();
+        } catch (err) { message.textContent = err.message; }
+      };
 
       function cancelDemand() {
         const currentHardware = el('supportHardware');
@@ -170,11 +215,15 @@ const WlfDamage = (() => {
           message.textContent = 'Enter a valid Duration (Min) on the support request.';
           return;
         }
-        const {quantity} = Object.fromEntries(new FormData(form));
-        let chosen;
-        try { chosen = picker.read(form); } catch (err) { message.textContent = err.message; return; }
-        const payload = {id: ticket.id, revision: ticket.revision, ...chosen,
-          quantity, durationMinutes: duration.value, solutionStatement: solution};
+        const list = [...items];
+        if (!list.length || picker.chosen(form) || form.elements.quantity.value.trim()) {
+          try { list.push(takeCurrent()); } catch (err) { message.textContent = err.message; return; }
+        }
+        if (list.length > 30) { message.textContent = 'A demand can have up to 30 items.'; return; }
+        const [first, ...rest] = list;
+        const payload = {id: ticket.id, revision: ticket.revision, ...first.payload, quantity: first.quantity,
+          extraItems: rest.map(x => ({...x.payload, quantity: x.quantity})),
+          durationMinutes: duration.value, solutionStatement: solution};
         const signature = JSON.stringify(payload);
         if (signature !== lastPayload) {
           operation = crypto.randomUUID();
@@ -218,8 +267,8 @@ const WlfDamage = (() => {
           <small>${h(d.requestReference)}</small></td>
         <td>${h(teamName(d.category))}</td><td>${h(d.project || 'Not recorded')}<small>${h(d.lift)}</small></td>
         ${queue ? '' : `<td>${h(d.controllers.join(', ') || 'Not recorded')}</td><td>${h(d.problemCategories.join(', ') || 'Not recorded')}</td>`}
-        <td>${h(d.itemName)}<small>${h([d.itemCode, d.itemSpec, d.itemPrice == null ? '' : '৳ ' + priceText(d.itemPrice)].filter(Boolean).join(' · '))}</small></td>
-        <td>${h(d.quantity)}</td><td>${statusBadge(d.status)}${d.supplierConfirmed ? '<small class="supplier-tag">Supplier Confirmed</small>' : d.supplierClaim ? '<small class="supplier-tag">Supplier Claim</small>' : ''}</td><td>${h(time(d.createdAt))}</td>
+        <td>${h(d.itemName)}<small>${h([d.itemCode, d.itemSpec, d.itemPrice == null ? '' : '৳ ' + priceText(d.itemPrice)].filter(Boolean).join(' · '))}</small>${(d.items || []).length > 1 ? `<small class="damage-more-items">+ ${d.items.length - 1} more item(s): ${h(d.items.slice(1).map(i => i.itemName).join(', '))}</small>` : ''}</td>
+        <td>${h((d.items || []).length > 1 ? d.items.reduce((a, i) => a + Number(i.quantity || 0), 0) : d.quantity)}</td><td>${d.flow ? flowBadge(d.flow) : statusBadge(d.status)}${d.supplierConfirmed ? '<small class="supplier-tag">Supplier Confirmed</small>' : d.supplierClaim ? '<small class="supplier-tag">Supplier Claim</small>' : ''}</td><td>${h(time(d.createdAt))}</td>
       </tr>`).join('')}</tbody>
     </table></div>`;
   }
@@ -488,17 +537,91 @@ const WlfDamage = (() => {
     node.querySelectorAll('[data-sup-undo-received]').forEach(b => arm(b, () => run('undoSupplierReceive', {id: d.id}, 'Received was undone. The item is Pending again.', all())));
   }
 
+  /* v2.9.2: the items of a demand, each with its own step buttons; the Super Admin can undo one step at a time */
+  function itemsBlock(d) {
+    const items = d.items || [];
+    if (!items.length) return '';
+    const root = SESSION?.role === 'Super Admin';
+    const received = d.status === 'Received';
+    const can = {send: AccessCore.damageFlow(SESSION, 'send'), factory: AccessCore.damageFlow(SESSION, 'factory')};
+    const step = i => !received || !i.id ? '' : i.stage === 'In Process' && can.send ? 'send' : i.stage === 'Sent to Site' && can.factory ? 'factory' : '';
+    const any = items.some(step);
+    return `<section class="damage-items-box" aria-labelledby="damageItemsTitle"><h3 id="damageItemsTitle">Items (${items.length})</h3>
+      ${!received ? '<p class="note">Receive the demand first. Then each item can be sent to site.</p>' : ''}
+      <div class="tbl-wrap"><table class="tbl damage-items"><thead><tr>${any ? '<th scope="col"><span class="sr-only">Select</span></th>' : ''}<th scope="col">#</th><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Status</th></tr></thead>
+      <tbody>${items.map(i => {
+        const s = step(i);
+        return `<tr>${any ? `<td>${s ? `<input type="checkbox" data-item-pick="${h(i.id)}" data-stage="${h(i.stage)}" aria-label="Select item ${h(i.position)}">` : ''}</td>` : ''}
+          <td>${h(i.position)}</td>
+          <td data-label="Item">${h(i.itemName)}<small>${h([i.itemCode, i.itemSpec, i.supplier, i.itemPrice == null ? '' : '৳ ' + priceText(i.itemPrice)].filter(Boolean).join(' · '))}</small></td>
+          <td data-label="Qty">${h(i.quantity)}</td>
+          <td data-label="Status">${stageBadge(i.stage)}${itemSteps(i).map(x => `<small>${h(x)}</small>`).join('')}
+          <div class="damage-item-actions">${s === 'send' ? `<button type="button" class="btn" data-item-step="send" data-item="${h(i.id)}">Send to Site</button>` : ''}
+            ${s === 'factory' ? `<button type="button" class="btn" data-item-step="factory" data-item="${h(i.id)}">Receive at Factory</button>` : ''}
+            ${root && i.id && i.lastStep ? `<button type="button" class="btn ghost-danger" data-item-undo="${h(i.id)}" title="${h(i.lastStep.label)} · ${h(i.lastStep.by)} · ${h(time(i.lastStep.at))}">Undo ${h(i.lastStep.label)}</button>` : ''}</div></td></tr>`;
+      }).join('')}</tbody></table></div>
+      <div class="engineering-actions" id="damageItemBulk"></div>
+      ${(d.flowHistory || []).length ? `<details class="damage-flow-history"><summary>Item history (${d.flowHistory.length})</summary><ul>${d.flowHistory.map(e =>
+        `<li><b>${h(e.label)}</b> · item ${h(e.position)} ${h(e.item)} · ${h(stageText(e.from))} → ${h(stageText(e.to))} · ${h(e.by)} · ${h(time(e.at))}${e.undoneAt ? ` <small>(undone by ${h(e.undoneBy)} · ${h(time(e.undoneAt))})</small>` : ''}</li>`).join('')}</ul></details>` : ''}
+    </section>`;
+  }
+
+  function bindItems(node, d) {
+    const status = () => el('damageDetailStatus');
+    const after = (saved, message) => {
+      if (node.open && saved) renderDetail(saved, message);
+      if (visible() && state) load();
+      if (typeof WlfDamageFlow !== 'undefined') WlfDamageFlow.refresh();
+    };
+    const go = async (buttons, action, payload, message) => {
+      buttons.forEach(b => b.disabled = true);
+      status().textContent = 'Saving…';
+      try {
+        const res = await call(action, payload);
+        after(res.demands ? res.demands[0] : res, typeof message === 'function' ? message(res) : message);
+      } catch (err) {
+        if (node.contains(status())) status().textContent = cleanError(err);
+        buttons.forEach(b => b.disabled = false);
+      }
+    };
+    const label = {send: 'Send to Site', factory: 'Receive at Factory'};
+    const done = {send: n => `${n} item(s) marked Sent to Site.`, factory: n => `${n} item(s) received at factory. They are now Pending in Damage Repair.`};
+    node.querySelectorAll('[data-item-step]').forEach(b => b.onclick = () =>
+      go([b], 'damageItemStep', {action: b.dataset.itemStep, ids: [b.dataset.item]}, done[b.dataset.itemStep](1)));
+    const arm = (b, fn) => b.onclick = () => {
+      if (b.dataset.armed !== '1') { b.dataset.armed = '1'; b.textContent = 'Click again to confirm: ' + b.textContent; return; }
+      fn();
+    };
+    node.querySelectorAll('[data-item-undo]').forEach(b => arm(b, () =>
+      go([b], 'undoDamageItem', {id: b.dataset.itemUndo}, res => `Undone: ${res.undone}. The item is back to ${stageText(res.stage)}.`)));
+    const undoReceive = el('damageUndoReceive');
+    if (undoReceive) arm(undoReceive, () => go([undoReceive], 'undoDamageReceive', {id: d.id}, 'Receive was undone. The demand is Pending again.'));
+    const bulk = el('damageItemBulk');
+    const picks = () => Array.from(node.querySelectorAll('[data-item-pick]:checked'));
+    node.querySelectorAll('[data-item-pick]').forEach(c => c.onchange = () => {
+      const chosen = picks();
+      const stages = new Set(chosen.map(x => x.dataset.stage));
+      if (!chosen.length) { bulk.innerHTML = ''; return; }
+      if (stages.size > 1) { bulk.innerHTML = '<p class="note">Select items with the same status to move them together.</p>'; return; }
+      const action = stages.has('In Process') ? 'send' : 'factory';
+      bulk.innerHTML = `<button type="button" class="btn" id="damageBulkStep">${label[action]} · selected (${chosen.length})</button>`;
+      const b = el('damageBulkStep');
+      b.onclick = () => go([b], 'damageItemStep', {action, ids: chosen.map(x => x.dataset.itemPick)}, done[action](chosen.length));
+    });
+  }
+
   function renderDetail(d, message = '') {
     const node = dialog('Damage Demand ' + d.reference, `
-      <div class="damage-detail-header">${statusBadge(d.status)}<span>${h(teamName(d.category))}</span></div>
+      <div class="damage-detail-header">${d.flow ? flowBadge(d.flow) : statusBadge(d.status)}<span>${h(teamName(d.category))}</span></div>
       ${detailValues([
         ['Support request ID', d.requestReference], ['Request submitted by', d.requesterName],
         ['Requested at (Dhaka)', time(d.requestedAt)], ['Demand submitted (Dhaka)', time(d.createdAt)],
         ['Confirmation by', d.confirmedBy], ['Duration (Min)', d.durationMinutes],
-        ['Item name', d.itemName], ['Item code', d.itemCode],
-        ['Item Model/Spec', d.itemSpec], ['Item price (৳)', d.itemPrice == null ? 'Not in the Hardware Database' : priceText(d.itemPrice)], ['Item Quantity', d.quantity],
+        ...(d.items ? [] : [['Item name', d.itemName], ['Item code', d.itemCode],
+          ['Item Model/Spec', d.itemSpec], ['Item price (৳)', d.itemPrice == null ? 'Not in the Hardware Database' : priceText(d.itemPrice)], ['Item Quantity', d.quantity]]),
         ...(d.receivedAt ? [['Received by', d.receivedBy], ['Received at (Dhaka)', time(d.receivedAt)]] : []), ...(d.receivedComment ? [['Received comment', d.receivedComment]] : [])
       ])}
+      ${itemsBlock(d)}
       <h3>Solution statement</h3><p class="damage-solution">${h(d.solutionStatement)}</p>
       <details class="support-form-values"><summary>Submitted support form details</summary>
         ${detailValues((d.supportForm?.fields || []).map(field => [field.label, d.supportValues?.[field.id]]))}
@@ -507,6 +630,7 @@ const WlfDamage = (() => {
       <p id="damageDetailStatus" role="status" aria-live="polite">${h(message)}</p>
       <div class="engineering-actions">
         ${d.status === 'Pending' && visible() && state?.pane === 'demand' && AccessCore.damageAccess(SESSION, 'receive', d.category) ? '<label class="damage-receive-comment">Comment (optional)<textarea id="damageReceiveComment" rows="2" maxlength="500"></textarea></label><button type="button" class="btn" id="damageReceive">Receive demand</button>' : ''}
+        ${SESSION && SESSION.role === 'Super Admin' && d.status === 'Received' && (d.items || []).every(i => i.stage === 'In Process') ? '<button type="button" class="btn ghost-danger" id="damageUndoReceive">Undo Receive demand</button>' : ''}
         ${SESSION && SESSION.role === 'Super Admin' ? '<button type="button" class="btn ghost" id="damageDelete">Delete damage demand</button>' : ''}
         <button type="button" class="btn ghost" data-damage-close>Close</button>
       </div>`);
@@ -528,6 +652,7 @@ const WlfDamage = (() => {
       }
     };
     bindSupplier(node, d);
+    bindItems(node, d);
     const receive = el('damageReceive');
     if (!receive) return;
     receive.onclick = async () => {
@@ -548,14 +673,16 @@ const WlfDamage = (() => {
     };
   }
 
-  async function openDetail(id) {
+  async function openDetail(id, anywhere = false, onError) {
     const run = ++detailRun;
     const message = el('damageStatus');
     try {
       const d = await call('getDamageDemand', {id});
-      if (run === detailRun && visible()) renderDetail(d);
+      if (run === detailRun && (anywhere || visible())) renderDetail(d);
     } catch (err) {
-      if (run === detailRun && message.isConnected) message.textContent = cleanError(err);
+      if (run !== detailRun) return;
+      if (onError) onError(cleanError(err));
+      else if (message?.isConnected) message.textContent = cleanError(err);
     }
   }
 
@@ -608,5 +735,5 @@ const WlfDamage = (() => {
   window.addEventListener('wlf-logout', reset);
   window.addEventListener('wlf-ready', reset);
   const showDetail = d => renderDetail(d);
-  return {open, showDetail, supportSummary, supportInputs, readReview, bindSupport};
+  return {open, showDetail, openDetail: (id, onError) => openDetail(id, true, onError), supportSummary, supportInputs, readReview, bindSupport, stageText, stageBadge, itemSteps};
 })();
