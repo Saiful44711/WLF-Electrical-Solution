@@ -1,6 +1,6 @@
-/* WLF v2.9.2: Damage Repair and Damage Waste.
+/* WLF v2.9.2/2.9.3: Damage Repair and Damage Waste.
    A damaged item that comes back from site ("Receive at Factory") waits in Damage Repair as Pending.
-   Repair Receive -> Repaired -> Send to Warranty Store (given for reuse), or Waste -> Damage Waste.
+   Repair Done -> Repaired -> Send to Warranty Store (given for reuse), or Waste -> Damage Waste -> Waste Done.
    Every button has its own tick set by the Super Admin; only the Super Admin can undo a step. */
 const WlfDamageFlow = (() => {
   'use strict';
@@ -12,7 +12,7 @@ const WlfDamageFlow = (() => {
   const PAGE = {
     'damage-repair': {view: 'repair', title: 'Damage Repair', statuses: [['Repair Pending', 'Pending'], ['Repaired', 'Repaired'], ['In Warranty Store', 'In Warranty Store']],
       basis: 'Dates use the day the item was received at factory.'},
-    'damage-waste': {view: 'waste', title: 'Damage Waste', statuses: [], basis: 'Dates use the day the item was marked Waste.'}
+    'damage-waste': {view: 'waste', title: 'Damage Waste', statuses: [['Wasted', 'Waste pending'], ['Waste Done', 'Waste done']], basis: 'Dates use the day the item was marked Waste.'}
   };
   let tab = '', state = null;
 
@@ -28,11 +28,13 @@ const WlfDamageFlow = (() => {
   const steps = i => (typeof WlfDamage !== 'undefined' ? WlfDamage.itemSteps(i) : []);
   const option = (value, text, current) => `<option value="${h(value)}" ${value === current ? 'selected' : ''}>${h(text)}</option>`;
 
-  function tiles(page, s) {
+  function tiles(page, s, warrantyUnits) {
     const list = page.view === 'repair'
       ? [['Sent to site (pcs)', s.sent], ['Received at factory (pcs)', s.received], ['Pending repair (pcs)', s.pending],
          ['Repaired (pcs)', s.repaired], ['Given to warranty store (pcs)', s.store], ['Wasted (pcs)', s.wasted]]
-      : [['Wasted (pcs)', s.wasted], ['Demands with waste', s.wastedDemands], ['Received at factory (pcs)', s.received], ['Repaired (pcs)', s.repaired]];
+      : [['Wasted (pcs)', s.wasted], ['Waste pending (pcs)', s.wastePending], ['Waste done (pcs)', s.wasteDone], ['Demands with waste', s.wastedDemands]];
+    const w = warrantyUnits;
+    if (w) list.push(['Warranty period (pcs)', w.warranty], ['Non-warranty (pcs)', w.nonWarranty], ['Warranty not specified (pcs)', w.notSpecified]);
     return `<section class="damage-metrics damage-flow-metrics" aria-label="${h(page.title)} totals">${list.map(([label, value]) =>
       `<div class="damage-metric"><span>${h(label)}</span><b>${h(value ?? 0)}</b></div>`).join('')}</section>`;
   }
@@ -49,13 +51,14 @@ const WlfDamageFlow = (() => {
 
   function actionsFor(i, can) {
     const out = [];
-    if (i.stage === 'Repair Pending' && can.repair) out.push(`<button type="button" class="btn" data-flow-step="repair" data-item="${h(i.id)}">Repair Receive</button>`);
+    if (i.stage === 'Repair Pending' && can.repair) out.push(`<button type="button" class="btn" data-flow-step="repair" data-item="${h(i.id)}">Repair Done</button>`);
     if (i.stage === 'Repair Pending' && can.waste) out.push(`<button type="button" class="btn ghost-danger" data-flow-step="waste" data-item="${h(i.id)}">Waste</button>`);
+    if (i.stage === 'Wasted' && can.wastedone) out.push(`<button type="button" class="btn" data-flow-step="wastedone" data-item="${h(i.id)}">Waste Done</button>`);
     if (i.stage === 'Repaired' && can.store) out.push(`<button type="button" class="btn" data-flow-step="store" data-item="${h(i.id)}">Send to Warranty Store</button>`);
     if (can.undo && i.lastStep) out.push(`<button type="button" class="btn ghost-danger" data-flow-undo="${h(i.id)}" title="${h(i.lastStep.label)} · ${h(i.lastStep.by)} · ${h(time(i.lastStep.at))}">Undo ${h(i.lastStep.label)}</button>`);
     return out.join(' ');
   }
-  const pickable = (i, can) => (i.stage === 'Repair Pending' && (can.repair || can.waste)) || (i.stage === 'Repaired' && can.store);
+  const pickable = (i, can) => (i.stage === 'Repair Pending' && (can.repair || can.waste)) || (i.stage === 'Repaired' && can.store) || (i.stage === 'Wasted' && can.wastedone);
 
   function render(message = '') {
     const root = el('tab-' + tab);
@@ -72,6 +75,7 @@ const WlfDamageFlow = (() => {
         <form id="flowFilters"><div class="damage-filter-fields">
           ${page.statuses.length ? `<label>Status<select name="status">${option('', 'All statuses', f.status || '')}${page.statuses.map(([v, t]) => option(v, t, f.status || '')).join('')}</select></label>` : ''}
           <label>Support team<select name="category">${option('', 'All teams', f.category || '')}${teams.map(t => option(t, teamName(t), f.category || '')).join('')}</select></label>
+          <label>Warranty status<select name="warranty">${option('', 'All', f.warranty || '')}${option('warranty', 'Warranty', f.warranty || '')}${option('non', 'Non-warranty', f.warranty || '')}${option('missing', 'Not specified', f.warranty || '')}</select></label>
           <label>Component<select name="component">${option('', 'All components', f.component || '')}${(d?.componentOptions || []).map(c => option(c, c, f.component || '')).join('')}</select></label>
           <label>Search<input name="query" maxlength="200" value="${h(f.query || '')}" placeholder="Demand ID, project, lift, item"></label>
           <label>From date (Dhaka)<input type="date" name="from" value="${h(f.from || '')}"></label>
@@ -81,7 +85,7 @@ const WlfDamageFlow = (() => {
         <p class="note">${h(page.basis)} The totals count pieces (item quantity).</p>
         <p id="flowStatus" role="status" aria-live="polite">${h(message)}</p>
       </section>
-      ${d ? tiles(page, d.stats) : ''}
+      ${d ? tiles(page, d.stats, d.warrantyUnits) : ''}
       ${d ? `<section class="card damage-results" id="flowResults">
         <div class="review-heading"><h3 tabindex="-1">${h(page.view === 'repair' ? 'Items at factory' : 'Wasted items')}</h3><span class="note">${h(d.total)} item(s) · ${h(d.units)} pcs · showing ${h(d.rows.length)}</span></div>
         <div class="engineering-actions" id="flowBulk"></div>
@@ -90,7 +94,7 @@ const WlfDamageFlow = (() => {
           <tbody>${d.rows.map(i => `<tr>
             ${anyPick ? `<td>${pickable(i, can) ? `<input type="checkbox" data-flow-pick="${h(i.id)}" data-stage="${h(i.stage)}" aria-label="Select ${h(i.itemName)}">` : ''}</td>` : ''}
             <td data-label="Demand">${openDemand ? `<button type="button" class="btn ghost damage-link" data-flow-open="${h(i.demandId)}">${h(i.reference)}</button>` : `<b>${h(i.reference)}</b>`}<small>${h(i.requestReference)}</small></td>
-            <td data-label="Team">${h(teamName(i.category))}<small>${h(i.project || '')} · ${h(i.lift || '')}</small></td>
+            <td data-label="Team">${h(teamName(i.category))}<small>${h(i.project || '')} · ${h(i.lift || '')}</small><small>${h(i.warranty || 'Warranty not specified')}</small></td>
             <td data-label="Item">${h(i.itemName)}<small>${h([i.itemCode, i.itemSpec, i.supplier].filter(Boolean).join(' · '))}</small></td>
             <td data-label="Qty">${h(i.quantity)}</td>
             <td data-label="Status">${badge(i.stage)}${steps(i).map(x => `<small>${h(x)}</small>`).join('')}</td>
@@ -121,7 +125,7 @@ const WlfDamageFlow = (() => {
     if (el('flowNext')) el('flowNext').onclick = () => { state.cursors.push(state.data.nextCursor); load(); };
     root.querySelectorAll('[data-flow-open]').forEach(b => b.onclick = () =>
       WlfDamage.openDetail(b.dataset.flowOpen, message => { el('flowStatus').textContent = message; }));
-    const done = {repair: n => `${n} item(s) marked Repaired.`, store: n => `${n} item(s) given to the Warranty Support Store.`, waste: n => `${n} item(s) moved to Damage Waste.`};
+    const done = {repair: n => `${n} item(s) marked Repair Done.`, wastedone: n => `${n} item(s) marked Waste Done.`, store: n => `${n} item(s) given to the Warranty Support Store.`, waste: n => `${n} item(s) moved to Damage Waste.`};
     const step = async (buttons, action, ids) => {
       buttons.forEach(b => b.disabled = true);
       el('flowStatus').textContent = 'Saving…';
@@ -150,7 +154,8 @@ const WlfDamageFlow = (() => {
       if (stages.size > 1) { bulk.innerHTML = '<p class="note">Select items with the same status to move them together.</p>'; return; }
       const ids = chosen.map(x => x.dataset.flowPick);
       const buttons = stages.has('Repair Pending')
-        ? [can.repair && ['repair', 'Repair Receive'], can.waste && ['waste', 'Waste']].filter(Boolean)
+        ? [can.repair && ['repair', 'Repair Done'], can.waste && ['waste', 'Waste']].filter(Boolean)
+        : stages.has('Wasted') ? [can.wastedone && ['wastedone', 'Waste Done']].filter(Boolean)
         : [can.store && ['store', 'Send to Warranty Store']].filter(Boolean);
       bulk.innerHTML = buttons.map(([a, t]) => `<button type="button" class="btn ${a === 'waste' ? 'ghost-danger' : ''}" data-flow-bulk="${a}">${t} · selected (${ids.length})</button>`).join(' ');
       bulk.querySelectorAll('[data-flow-bulk]').forEach(b => {
@@ -168,6 +173,7 @@ const WlfDamageFlow = (() => {
       if (state !== target || run !== target.run) return;
       target.data = data;
       render(message);
+      if (message && typeof WlfAdmin !== 'undefined') WlfAdmin.refreshBadges(true);
     } catch (err) {
       if (state !== target || run !== target.run) return;
       if (!target.data) { const root = el('tab-' + tab); if (root) root.innerHTML = `<section class="card"><p role="alert">${h(cleanError(err))}</p></section>`; }
@@ -185,15 +191,19 @@ const WlfDamageFlow = (() => {
       const r = await call('getDamageFlowReport', {...state.filters, view: page.view});
       const cols = [['Demand ID', i => i.reference], ['Support request ID', i => i.requestReference], ['Support team', i => teamName(i.category)],
         ['Project name', i => i.project], ['Lift ID', i => i.lift], ['Item name', i => i.itemName], ['Item code', i => i.itemCode], ['Item model/spec', i => i.itemSpec],
-        ['Supplier', i => i.supplier], ['Item price (BDT)', i => i.itemPrice == null ? '' : i.itemPrice], ['Quantity', i => i.quantity], ['Status', i => stageText(i.stage)],
+        ['Warranty status', i => i.warranty || 'Not specified'], ['Supplier', i => i.supplier], ['Item price (BDT)', i => i.itemPrice == null ? '' : i.itemPrice], ['Quantity', i => i.quantity], ['Status', i => stageText(i.stage)],
         ['Sent to Site (Dhaka)', i => time(i.sentAt)], ['Sent by', i => i.sentBy || ''], ['Received at Factory (Dhaka)', i => time(i.factoryAt)], ['Received by', i => i.factoryBy || ''],
         ['Repaired (Dhaka)', i => time(i.repairedAt)], ['Repaired by', i => i.repairedBy || ''], ['Warranty Store (Dhaka)', i => time(i.storeAt)], ['Given by', i => i.storeBy || ''],
-        ['Wasted (Dhaka)', i => time(i.wastedAt)], ['Wasted by', i => i.wastedBy || '']];
+        ['Wasted (Dhaka)', i => time(i.wastedAt)], ['Wasted by', i => i.wastedBy || ''], ['Waste Done (Dhaka)', i => time(i.wasteDoneAt)], ['Waste Done by', i => i.wasteDoneBy || '']];
+      const wk = x => x === 'Warranty' ? 0 : x === 'Non-warranty' ? 1 : 2, byItem = new Map();
+      for (const i of r.rows) { const k = (i.itemName || '').toLowerCase(), e = byItem.get(k) || {name: i.itemName, n: [0, 0, 0]}; e.n[wk(i.warranty)] += Number(i.quantity) || 0; byItem.set(k, e); }
       const s = r.stats;
       await WlfExports.excel([
         {name: page.title, headers: cols.map(([c]) => c), rows: r.rows.map(i => cols.map(([, f]) => f(i)))},
+        {name: 'Warranty summary (pcs)', headers: ['Component', 'Warranty', 'Non-warranty', 'Not specified', 'Total'],
+          rows: [...byItem.values()].sort((a, b) => (b.n[0] + b.n[1] + b.n[2]) - (a.n[0] + a.n[1] + a.n[2])).map(e => [e.name, ...e.n, e.n[0] + e.n[1] + e.n[2]])},
         {name: 'Totals (pcs)', headers: ['Measure', 'Pieces'], rows: [['Sent to site', s.sent], ['Received at factory', s.received], ['Pending repair', s.pending],
-          ['Repaired', s.repaired], ['Given to warranty store', s.store], ['Wasted', s.wasted]]},
+          ['Repaired', s.repaired], ['Given to warranty store', s.store], ['Wasted', s.wasted], ['Waste pending', s.wastePending], ['Waste done', s.wasteDone]]},
         {name: 'By component', headers: ['Component', 'Back at factory', 'Pending', 'Repaired', 'Warranty store', 'Wasted'],
           rows: r.components.map(c => [c.component, c.received, c.pending, c.repaired, c.store, c.wasted])}
       ], 'WLF-' + page.title.replace(/ /g, '-') + '-' + AccessCore.dateKey(new Date()));

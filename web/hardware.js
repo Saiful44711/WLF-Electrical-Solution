@@ -1329,6 +1329,13 @@ const WlfHardware = (() => {
     return groups;
   }
 
+  /* v2.9.3: words of the problem that can match a part (item name, hardware group, spec); fillers are ignored */
+  const FILLER = new Set(['issue', 'problem', 'fault', 'error', 'not', 'working', 'the', 'and', 'for', 'inch', 'with', 'new', 'old']);
+  const words = text => String(text || '').toLowerCase().replace(/(\d)\s*(?:"|''|in\b)/g, '$1 ').split(/[^a-z0-9]+/)
+    .map(w => /^0+\d/.test(w) ? w.replace(/^0+/, '') : w).filter(w => w && !FILLER.has(w) && (w.length >= 3 || /^\d+$/.test(w)));
+  /* a model name compares without spaces or case: "MOT 5.5 kW" = "MOT 5.5kW" */
+  const squash = v => String(v || '').toLowerCase().replace(/[\s_-]+/g, '');
+
   /* Returns {html, bind(form), read()}; read() throws a readable error when the choice is incomplete. */
   async function demandPicker(ticket) {
     await loadCatalogue(true);
@@ -1336,69 +1343,101 @@ const WlfHardware = (() => {
     const sys = systems();
     const start = sys.find(s => controllers.some(c => c.toLowerCase() === s.toLowerCase()) && controlModels(s).length) || controlSystems()[0] || '';
     const wantModel = String(ticket?.values?.controller_model || '').trim();      /* v2.6.0: the support request records the controller model */
-    const wantSystem = wantModel ? sys.find(s => modelsOf(s).includes(wantModel)) : '';
-    const state = {model: '', supplier: '', picked: '', showAll: false, manual: false};
+    let wantSystem = '', wantName = '';
+    if (wantModel) for (const s of sys) { const m = modelsOf(s).find(x => x === wantModel) || modelsOf(s).find(x => squash(x) === squash(wantModel)); if (m) { wantSystem = s; wantName = m; break; } }
+    const state = {model: '', supplier: '', picked: '', showAll: false, manual: false, all: false, find: ''};
     const groups = suggestedGroups(ticket);
+    const problemWords = new Set(words([ticket?.values?.problem_category, ...(ticket?.sub || []), ticket?.values?.problem_sub].filter(Boolean).join(' ')));
+    /* a part is suggested when its hardware group is mapped to the problem, or when its name shares two words with the problem */
+    const suggested = r => groups.has(r.grp) || groups.has(r.hardware)
+      || (problemWords.size > 0 && words([r.itemName, r.hardware, r.grp, r.spec].join(' ')).filter(w => problemWords.has(w)).length >= 2);
     const modelOptions = () => sys.map(s => `<optgroup label="${h(s)}">${modelsOf(s).map(m => `<option value="${h(s + '\u0001' + m)}">${h(m)}</option>`).join('')}</optgroup>`).join('');
     const html = `<div class="hw-demand">
       <p class="note">Control system: <b>${h(controllers.join(', ') || '—')}</b>${wantModel ? ' · Model: <b>' + h(wantModel) + '</b>' : ''} · Problem: <b>${h([ticket?.values?.problem_category, ...(ticket?.sub || [])].filter(Boolean).join(' / ') || '—')}</b></p>
+      ${wantModel && !wantSystem ? `<p class="note" role="status">The controller model <b>${h(wantModel)}</b> is not in the Hardware Database. Choose a model below, or search all models.</p>` : ''}
       <div class="review-fields"><label>Component model *<select id="hwDemModel" name="hwModel"><option value="">Select…</option>${modelOptions()}</select></label>
-      <label>Supplier name *<select id="hwDemSupplier" name="hwSupplier"><option value="">Select…</option></select></label></div>
+      <label>Supplier name <small>(choose from the list or type to search)</small><input id="hwDemSupplier" name="hwSupplier" list="hwDemSupplierOpts" maxlength="120" autocomplete="off" placeholder="All suppliers of this model"></label>
+      <datalist id="hwDemSupplierOpts"></datalist></div>
+      <div class="review-fields"><label>Search item<input id="hwDemFind" name="hwFind" maxlength="120" autocomplete="off" placeholder="Item name, code, spec, brand or supplier"></label>
+      <label class="hw-check"><input type="checkbox" id="hwDemAllModels" name="hwAllModels"> Search all models</label></div>
       <div id="hwDemSuggest"></div><div id="hwDemList"></div>
       <label class="hw-check"><input type="checkbox" id="hwDemManual" name="hwDemManual"> Not in the Hardware Database (type it)</label>
       <div id="hwDemManualBox" hidden><label>Supplier name * <small>(choose from the list or type a new one)</small><input name="supplierName" list="hwDemSupplierList" maxlength="120" autocomplete="off"></label>
         <datalist id="hwDemSupplierList">${[...new Set(CAT.rows.map(r => r.supplier).filter(Boolean))].sort().map(x => `<option value="${h(x)}"></option>`).join('')}</datalist>
         <label>Item name *<input name="itemName" maxlength="180"></label>
-        <div class="review-fields"><label>Item code<input name="itemCode" maxlength="120"></label><label>Item Model/Spec<input name="itemSpec" maxlength="240"></label></div></div></div>`;
-    const rowsNow = () => {
-      if (!state.model) return [];
-      const [s, m] = state.model.split('\u0001');
-      return rowsOf(s, m).filter(r => usable(r) && (!state.supplier || r.supplier === state.supplier));
+        <div class="review-fields"><label>Item code<input name="itemCode" maxlength="120"></label><label>Item Model/Spec<input name="itemSpec" maxlength="240"></label>
+        <label>Price (৳) <small>(optional)</small><input name="itemPrice" inputmode="decimal" maxlength="14" autocomplete="off" placeholder="e.g. 1250.50"></label></div></div></div>`;
+    const lower = v => String(v || '').toLowerCase();
+    /* the parts to list: the chosen model (or every model when "Search all models" is on or no model is chosen),
+       narrowed by the supplier text and the search text */
+    const pool = () => {
+      if (state.model && !state.all) { const [s, m] = state.model.split('\u0001'); return rowsOf(s, m).filter(usable); }
+      return state.all || state.find.trim() || state.supplier.trim() ? CAT.rows.filter(usable) : [];
     };
+    const rowsNow = () => {
+      const sup = lower(state.supplier).trim(), q = lower(state.find).trim();
+      return pool().filter(r => (!sup || lower(r.supplier).includes(sup))
+        && (!q || lower([r.itemName, r.hardware, r.itemCode, r.spec, r.brand, r.supplier, r.grp, r.model].join(' ')).includes(q)));
+    };
+    const supplierList = () => [...new Set((state.model ? rowsOf(...state.model.split('\u0001')).filter(usable) : CAT.rows.filter(usable)).map(r => r.supplier).filter(Boolean))].sort();
+    const LIMIT = 100;
     function paint() {
       const rows = rowsNow();
-      const sug = rows.filter(r => groups.has(r.grp) || groups.has(r.hardware));
-      const shown = state.showAll || !sug.length ? rows : sug;
-      el('hwDemSuggest').innerHTML = state.model && sug.length ? `<div class="hw-suggest"><div class="overview-eyebrow">SUGGESTED FOR THIS PROBLEM</div>
+      const sug = state.model || state.all ? rows.filter(suggested) : [];
+      const searching = !!(state.find.trim() || state.supplier.trim());
+      const shown = (state.showAll || searching || !sug.length ? rows : sug).slice(0, LIMIT);
+      const more = (state.showAll || searching || !sug.length ? rows : sug).length - shown.length;
+      el('hwDemSuggest').innerHTML = (state.model || state.all) && sug.length && !searching ? `<div class="hw-suggest"><div class="overview-eyebrow">SUGGESTED FOR THIS PROBLEM</div>
         <div class="hw-chips">${sug.slice(0, 12).map(r => `<button type="button" class="chip hw-pick ${state.picked === r.id ? 'on' : ''}" data-dem-pick="${h(r.id)}">${h(label(r))}${r.spec ? ' ' + h(r.spec) : ''}</button>`).join('')}
         <button type="button" class="chip" id="hwDemAll">${state.showAll ? 'Show suggestions only' : 'Show all ' + rows.length + ' parts'}</button></div></div>` : '';
-      el('hwDemList').innerHTML = state.model ? tbl(['', 'Item code', 'Item name', 'Spec', 'Brand', 'Price (৳)'], shown.map(r => [
+      const hint = !state.model && !state.all && !searching ? '<p class="note">Choose the component model, or type in Search item or Supplier name to look in every model.</p>' : '';
+      el('hwDemList').innerHTML = hint || (state.model || state.all || searching ? tbl(['', 'Item code', 'Item name', 'Spec', 'Brand', 'Supplier', 'Model', 'Price (৳)'], shown.map(r => [
         `<input type="radio" name="hwDemPick" value="${h(r.id)}" ${state.picked === r.id ? 'checked' : ''} aria-label="Select ${h(label(r))}">`,
-        r.itemCode ? h(r.itemCode) : '<span class="hw-nocode">no code</span>', h(r.itemName || r.hardware), h(r.spec), h(r.brand), h(money(r.value))]), 'No parts for this model and supplier.') : '';
+        r.itemCode ? h(r.itemCode) : '<span class="hw-nocode">no code</span>', h(r.itemName || r.hardware), h(r.spec), h(r.brand),
+        r.supplier ? h(r.supplier) : '<span class="hw-nocode">not set</span>', h(r.model), h(money(r.value))]), 'No parts match. Try another word, or tick "Search all models".')
+        + (more > 0 ? `<p class="note">Showing the first ${LIMIT} of ${LIMIT + more} parts. Type more of the name, code or supplier to narrow the list.</p>` : '') : '');
       document.querySelectorAll('[data-dem-pick]').forEach(b => b.onclick = () => { state.picked = b.dataset.demPick; paint(); });
       document.querySelectorAll('input[name=hwDemPick]').forEach(r => r.onchange = () => { state.picked = r.value; paint(); });
       if (el('hwDemAll')) el('hwDemAll').onclick = () => { state.showAll = !state.showAll; paint(); };
     }
     function bind() {
-      const model = el('hwDemModel'), supplier = el('hwDemSupplier');
+      const model = el('hwDemModel'), supplier = el('hwDemSupplier'), find = el('hwDemFind'), allModels = el('hwDemAllModels');
+      const fillSuppliers = () => {
+        const list = supplierList();
+        el('hwDemSupplierOpts').innerHTML = list.map(x => `<option value="${h(x)}"></option>`).join('');
+        return list;
+      };
       model.onchange = () => {
-        state.model = model.value; state.picked = ''; state.supplier = '';
-        const suppliers = [...new Set(rowsNow().map(r => r.supplier).filter(Boolean))];
-        supplier.innerHTML = '<option value="">' + 'Select…' + '</option>' + suppliers.map(x => `<option value="${h(x)}">${h(x)}</option>`).join('');
-        if (suppliers.length === 1) { supplier.value = suppliers[0]; state.supplier = suppliers[0]; }
+        state.model = model.value; state.picked = ''; state.supplier = ''; supplier.value = '';
+        const list = fillSuppliers();
+        if (list.length === 1 && !state.all) { supplier.value = list[0]; state.supplier = list[0]; }
         paint();
       };
-      supplier.onchange = () => { state.supplier = supplier.value; state.picked = ''; paint(); };
+      supplier.oninput = () => { state.supplier = supplier.value; paint(); };
+      find.oninput = () => { state.find = find.value; paint(); };
+      allModels.onchange = () => { state.all = allModels.checked; fillSuppliers(); paint(); };
       el('hwDemManual').onchange = event => {
         state.manual = event.target.checked;
         el('hwDemManualBox').hidden = !state.manual;
-        for (const n of ['hwDemModel', 'hwDemSupplier']) el(n).disabled = state.manual;
+        for (const n of ['hwDemModel', 'hwDemSupplier', 'hwDemFind', 'hwDemAllModels']) el(n).disabled = state.manual;
         el('hwDemModel').closest('.review-fields').style.display = state.manual ? 'none' : '';   /* v2.7.7: one Supplier name box at a time */
+        find.closest('.review-fields').style.display = state.manual ? 'none' : '';
         el('hwDemList').hidden = el('hwDemSuggest').hidden = state.manual;
       };
       const first = start ? (controlModels(start)[0] || modelsOf(start)[0]) : '';
-      if (wantSystem) { model.value = wantSystem + '\u0001' + wantModel; model.onchange(); }
-      else if (first) { model.value = start + '\u0001' + first; model.onchange(); }
+      if (wantSystem) { model.value = wantSystem + '\u0001' + wantName; model.onchange(); }
+      else if (!wantModel && first) { model.value = start + '\u0001' + first; model.onchange(); }
+      else { fillSuppliers(); paint(); }
     }
     function read(form) {
       if (state.manual) {
         const f = Object.fromEntries(new FormData(form));
         if (!String(f.supplierName || '').trim()) { jumpTo(form.elements.supplierName); throw new Error('Select or type the supplier name.'); }
         if (!String(f.itemName || '').trim()) { jumpTo(form.elements.itemName); throw new Error('Enter the item name.'); }
-        return {manual: 'true', supplierName: String(f.supplierName).trim(), itemName: f.itemName, itemCode: f.itemCode || '', itemSpec: f.itemSpec || ''};
+        const price = String(f.itemPrice || '').trim().replace(/,/g, '');
+        if (price && !/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(price)) { jumpTo(form.elements.itemPrice); throw new Error('Enter the price as a number in BDT, for example 1250.50.'); }
+        return {manual: 'true', supplierName: String(f.supplierName).trim(), itemName: f.itemName, itemCode: f.itemCode || '', itemSpec: f.itemSpec || '', ...(price ? {itemPrice: price} : {})};
       }
-      if (!state.model) throw new Error('Select the component model.');
-      if (!state.supplier) throw new Error('Select the supplier name.');
       if (!state.picked) throw new Error('Select the component to demand.');
       return {catalogId: state.picked};
     }
@@ -1406,14 +1445,14 @@ const WlfHardware = (() => {
     function describe(form) {
       if (state.manual) {
         const f = Object.fromEntries(new FormData(form));
-        return [String(f.itemName || '').trim(), [f.itemCode, f.itemSpec].filter(Boolean).join(' · '), String(f.supplierName || '').trim()].filter(Boolean).join(' · ');
+        return [String(f.itemName || '').trim(), [f.itemCode, f.itemSpec].filter(Boolean).join(' · '), String(f.supplierName || '').trim(), String(f.itemPrice || '').trim() && '৳ ' + String(f.itemPrice).trim()].filter(Boolean).join(' · ');
       }
       const r = CAT.rows.find(x => x.id === state.picked);
       return r ? [label(r), r.spec, r.supplier].filter(Boolean).join(' · ') : '';
     }
     function clear(form) {
       state.picked = '';
-      if (state.manual) for (const n of ['itemName', 'itemCode', 'itemSpec']) if (form.elements[n]) form.elements[n].value = '';
+      if (state.manual) for (const n of ['itemName', 'itemCode', 'itemSpec', 'itemPrice']) if (form.elements[n]) form.elements[n].value = '';
       paint();
     }
     const chosen = form => state.manual ? !!String(form.elements.itemName?.value || '').trim() : !!state.picked;

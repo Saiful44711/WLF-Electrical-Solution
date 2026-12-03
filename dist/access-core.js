@@ -8,7 +8,7 @@ var supportTitles={
 };
 var categories=Object.keys(supportTitles),roles=['Super Admin','R&I','User'];
 /* v2.9.0: Solved, Cancelled (Sales) and Under Observation are not counted as unsolved; Hold is (Sales only) */
-var closedStatuses=['Solved','Cancelled','Under Observation'];
+var closedStatuses=['Solved','Not Solved','Cancelled','Under Observation'];
 function isClosed(status){return closedStatuses.indexOf(status)>=0;}
 var sections=['Sales','R&I Electrical','R&I Mechanical','Production','QM','Installation','Commissioning','After Sales','SCM','Dispatch','Process','Business Planning & Development','Factory Maintenance'];
 var teamSections={commissioning:'Commissioning',aftersales:'After Sales',installation:'Installation',production:'Production',qc:'QM',maintenance:'Factory Maintenance',sales:'Sales'};
@@ -32,7 +32,7 @@ function damageAccess(u,option,team){
 /* v2.9.2: damage item steps and the Damage Repair / Damage Waste pages, each tick given by the Super Admin */
 function damageFlow(u,key){if(!approved(u))return false;if(superUser(u))return true;var p=u.permissions||[];
  if(key==='repair:view')return ['damage:repair:view','damage:repair','damage:store','damage:waste'].some(function(k){return p.indexOf(k)>=0;});
- if(key==='waste:view')return p.indexOf('damage:waste:view')>=0||p.indexOf('damage:waste')>=0;
+ if(key==='waste:view')return p.indexOf('damage:waste:view')>=0||p.indexOf('damage:waste')>=0||p.indexOf('damage:wastedone')>=0;
  if(key==='undo')return false;
  return p.indexOf('damage:'+key)>=0;}
 /* v2.7.4: the Hardware Catalogue page is for the Super Admin only; other users still read it inside QMS and Damage Demand */
@@ -109,7 +109,7 @@ function apiCan(u,a){if(!approved(u))return false;
  if(a==='receiveDamageDemand')return damageAccess(u,'receive');
  if(a==='deleteDamageDemand'||a==='undoDamageItem'||a==='undoDamageReceive')return superUser(u);
  if(a==='getDamageFlow'||a==='getDamageFlowReport')return damageFlow(u,'repair:view')||damageFlow(u,'waste:view');
- if(a==='damageItemStep')return ['send','factory','repair','store','waste'].some(function(k){return damageFlow(u,k);});
+ if(a==='damageItemStep')return ['send','factory','repair','store','waste','wastedone'].some(function(k){return damageFlow(u,k);});
  if(a==='getDamageDemands'||a==='getDamageDemand')return damageAccess(u,'demand');
  if(a==='getDamageDashboard'||a==='getDamageReport')return damageAccess(u,'dashboard');
  if(a==='getWorkspaceDashboard'||a==='getWorkspaceReport'||a==='getManagementDashboard'||a==='getAdminPanel'||a==='getAdminSeries'||a==='getAdminInsights')return workspaceAccess(u,'workspace:dashboard');

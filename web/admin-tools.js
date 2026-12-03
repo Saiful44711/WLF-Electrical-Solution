@@ -55,6 +55,10 @@ const WlfAdmin = (() => {
     setBadge('#nav button[data-tab="damage-demand"]', 'damageNavBadge', dm, dm + ' pending demand' + (dm === 1 ? '' : 's'));
     const sc = Number(x.supplierPending || 0);
     setBadge('#nav button[data-tab="supplier-claim"]', 'supplierNavBadge', sc, sc + ' Supplier Claim' + (sc === 1 ? '' : 's') + ' waiting for goods');
+    /* v2.9.3: Damage Repair = items waiting as Pending; Damage Waste = wasted items waiting for Waste Done (null = no access) */
+    const rp = Number(x.repairPending || 0), wp = Number(x.wastePending || 0);
+    setBadge('#nav button[data-tab="damage-repair"]', 'repairNavBadge', rp, rp + ' item' + (rp === 1 ? '' : 's') + ' pending repair');
+    setBadge('#nav button[data-tab="damage-waste"]', 'wasteNavBadge', wp, wp + ' wasted item' + (wp === 1 ? '' : 's') + ' waiting for Waste Done');
   }
   async function refreshBadges(force) {
     if (!SESSION || badgeBusy || !navigator.onLine || (!force && Date.now() - badgeAt < 15000)) return;

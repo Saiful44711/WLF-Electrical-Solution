@@ -32,6 +32,7 @@ const WlfDamage = (() => {
     ['Request submitted by', d => d.requesterName],
     ['Confirmation by', d => d.confirmedBy],
     ['Demand status', d => d.status],
+    ['Warranty status', d => d.warranty || 'Not specified'],
     ['Flow status', d => d.flow || d.status],
     ['All items (item × quantity · status)', d => (d.items || []).map(i => `${i.itemName} × ${i.quantity} · ${stageText(i.stage)}`).join('; ')],
     ['Demand submitted (Dhaka)', d => time(d.createdAt)],
@@ -51,19 +52,19 @@ const WlfDamage = (() => {
 
   /* v2.9.2: item stages and the demand flow status */
   const stageNames = {'Demand': 'Pending', 'In Process': 'In Process', 'Sent to Site': 'Sent to Site', 'Repair Pending': 'At factory · Damage Repair (Pending)',
-    'Repaired': 'Repaired', 'In Warranty Store': 'In Warranty Store', 'Wasted': 'Wasted'};
+    'Repaired': 'Repaired', 'In Warranty Store': 'In Warranty Store', 'Wasted': 'Wasted', 'Waste Done': 'Waste Done'};
   const stageText = stage => stageNames[stage] || stage || '';
   const flowTone = {'Pending': 'pending', 'In Process': 'process', 'Partly sent': 'process', 'Sent to Site': 'sent', 'Returned to Factory': 'returned'};
   function flowBadge(flow) {
     return `<span class="support-status damage-flow flow-${flowTone[flow] || 'pending'}">${h(flow)}</span>`;
   }
   function stageBadge(stage) {
-    const tone = {'Demand': 'pending', 'In Process': 'process', 'Sent to Site': 'sent', 'Repair Pending': 'returned', 'Repaired': 'sent', 'In Warranty Store': 'sent', 'Wasted': 'wasted'}[stage] || 'pending';
+    const tone = {'Demand': 'pending', 'In Process': 'process', 'Sent to Site': 'sent', 'Repair Pending': 'returned', 'Repaired': 'sent', 'In Warranty Store': 'sent', 'Wasted': 'wasted', 'Waste Done': 'wasted'}[stage] || 'pending';
     return `<span class="support-status damage-flow flow-${tone}">${h(stageText(stage))}</span>`;
   }
   const itemSteps = i => [i.sentAt && `Sent to Site ${time(i.sentAt)} · ${i.sentBy}`, i.factoryAt && `Received at Factory ${time(i.factoryAt)} · ${i.factoryBy}`,
     i.repairedAt && `Repaired ${time(i.repairedAt)} · ${i.repairedBy}`, i.storeAt && `Warranty Store ${time(i.storeAt)} · ${i.storeBy}`,
-    i.wastedAt && `Wasted ${time(i.wastedAt)} · ${i.wastedBy}`].filter(Boolean);
+    i.wastedAt && `Wasted ${time(i.wastedAt)} · ${i.wastedBy}`, i.wasteDoneAt && `Waste Done ${time(i.wasteDoneAt)} · ${i.wasteDoneBy}`].filter(Boolean);
 
   function statusBadge(status) {
     const style = status === 'Received' ? 'received' : 'pending';
@@ -306,6 +307,7 @@ const WlfDamage = (() => {
         <form id="damageFilters">
           <div class="damage-filter-fields">
             ${filterSelect('Support team', 'category', teamChoices, filters.category, 'All teams')}
+            ${filterSelect('Warranty status', 'warranty', [['warranty', 'Warranty'], ['non', 'Non-warranty'], ['missing', 'Not specified']], filters.warranty, 'All')}
             ${queue ? filterSelect('Status', 'status', [['Pending', 'Pending'], ['Received', 'Received']], filters.status, 'All statuses') :
               filterSelect('Component', 'component', facets('component'), filters.component)}
             ${queue ? filterInput('Project name', 'project', 'text', filters.project) :
@@ -329,7 +331,9 @@ const WlfDamage = (() => {
       </section>
       ${!queue && data ? `<section class="damage-metrics" aria-label="Filtered demand totals">
         ${[['All demands', data.total, '', 'all'], ['Pending', data.pending, 'Pending', 'pending'],
-            ['Received', data.received, 'Received', 'received'], ['Damaged units', data.units, null, 'units']]
+            ['Received', data.received, 'Received', 'received'], ['Damaged units', data.units, null, 'units'],
+            ...(data.warrantyUnits ? [['Warranty period (units)', data.warrantyUnits.warranty, null, 'units'], ['Non-warranty (units)', data.warrantyUnits.nonWarranty, null, 'units'],
+              ['Warranty not specified (units)', data.warrantyUnits.notSpecified, null, 'units']] : [])]
           .map(([label, value, status, tone]) => {
             const content = `<span>${label}</span><b>${h(value)}</b>`;
             return status === null ? `<div class="damage-metric" data-tone="${tone}">${content}</div>` :
@@ -572,6 +576,7 @@ const WlfDamage = (() => {
       if (node.open && saved) renderDetail(saved, message);
       if (visible() && state) load();
       if (typeof WlfDamageFlow !== 'undefined') WlfDamageFlow.refresh();
+      if (typeof WlfAdmin !== 'undefined') WlfAdmin.refreshBadges(true);
     };
     const go = async (buttons, action, payload, message) => {
       buttons.forEach(b => b.disabled = true);
@@ -618,7 +623,7 @@ const WlfDamage = (() => {
         ['Requested at (Dhaka)', time(d.requestedAt)], ['Demand submitted (Dhaka)', time(d.createdAt)],
         ['Confirmation by', d.confirmedBy], ['Duration (Min)', d.durationMinutes],
         ...(d.items ? [] : [['Item name', d.itemName], ['Item code', d.itemCode],
-          ['Item Model/Spec', d.itemSpec], ['Item price (৳)', d.itemPrice == null ? 'Not in the Hardware Database' : priceText(d.itemPrice)], ['Item Quantity', d.quantity]]),
+          ['Item Model/Spec', d.itemSpec], ['Item price (৳)', d.itemPrice == null ? 'Not entered' : priceText(d.itemPrice)], ['Item Quantity', d.quantity], ['Warranty status', d.warranty || 'Not specified']]),
         ...(d.receivedAt ? [['Received by', d.receivedBy], ['Received at (Dhaka)', time(d.receivedAt)]] : []), ...(d.receivedComment ? [['Received comment', d.receivedComment]] : [])
       ])}
       ${itemsBlock(d)}
@@ -700,11 +705,23 @@ const WlfDamage = (() => {
     try {
       const report = await call('getDamageReport', filters);
       if (state !== target) return;
+      /* v2.9.3: one line per item, and the pieces by component in the Warranty / Non-warranty period */
+      const wk = x => x === 'Warranty' ? 0 : x === 'Non-warranty' ? 1 : 2, byItem = new Map(), itemRows = [];
+      for (const d of report.rows) for (const i of (d.items || [])) {
+        itemRows.push([d.reference, d.warranty || 'Not specified', d.category, d.project, d.lift, i.itemName, i.itemCode, i.itemSpec, i.supplier || '',
+          i.itemPrice == null ? '' : i.itemPrice, i.quantity, stageText(i.stage)]);
+        const k = (i.itemName || '').toLowerCase(), e = byItem.get(k) || {name: i.itemName, n: [0, 0, 0]};
+        e.n[wk(d.warranty)] += Number(i.quantity) || 0; byItem.set(k, e);
+      }
       await WlfExports.excel([
         {name: 'Damage demands', headers: reportColumns.map(([name]) => name),
           rows: report.rows.map(row => reportColumns.map(([, value]) => value(row)))},
         {name: 'Component breakdown', headers: ['Component', 'Damaged units', 'Demand count', 'Share (%)'],
-          rows: report.components.map(row => [row.label, row.units, row.demands, row.percentage])}
+          rows: report.components.map(row => [row.label, row.units, row.demands, row.percentage])},
+        {name: 'Items', headers: ['Demand ID', 'Warranty status', 'Support team', 'Project name', 'Lift ID', 'Item name', 'Item code', 'Item model/spec', 'Supplier', 'Item price (BDT)', 'Quantity', 'Item status'],
+          rows: itemRows},
+        {name: 'Warranty summary (units)', headers: ['Component', 'Warranty', 'Non-warranty', 'Not specified', 'Total'],
+          rows: [...byItem.values()].sort((a, b) => (b.n[0] + b.n[1] + b.n[2]) - (a.n[0] + a.n[1] + a.n[2])).map(e => [e.name, ...e.n, e.n[0] + e.n[1] + e.n[2]])}
       ], 'WLF-Damage-Demand-' + AccessCore.dateKey(new Date()));
       message.textContent = `Excel downloaded for ${report.total} demand(s).`;
     } catch (err) {
