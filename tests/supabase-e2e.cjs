@@ -328,8 +328,10 @@ await tab('users');
 assert.match(await page.locator('[data-access-user="admin@example.test"]').locator('xpath=..').locator('summary').innerText(),/admin \(AD-2\)[\s\S]*Section user · Sales · Approved/);
 for (const [name,keys] of [['admin',['damage:demand','damage:receive:commissioning']],['rni',['damage:dashboard']]]) {
  const access=page.locator(`[data-access-user="${name}@example.test"]`);
- await access.locator('xpath=..').locator('summary').click();
- for (const key of keys) await access.locator(`input[value="${key}"]`).check();
+ // the user list can be drawn twice on a slow CI browser: open the card again if a refresh closed it
+ const openCard=async()=>{if(!(await access.isVisible()))await access.locator('xpath=..').locator('summary').click();await access.waitFor({state:'visible'});};
+ await page.waitForLoadState('networkidle').catch(()=>{});await openCard();
+ for (const key of keys) {const box=access.locator(`input[value="${key}"]`);await openCard();await box.check({timeout:10000}).catch(async()=>{await openCard();await box.check();});}
  const save=page.waitForResponse(response=>response.url().endsWith('/rest/v1/rpc/wlf_rpc')&&
   response.request().postDataJSON()?.action==='saveAppUserAccess');
  await access.locator('.access-save').click();
