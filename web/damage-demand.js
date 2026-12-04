@@ -264,7 +264,7 @@ const WlfDamage = (() => {
     return `<div class="tbl-wrap" tabindex="0" aria-label="Damage demand records"><table class="tbl damage-table">
       <thead><tr>${headers.map(label => `<th scope="col">${h(label)}</th>`).join('')}</tr></thead>
       <tbody>${rows.map(d => `<tr>
-        <td>${allowed('demand') ? `<button type="button" class="btn ghost damage-link" data-damage-view="${h(d.id)}">${h(d.reference)}</button>` : h(d.reference)}
+        <td>${allowed('demand') ? `<button type="button" class="btn ghost damage-link" data-damage-view="${h(d.id)}">${h(d.reference)}</button>` : h(d.reference)}${d.test ? '<span class="test-tag">TEST</span>' : ''}
           <small>${h(d.requestReference)}</small></td>
         <td>${h(teamName(d.category))}</td><td>${h(d.project || 'Not recorded')}<small>${h(d.lift)}</small></td>
         ${queue ? '' : `<td>${h(d.controllers.join(', ') || 'Not recorded')}</td><td>${h(d.problemCategories.join(', ') || 'Not recorded')}</td>`}
@@ -357,7 +357,9 @@ const WlfDamage = (() => {
           <button type="button" class="btn ghost" id="damageNext" ${data.nextCursor ? '' : 'disabled'}>Next page</button>
         </div></section>` : ''}
       ${!queue && data ? chart(data) : ''}
+      ${!queue && data ? '<section class="card damage-quality" id="damageQuality" aria-live="polite"><h3>Quality analysis</h3><p class="note">Loading…</p></section>' : ''}
     </div>`;
+    if (!queue && data) loadQuality(filters);
 
     document.querySelectorAll('#nav [data-damage-nav]').forEach(button => {
       const current = button.dataset.damageNav === pane;
@@ -409,6 +411,37 @@ const WlfDamage = (() => {
     };
   }
 
+  /* v2.9.5: damaged pieces and cost by component and supplier, warranty / non-warranty (same filters, tests left out) */
+  const money = v => v == null ? '—' : '৳ ' + Number(v).toLocaleString('en-GB', {maximumFractionDigits: 0});
+  let quality = null, qualityRun = 0;
+  async function loadQuality(filters) {
+    const run = ++qualityRun;
+    try {
+      const q = await call('getDamageQuality', {from: filters.from || '', to: filters.to || '', category: filters.category || '', warranty: filters.warranty || ''});
+      if (run !== qualityRun || !el('damageQuality')) return;
+      quality = q;
+      const t = q.totals || {};
+      const rows = (q.rows || []).slice(0, 30);
+      el('damageQuality').innerHTML = `<div class="review-heading"><h3>Quality analysis</h3><button type="button" class="btn ghost" id="damageQualityXlsx">Download Excel</button></div>
+        <p class="note">Damaged pieces by component and supplier in the filtered period. Cost = price × quantity where a price is known${t.unpriced ? ' (' + h(t.unpriced) + ' piece(s) have no price)' : ''}. Test entries are left out.</p>
+        <section class="damage-metrics" aria-label="Quality totals">${[['Damaged pieces', t.pieces], ['Warranty period', t.warranty], ['Non-warranty', t.nonWarranty], ['Damage cost', money(t.cost)]]
+          .map(([k, v]) => `<div class="damage-metric"><span>${h(k)}</span><b>${h(v ?? 0)}</b></div>`).join('')}</section>
+        <h4>By component and supplier${q.rows.length > 30 ? ' (top 30)' : ''}</h4>
+        ${rows.length ? `<div class="tbl-wrap" tabindex="0"><table class="tbl"><thead><tr><th>Component</th><th>Supplier</th><th>Pieces</th><th>Warranty</th><th>Non-warranty</th><th>Not specified</th><th>Demands</th><th>Cost</th></tr></thead><tbody>
+          ${rows.map(r => `<tr><td>${h(r.component)}</td><td>${h(r.supplier)}</td><td><b>${h(r.pieces)}</b></td><td>${h(r.warranty)}</td><td>${h(r.nonWarranty)}</td><td>${h(r.notSpecified)}</td><td>${h(r.demands)}</td><td class="nowrap">${h(money(r.cost))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">No damaged item in this period.</p>'}
+        <h4>By supplier</h4>
+        ${(q.suppliers || []).length ? `<div class="tbl-wrap" tabindex="0"><table class="tbl"><thead><tr><th>Supplier</th><th>Pieces</th><th>Components</th><th>Warranty</th><th>Non-warranty</th><th>Demands</th><th>Cost</th></tr></thead><tbody>
+          ${q.suppliers.map(r => `<tr><td>${h(r.supplier)}</td><td><b>${h(r.pieces)}</b></td><td>${h(r.components)}</td><td>${h(r.warranty)}</td><td>${h(r.nonWarranty)}</td><td>${h(r.demands)}</td><td class="nowrap">${h(money(r.cost))}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">No supplier in this period.</p>'}`;
+      el('damageQualityXlsx').onclick = () => WlfExports.excel([
+        {name: 'By component and supplier', headers: ['Component', 'Supplier', 'Pieces', 'Warranty', 'Non-warranty', 'Not specified', 'Demands', 'Cost (BDT)', 'Pieces with price'],
+          rows: quality.rows.map(r => [r.component, r.supplier, r.pieces, r.warranty, r.nonWarranty, r.notSpecified, r.demands, r.cost == null ? '' : Number(r.cost), r.priced])},
+        {name: 'By supplier', headers: ['Supplier', 'Pieces', 'Components', 'Warranty', 'Non-warranty', 'Demands', 'Cost (BDT)'],
+          rows: quality.suppliers.map(r => [r.supplier, r.pieces, r.components, r.warranty, r.nonWarranty, r.demands, r.cost == null ? '' : Number(r.cost)])}], 'WLF-Damage-Quality');
+    } catch (err) {
+      if (run === qualityRun && el('damageQuality')) el('damageQuality').innerHTML = '<h3>Quality analysis</h3><p class="note">' + h(/Unsupported|Unknown action/i.test(err.message) ? 'Run UPDATE_V295.sql in Supabase to see the quality analysis.' : cleanError(err)) + '</p>';
+    }
+  }
+
   async function load(focusList = false) {
     const target = state;
     const run = ++target.run;
@@ -457,6 +490,7 @@ const WlfDamage = (() => {
   const yn = on => `<b class="supplier-yn ${on ? 'yes' : 'no'}">${on ? 'Yes' : 'No'}</b>`;
   const can = option => AccessCore.supplierAccess(SESSION, option);
 
+  const todayIso = () => new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 10);   /* Dhaka date */
   function supplierBlock(d) {
     const sp = d.supplier || {};
     const received = sp.status === 'Received';
@@ -473,7 +507,7 @@ const WlfDamage = (() => {
       </dl>
       <form id="supClaimForm" class="supplier-form" hidden>
         <label>Supplier name<input name="supplier" maxlength="120" required autocomplete="off" value="${h(d.demandSupplier || '')}"></label>
-        <label>Claim date<input name="date" type="date"></label>
+        <label>Claim date<input name="date" type="date" value="${h(todayIso())}"></label>
         <label>Note (optional)<textarea name="note" maxlength="500" rows="2"></textarea></label>
         <div class="engineering-actions"><button type="submit" class="btn">Save: Supplier Claimed</button>
           <button type="button" class="btn ghost" id="supClaimCancel">Back</button></div>
@@ -489,7 +523,8 @@ const WlfDamage = (() => {
           <button type="button" class="btn ghost" id="supRefCancel">Back</button></div>
       </form>
       <div class="engineering-actions supplier-actions">
-        ${claim ? '<button type="button" class="btn" id="supClaimOpen">Supplier Claimed</button>' : ''}
+        ${claim && d.warranty === 'Warranty' && d.demandSupplier ? `<button type="button" class="btn" id="supClaimQuick" title="Saves Supplier Claimed with today's date and supplier ${h(d.demandSupplier)}">Supplier Claimed (warranty · ${h(d.demandSupplier)} · today)</button>` : ''}
+        ${claim ? `<button type="button" class="btn${d.warranty === 'Warranty' && d.demandSupplier ? ' ghost' : ''}" id="supClaimOpen">Supplier Claimed${d.warranty === 'Warranty' && d.demandSupplier ? ' (edit details)' : ''}</button>` : ''}
         ${confirm ? '<button type="button" class="btn" id="supConfirm">Supplier Accepted Claim</button>' : ''}
         ${editRef ? `<button type="button" class="btn ghost" id="supRefOpen">${sp.reference ? 'Edit reference' : 'Add reference'}</button>` : ''}
         ${root && received ? '<button type="button" class="btn ghost-danger" data-sup-undo-received>Undo Received</button>' : ''}
@@ -525,6 +560,9 @@ const WlfDamage = (() => {
       if (!f.supplier.value.trim()) { status.textContent = 'Enter the supplier name.'; f.supplier.focus(); return; }
       run('markSupplierClaim', {id: d.id, supplier: f.supplier.value.trim(), date: f.date.value, note: f.note.value.trim()}, 'Supplier Claimed saved.', all());
     };
+    /* v2.9.5: a warranty damage is claimed in one click: the demand's supplier and today's date */
+    if (el('supClaimQuick')) el('supClaimQuick').onclick = () =>
+      run('markSupplierClaim', {id: d.id, supplier: d.demandSupplier, date: todayIso(), note: 'Warranty claim'}, 'Supplier Claimed saved.', all());
     if (forms[1]) forms[1].onsubmit = event => {
       event.preventDefault();
       run('confirmSupplierClaim', {id: d.id, reference: forms[1].elements.reference.value.trim()}, 'Supplier Accepted Claim saved. The item is now in the Supplier Claim menu as Pending.', all());

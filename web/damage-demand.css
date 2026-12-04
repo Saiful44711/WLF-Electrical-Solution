@@ -100,3 +100,4 @@ html[data-theme=dark] .damage-flow.flow-wasted{background:#881337;color:#fecdd3}
 .damage-items .support-status{white-space:normal;display:inline-block;line-height:1.4}
 .damage-items .damage-item-actions .btn{white-space:normal;max-width:100%}
 @media(max-width:650px){.tbl.damage-items td,.tbl.damage-items th{padding:8px 6px}}
+.damage-quality td.nowrap{white-space:nowrap}

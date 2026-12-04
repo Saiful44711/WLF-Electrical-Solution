@@ -14,7 +14,9 @@ const WlfFields = (() => {
   const otherBase = o => String(o||'').trim().replace(/:+$/,'').trim();
   const isOther = o => /^others?$/i.test(otherBase(o));
   const otherText = (o,value) => { const p=otherBase(o)+': '; return typeof value==='string'&&value.startsWith(p)?value.slice(p.length):null; };
-  const display = value => Array.isArray(value) ? value.join(', ') : typeof value==='boolean' ? (value?'Yes':'No') : String(value??'');
+  /* v2.9.5: a saved date 2026-12-03 is shown as 03/12/2026 */
+  const dayFirst = v => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(v??'').trim()); return m ? m[3]+'/'+m[2]+'/'+m[1] : v; };
+  const display = value => Array.isArray(value) ? value.map(dayFirst).join(', ') : typeof value==='boolean' ? (value?'Yes':'No') : String(dayFirst(value)??'');
   function auto(field) {
     if (field.autoFill==='none') return '';
     if (['text','textarea'].includes(field.type) && (field.autoFill==='name' || field.autoFill==='empid')) return field.autoFill;

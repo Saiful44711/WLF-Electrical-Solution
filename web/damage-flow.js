@@ -94,7 +94,7 @@ const WlfDamageFlow = (() => {
           <tbody>${d.rows.map(i => `<tr>
             ${anyPick ? `<td>${pickable(i, can) ? `<input type="checkbox" data-flow-pick="${h(i.id)}" data-stage="${h(i.stage)}" aria-label="Select ${h(i.itemName)}">` : ''}</td>` : ''}
             <td data-label="Demand">${openDemand ? `<button type="button" class="btn ghost damage-link" data-flow-open="${h(i.demandId)}">${h(i.reference)}</button>` : `<b>${h(i.reference)}</b>`}<small>${h(i.requestReference)}</small></td>
-            <td data-label="Team">${h(teamName(i.category))}<small>${h(i.project || '')} · ${h(i.lift || '')}</small><small>${h(i.warranty || 'Warranty not specified')}</small></td>
+            <td data-label="Team">${h(teamName(i.category))}<small>${h(i.project || '')} · ${h(i.lift || '')}</small><small>${h(i.warranty || 'Warranty not specified')}</small>${i.test ? '<span class="test-tag">TEST</span>' : ''}</td>
             <td data-label="Item">${h(i.itemName)}<small>${h([i.itemCode, i.itemSpec, i.supplier].filter(Boolean).join(' · '))}</small></td>
             <td data-label="Qty">${h(i.quantity)}</td>
             <td data-label="Status">${badge(i.stage)}${steps(i).map(x => `<small>${h(x)}</small>`).join('')}</td>

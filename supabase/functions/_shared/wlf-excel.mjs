@@ -12,7 +12,24 @@ const relationships = children => '<Relationships xmlns="'+packageRels+'">'+chil
 /* v2.7.0: text cells use the shared string table (xl/sharedStrings.xml), the standard Excel way.
    Google Sheets drops the spaces of inline strings ("Damage Demand" became "DamageDemand"). */
 let SST=null;
+/* v2.9.5: every date in a workbook is day/month/year: 2026-12-03 -> 03/12/2026, a stored time -> 03/12/2026 11:26 (Dhaka) */
+const ISO_DAY=/^(\d{4})-(\d{2})-(\d{2})$/, ISO_TIME=/^(\d{4})-(\d{2})-(\d{2})[T ](\d{2}):(\d{2})(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}(:?\d{2})?)?$/;
+export function dayFirst(value) {
+  if (typeof value!=='string') return value;
+  const v=value.trim();
+  let m=ISO_DAY.exec(v);
+  if (m) return m[3]+'/'+m[2]+'/'+m[1];
+  m=ISO_TIME.exec(v);
+  if (m) {
+    const t=new Date(m[8]?v.replace(' ','T'):v.replace(' ','T')+'Z');
+    if (isNaN(t)) return value;
+    const d=new Date(t.getTime()+6*3600e3), p=n=>String(n).padStart(2,'0');
+    return p(d.getUTCDate())+'/'+p(d.getUTCMonth()+1)+'/'+d.getUTCFullYear()+' '+p(d.getUTCHours())+':'+p(d.getUTCMinutes());
+  }
+  return value.includes('(UTC)') ? value.replace(/\(UTC\)/g,'(Dhaka)') : value;
+}
 function textCell(address,style,display) {
+  display=dayFirst(display);
   const s=style==null?'':' s="'+style+'"';
   if (!SST) return '<c r="'+address+'"'+s+' t="inlineStr"><is><t xml:space="preserve">'+text(display)+'</t></is></c>';
   let i=SST.map.get(display);

@@ -307,3 +307,27 @@
 .pdf-stamp{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:11.5px;color:#374151}
 @media print{#tab-calculation .pdf-head,#tab-calculation .pdf-foot{color:#000}}
 @media print{#appSyncBanner,#appSyncStatus,#retryAppSync,#calcSeg,#tab-calculation .btn,#tab-calculation .engineering-actions{display:none !important}}
+/* v2.9.5: every date box shows day/month/year (DD/MM/YYYY); the small box on the right opens the calendar */
+.wlf-date{display:flex;align-items:stretch;gap:6px;width:100%;min-width:0}
+.wlf-date>.wlf-date-text{flex:1 1 0;min-width:0;width:100%}
+.wlf-date>input.wlf-date-native{flex:0 0 48px;width:48px!important;min-width:48px;max-width:48px;padding-left:6px!important;padding-right:6px!important;color:transparent!important;cursor:pointer;text-indent:-999px}
+.wlf-date>input.wlf-date-native::-webkit-datetime-edit{display:none}
+.wlf-date>input.wlf-date-native::-webkit-calendar-picker-indicator{margin:0 auto;cursor:pointer}
+.wlf-date-text.wlf-date-bad{border-color:#dc2626!important;outline-color:#dc2626}
+.wlf-date.is-disabled{opacity:.7}
+/* v2.9.5: Lift ID links, TEST label and the Lift History page */
+.lift-link{color:var(--indigo,#4f46e5);text-decoration:underline;text-underline-offset:2px;cursor:pointer;font-weight:600}
+.lift-link:hover,.lift-link:focus-visible{text-decoration-thickness:2px;outline:none}
+html[data-theme=dark] .lift-link{color:#a5b4fc}
+.test-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:999px;font-size:11px;font-weight:800;letter-spacing:.04em;background:#fde68a;color:#78350f;vertical-align:middle}
+html[data-theme=dark] .test-tag{background:#78350f;color:#fde68a}
+.lh-card{margin-bottom:16px}
+.lh-form{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.lh-form label{flex:1 1 200px;min-width:0}
+.lh-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-top:12px}
+.lh-head h4{margin:0}
+.lh-metrics{margin:10px 0 6px}
+.lh-table td small{display:block;opacity:.75}
+.lh-items{margin:0;padding-left:18px}
+.lh-items li small{display:inline;margin-left:4px;opacity:.75}
+.lift-line{margin:4px 0 8px}
