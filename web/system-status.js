@@ -50,7 +50,15 @@ const WlfSystemStatus = (() => {
       '<section class="card wlf-module" id="wlfErrorCard"><h3>Error log</h3>' +
       '<p class="note">Errors that appeared in the app on anyone\'s phone or computer, newest first. Kept for 7 days, then deleted automatically.</p>' +
       '<div class="wlf-tools-actions"><button type="button" class="btn ghost" id="wlfErrorRefresh">Refresh</button><button type="button" class="btn ghost" id="wlfErrorClear">Delete all</button></div>' +
-      '<div id="wlfErrorList" aria-live="polite">Loading…</div></section>';
+      '<div id="wlfErrorList" aria-live="polite">Loading…</div></section>' +
+      '<section class="card wlf-module" id="wlfSizeCard"><h3>Database size</h3>' +
+      '<p class="note">How much of the Supabase space is used. On the Supabase Free plan the database limit is 500 MB and file storage 1 GB; check your own plan in the Supabase Dashboard (Usage).</p>' +
+      '<div id="wlfSizeRows" aria-live="polite">Checking…</div></section>' +
+      '<section class="card wlf-module" id="wlfAdminLogCard"><h3>Super Admin action log</h3>' +
+      '<p class="note">Deletes, restores, Undo, imports, settings and access changes made by a Super Admin, newest first. Kept for about one year.</p>' +
+      '<div class="wlf-tools-actions"><label class="sr-only" for="wlfAdminLogDays">Period</label><select id="wlfAdminLogDays"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="366">Last 12 months</option></select>' +
+      '<button type="button" class="btn ghost" id="wlfAdminLogRefresh">Refresh</button><button type="button" class="btn ghost" id="wlfAdminLogXlsx">Download Excel</button></div>' +
+      '<div id="wlfAdminLogList" aria-live="polite">Loading…</div></section>';
     const get = s => root.querySelector(s);
     async function status() {
       const rows = [], app = WLF_APP_VERSION;
@@ -88,7 +96,67 @@ const WlfSystemStatus = (() => {
       try { await rpc('clearClientErrors', [T(), {}]); } catch (err) { get('#wlfErrorList').innerHTML = '<p class="error-text">' + h(err.message) + '</p>'; return; }
       errors();
     };
-    status(); errors();
+    /* v2.9.4: database size */
+    const mb = b => b == null ? '—' : (Number(b) / 1048576).toLocaleString('en-GB', {maximumFractionDigits: 1}) + ' MB';
+    async function size() {
+      try {
+        const s = await rpc('getDbSize', [T(), {}]);
+        if (!current()) return;
+        const bar = (used, limit) => { const pct = Math.min(100, Math.round(Number(used) / limit * 100)); return '<span class="sys-bar" role="img" aria-label="' + pct + '% of ' + mb(limit) + '"><i style="width:' + pct + '%" class="' + (pct >= 80 ? 'hot' : pct >= 60 ? 'warm' : '') + '"></i></span> ' + pct + '% of ' + mb(limit) + ' (Free plan)'; };
+        get('#wlfSizeRows').innerHTML = '<div class="tbl-wrap"><table class="tbl" id="wlfSizeTable"><thead><tr><th>Part</th><th>Used</th><th>Free plan limit</th></tr></thead><tbody>' +
+          '<tr><td>Database</td><td>' + h(mb(s.database)) + '</td><td>' + bar(s.database, 500 * 1048576) + '</td></tr>' +
+          '<tr><td>File storage' + (s.fileCount != null ? ' (' + h(s.fileCount) + ' files)' : '') + '</td><td>' + h(mb(s.files)) + '</td><td>' + (s.files == null ? '—' : bar(s.files, 1024 * 1048576)) + '</td></tr></tbody></table></div>' +
+          '<details><summary>Largest tables</summary><div class="tbl-wrap"><table class="tbl"><thead><tr><th>Table</th><th>Size</th><th>Rows (about)</th></tr></thead><tbody>' +
+          (s.tables || []).map(t => '<tr><td>' + h(t.name) + '</td><td>' + h(mb(t.bytes)) + '</td><td>' + h(Number(t.rows).toLocaleString('en-GB')) + '</td></tr>').join('') + '</tbody></table></div></details>';
+      } catch (err) {
+        if (current()) get('#wlfSizeRows').innerHTML = '<p class="error-text">' + h(/Unsupported|Unknown action/i.test(err.message) ? 'Run UPDATE_V294.sql in Supabase to see the database size.' : err.message) + '</p>';
+      }
+    }
+    /* v2.9.4: Super Admin action log */
+    const NAMES = {deleteDocumentCategory: 'Deleted a document sub menu', deleteDocument: 'Deleted a document link', deleteDocumentFolder: 'Deleted a folder',
+      resetAppUserPassword: 'Reset a password', deleteSupportRequest: 'Deleted a support request', saveSupportSchema: 'Changed a support form',
+      deleteRiEntry: 'Deleted an R&I activity', deleteRiProject: 'Deleted an R&I project', deleteDamageDemand: 'Deleted a damage demand',
+      undoDamageItem: 'Undo of a damage item step', undoDamageReceive: 'Undo Receive of a damage demand', clearClientErrors: 'Cleared the error log',
+      deleteCatalogueRow: 'Deleted a Hardware Database row', renameCatalogueModel: 'Renamed a Hardware Database model', deleteCatalogueModel: 'Deleted a Hardware Database model',
+      importCatalogue: 'Imported Hardware Database rows', deleteQmsLift: 'Deleted a QMS lift', deleteQmsField: 'Deleted a QMS field', saveSupportAging: 'Changed old-request colours',
+      deleteAnnouncement: 'Deleted an announcement', restoreRecycleItem: 'Restored from the Recycle bin', purgeRecycleItems: 'Deleted permanently (Recycle bin)',
+      purgeUsageLog: 'Deleted the old activity log', purgeUsageRange: 'Deleted activity log of a period', undoSupplierReceive: 'Undo Supplier Claim goods received',
+      adminImportData: 'Imported data', adminImportComponents: 'Imported components', saveAppUserAccess: 'Changed a user'};
+    const detailText = r => {
+      const d = r.detail || {};
+      if (r.action === 'saveAppUserAccess') {
+        const c = d.changes || {}, out = [];
+        for (const [k, v] of Object.entries(c)) {
+          if (k === 'added' || k === 'removed') out.push((k === 'added' ? 'Ticks added: ' : 'Ticks removed: ') + (v || []).join(', '));
+          else if (v && typeof v === 'object') out.push(k + ': ' + (v.from ?? '—') + ' → ' + (v.to ?? '—'));
+        }
+        return (d.user ? d.user + ' · ' : '') + out.join(' · ');
+      }
+      return Object.entries(d).map(([k, v]) => k + ': ' + v).join(' · ');
+    };
+    let logRows = [];
+    async function adminLog() {
+      try {
+        const out = await rpc('getAdminLog', [T(), {days: get('#wlfAdminLogDays').value}]);
+        if (!current()) return;
+        logRows = out.rows || [];
+        get('#wlfAdminLogList').innerHTML = logRows.length
+          ? '<p class="note">' + logRows.length + ' action(s)' + (logRows.length >= 500 ? ' (the newest 500)' : '') + '.</p><div class="tbl-wrap"><table class="tbl" id="wlfAdminLogTable"><thead><tr><th>Time (Dhaka)</th><th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody>' +
+            logRows.map(r => '<tr><td>' + h(when(r.at)) + '</td><td>' + h(r.by) + '</td><td>' + h(NAMES[r.action] || r.action) + '</td><td class="sys-detail">' + h(detailText(r)) + '</td></tr>').join('') + '</tbody></table></div>'
+          : '<p class="note">No Super Admin action in this period.</p>';
+      } catch (err) {
+        if (current()) get('#wlfAdminLogList').innerHTML = '<p class="error-text">' + h(/Unsupported|Unknown action/i.test(err.message) ? 'Run UPDATE_V294.sql in Supabase to use the action log.' : err.message) + '</p>';
+      }
+    }
+    get('#wlfAdminLogDays').onchange = adminLog;
+    get('#wlfAdminLogRefresh').onclick = () => { get('#wlfAdminLogList').textContent = 'Loading…'; adminLog(); size(); };
+    get('#wlfAdminLogXlsx').onclick = async () => {
+      try {
+        await WlfExports.excel([{name: 'Super Admin log', headers: ['Time (Dhaka)', 'Who', 'Action', 'Details'],
+          rows: logRows.map(r => [when(r.at), r.by, NAMES[r.action] || r.action, detailText(r)])}], 'WLF-Super-Admin-Log');
+      } catch (err) { get('#wlfAdminLogList').insertAdjacentHTML('afterbegin', '<p class="error-text">' + h(err.message) + '</p>'); }
+    };
+    status(); errors(); size(); adminLog();
   }
   return {mount};
 })();

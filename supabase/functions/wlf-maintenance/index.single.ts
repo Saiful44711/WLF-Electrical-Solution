@@ -144,6 +144,11 @@ function activitySheets(categories,entries) {
     [],r=>[],r=>r.form_schema));
 }
 const when=value=>value?String(value):'';
+/* v2.9.4: Damage Demand / Supplier Claim backups show Bangladesh time, e.g. 03 Dec 2026 11:26 */
+const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dhakaAt=value=>{if(!value)return '';const t=new Date(value);if(isNaN(t))return String(value);const d=new Date(t.getTime()+6*3600e3);
+  return String(d.getUTCDate()).padStart(2,'0')+' '+MON3[d.getUTCMonth()]+' '+d.getUTCFullYear()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');};
+const STAGE={Demand:'Pending','In Process':'In Process','Sent to Site':'Sent to Site','Repair Pending':'At factory \u00b7 Repair pending',Repaired:'Repair Done','In Warranty Store':'In Warranty Store',Wasted:'Waste pending','Waste Done':'Waste Done'};
 const hwSections={control:'Control system',lop:'LOP',cop:'COP',faceplate:'COP faceplate',transom:'Transom',cable:'Travelling cable',other:'Other components',avr:'AVR',paid:'Paid feature'};
 function projectSheets(records) {
   const tasks=r=>Array.isArray(r.project?.data?.tasks)?r.project.data.tasks:[];
@@ -174,18 +179,24 @@ function qmsSheets(records) {
 }
 function demandSheets(records) {
   const d=records.map(r=>r.demand);
-  return [{name:'Damage Demand',headers:['Demand no','Request','Team','Project','Lift ID','Requested by','Requested at (UTC)','Controllers','Problem categories','Item name','Item code','Item spec','Quantity',
-    'Solution','Duration (min)','Confirmed by','Received by','Received at (UTC)','Supplier claim','Supplier'],
-    rows:d.map(x=>[x.demand_no,x.request_reference,x.category,x.project,x.lift_id,x.requester_name,when(x.requested_at),x.controllers,x.problem_categories,x.item_name,x.item_code,
-      x.item_spec,x.quantity,x.solution_statement,x.duration_minutes===null?'':Number(x.duration_minutes),x.confirmed_name,x.received_name||'',when(x.received_at),
-      x.claim_at?(x.sc_received_at?'Goods received':x.confirm_at?'Confirmed':'Yes'):'No',x.claim_supplier||''])}];
+  const sheets=[{name:'Damage Demand',headers:['Demand no','Request','Team','Project','Lift ID','Requested by','Requested at (Dhaka)','Controllers','Problem categories','Item name','Item code','Item spec','Quantity',
+    'Solution','Duration (min)','Confirmed by','Received by','Received at (Dhaka)','Supplier claim','Supplier','Warranty status','Items in demand'],
+    rows:records.map(r=>{const x=r.demand;return [x.demand_no,x.request_reference,x.category,x.project,x.lift_id,x.requester_name,dhakaAt(x.requested_at||x.created_at),x.controllers,x.problem_categories,x.item_name,x.item_code,
+      x.item_spec,x.quantity,x.solution_statement,x.duration_minutes===null?'':Number(x.duration_minutes),x.confirmed_name,x.received_name||'',dhakaAt(x.received_at),
+      x.claim_at?(x.sc_received_at?'Goods received':x.confirm_at?'Confirmed':'Yes'):'No',x.claim_supplier||'',r.warranty||'Not specified',Array.isArray(r.items)?r.items.length:1];})}];
+  /* v2.9.4: one line per item (a demand can hold up to 30 items) with its own status */
+  const items=records.flatMap(r=>(Array.isArray(r.items)?r.items:[]).map(i=>[r.demand.demand_no,r.demand.request_reference,r.demand.category,r.demand.project,r.demand.lift_id,r.warranty||'Not specified',
+    i.position,i.item,i.code,i.spec,i.supplier,i.price==null?'':Number(i.price),i.quantity,STAGE[i.stage]||i.stage,dhakaAt(i.sentAt),dhakaAt(i.factoryAt),dhakaAt(i.repairedAt),dhakaAt(i.storeAt),dhakaAt(i.wastedAt),dhakaAt(i.wasteDoneAt)]));
+  if(records.some(r=>Array.isArray(r.items)))sheets.push({name:'Items',headers:['Demand no','Request','Team','Project','Lift ID','Warranty status','#','Item name','Item code','Item spec','Supplier','Item price (BDT)','Quantity','Item status',
+    'Sent to site (Dhaka)','Received at factory (Dhaka)','Repair done (Dhaka)','Warranty store (Dhaka)','Wasted (Dhaka)','Waste done (Dhaka)'],rows:items});
+  return sheets;
 }
 function claimSheets(records) {
   const d=records.map(r=>r.demand);
-  return [{name:'Supplier Claim',headers:['Demand no','Request','Team','Project','Lift ID','Item name','Item code','Quantity','Supplier','Claim date','Claim raised by','Claim raised at (UTC)',
-    'Note','Confirmed by','Confirmed at (UTC)','Goods received by','Goods received at (UTC)'],
+  return [{name:'Supplier Claim',headers:['Demand no','Request','Team','Project','Lift ID','Item name','Item code','Quantity','Supplier','Claim date','Claim raised by','Claim raised at (Dhaka)',
+    'Note','Confirmed by','Confirmed at (Dhaka)','Goods received by','Goods received at (Dhaka)'],
     rows:d.map(x=>[x.demand_no,x.request_reference,x.category,x.project,x.lift_id,x.item_name,x.item_code,x.quantity,x.claim_supplier||'',x.claim_date||'',x.claim_name||'',
-      when(x.claim_at),x.claim_note||'',x.confirm_name||'',when(x.confirm_at),x.sc_received_name||'',when(x.sc_received_at)])}];
+      dhakaAt(x.claim_at),x.claim_note||'',x.confirm_name||'',dhakaAt(x.confirm_at),x.sc_received_name||'',dhakaAt(x.sc_received_at)])}];
 }
 function backupSheets(snapshot) {
   if (snapshot.kind==='project') return projectSheets(snapshot.records);
@@ -857,8 +868,18 @@ function damageReport(data, generated) {
       ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'int', 'text', 'text'],
       list.slice().sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team) || String(a.at).localeCompare(String(b.at)))
         .map(d => ({cells: [d.section, d.reference, dhakaTime(d.at), d.requester, d.project, d.liftId, clean(d.controllers), clean(d.problems), d.item, d.model, d.brand, qty(d), d.confirmedBy,
-          d.claimed ? 'Sent to supplier' : d.received ? 'Received' : 'Waiting']})),
+          d.claimed ? 'Sent to supplier' : d.flow || (d.received ? 'Received' : 'Waiting')]})),
       {widths: [16, 10, 17, 20, 18, 9, 12, 22, 22, 16, 12, 6, 18, 14]})]});
+  /* v2.9.4: every item of every demand, with its own status, warranty status and price */
+  const STAGE = {Demand: 'Pending', 'In Process': 'In Process', 'Sent to Site': 'Sent to Site', 'Repair Pending': 'At factory \u00b7 Repair pending', Repaired: 'Repair Done',
+    'In Warranty Store': 'In Warranty Store', Wasted: 'Waste pending', 'Waste Done': 'Waste Done'};
+  if (list.some(d => Array.isArray(d.items))) sheets.push({name: 'Items', title: 'Damage Demand \u00b7 Every item \u00b7 ' + monthName(month), subtitle: sub, ...info, blocks: [
+    block('Every item of the month (a demand can hold several items)', ['Section', 'Reference', 'Date (Dhaka)', 'Project', 'Lift ID', 'Warranty', 'Item', 'Item code', 'Supplier', 'Price (BDT)', 'Qty', 'Item status'],
+      ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'int', 'text'],
+      list.slice().sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team) || String(a.at).localeCompare(String(b.at)))
+        .flatMap(d => (Array.isArray(d.items) ? d.items : []).map(i => ({cells: [d.section, d.reference, dhakaTime(d.at), d.project, d.liftId, d.warranty || 'Not specified',
+          i.item, i.code || '', i.supplier || '', i.price == null ? '' : Number(i.price).toFixed(2), Number(i.quantity) || 0, STAGE[i.stage] || i.stage]}))),
+      {widths: [16, 10, 17, 18, 9, 12, 26, 12, 14, 11, 6, 22]})]});
   return {sheets, records: list.length};
 }
 
@@ -944,7 +965,7 @@ async function reportMaintenance({action, payload = {}, sql, drive, folderFor, Z
 
 // ---- Request handler
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,x-client-info,apikey,content-type,x-wlf-cron','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const EDGE_VERSION='2.9.3';   // shown on the System status card; must match the app
+const EDGE_VERSION='2.9.4';   // shown on the System status card; must match the app
 const digest=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});

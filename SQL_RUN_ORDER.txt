@@ -1,3 +1,4 @@
+v2.9.4: run supabase/UPDATE_V294.sql after UPDATE_V293.sql (v294_ready = true, presence_protected = true, admin_log_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.9.3: run supabase/UPDATE_V293.sql after UPDATE_V292.sql (v293_ready = true, not_solved_closed = true, tick_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.9.2: run supabase/UPDATE_V292.sql after UPDATE_V291.sql (v292_ready = true, items_ready = true, ticks_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.9.1: run supabase/UPDATE_V291.sql after UPDATE_V290.sql (v291_ready = true, report_ready = true, status_tick_ready = true, warranty_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).

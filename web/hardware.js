@@ -95,7 +95,7 @@ const WlfHardware = (() => {
       <div class="hw-head"><div><div class="overview-eyebrow">ONE DATABASE FOR QMS + DAMAGE DEMAND</div><h3>Hardware Database</h3></div>
         <div class="hw-toolbar">
           <button class="btn ghost" type="button" id="hwExport">Export Excel</button>
-          ${edit ? '<button class="btn ghost" type="button" id="hwImport">Import model data</button><button class="btn ghost" type="button" id="hwMap">Problem suggestions</button><button class="btn" type="button" id="hwNewModel">+ New component model</button>' : ''}
+          ${edit ? '<button class="btn ghost" type="button" id="hwImport">Import model data</button><button class="btn ghost" type="button" id="hwMap">Problem suggestions</button><button class="btn ghost" type="button" id="hwCheck">Data check</button><button class="btn" type="button" id="hwNewModel">+ New component model</button>' : ''}
         </div></div>
       <div class="hw-layout"><nav class="hw-side" aria-label="Control systems and models">${groupHtml()}</nav>
         <div class="hw-main">
@@ -158,6 +158,7 @@ const WlfHardware = (() => {
     el('hwSearch').oninput = event => { el('hwTable').innerHTML = catalogueTable(event.target.value); bindRows(); };
     bindRows();
     el('hwExport').onclick = exportCatalogue;
+    if (el('hwCheck')) el('hwCheck').onclick = dataCheck;
     if (!CAT.canEdit) return;
     el('hwNewModel').onclick = newModel;
     el('hwImport').onclick = importCsv;
@@ -303,6 +304,49 @@ const WlfHardware = (() => {
       el('hwImportGo').disabled = true;
       const result = await catalogueCall('replaceCatalogueTables', {rows: payload}, 'Replaced ' + payload.length + ' row(s) of the models in the file.');
       if (!result && el('hwImportGo')) el('hwImportGo').disabled = false;
+    };
+  }
+
+  /* v2.9.4: rows that make a Damage Demand or QMS choice hard: duplicates, empty supplier / code / price,
+     and model names that differ only in spaces or case (for example "MOT 5.5 kW" and "MOT 5.5kW") */
+  function checkCatalogue() {
+    const rows = CAT.rows.filter(usable), key = v => String(v || '').toLowerCase().replace(/\s+/g, ' ').trim();
+    const groups = new Map();
+    for (const r of rows) {
+      const k = r.system + '\u0001' + r.model + '\u0001' + (r.itemCode ? 'c:' + key(r.itemCode) : 'n:' + key(r.itemName || r.hardware) + '|' + key(r.spec));
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(r);
+    }
+    const dup = [...groups.values()].filter(g => g.length > 1);
+    const names = new Map();
+    for (const r of CAT.rows) { const k = r.system + '\u0001' + squash(r.model); if (!names.has(k)) names.set(k, new Set()); names.get(k).add(r.model); }
+    const spelling = [...names.entries()].filter(([, v]) => v.size > 1).map(([k, v]) => ({system: k.split('\u0001')[0], models: [...v]}));
+    return {dup, spelling, supplier: rows.filter(r => !String(r.supplier || '').trim()), code: rows.filter(r => !String(r.itemCode || '').trim()),
+      price: rows.filter(r => r.value == null || r.value === ''), total: rows.length};
+  }
+  function dataCheck() {
+    const c = checkCatalogue();
+    const where = r => h(r.system) + ' › ' + h(r.model);
+    const list = (title, help, items, render, open = true) => `<details class="hw-check-block" ${items.length && open ? 'open' : ''}><summary><b>${h(title)}</b> <span class="hw-check-count ${items.length ? 'warn' : ''}">${items.length}</span></summary>
+      <p class="note">${h(help)}</p>${items.length ? `<div class="tbl-wrap" tabindex="0"><table class="tbl hw-table"><tbody>${items.slice(0, 300).map(render).join('')}</tbody></table></div>${items.length > 300 ? `<p class="note">Showing the first 300 of ${items.length}. Download Excel for all.</p>` : ''}` : '<p class="note">Nothing found.</p>'}</details>`;
+    const row = r => `<tr><td>${where(r)}</td><td>${h(r.itemCode || '—')}</td><td>${h(r.itemName || r.hardware)}</td><td>${h(r.spec)}</td><td>${h(r.supplier || '—')}</td><td>${h(money(r.value))}</td></tr>`;
+    openDialog('Hardware Database data check', `<p class="note">${c.total} rows checked. Fix these rows with Edit on the model page so the Raise Damage Demand and QMS forms find the right part.</p>
+      ${list('Model names that look the same', 'The same model written in two ways. A support request with one spelling may not find the parts saved under the other. Rename one model so both match.', c.spelling, s => `<tr><td>${h(s.system)}</td><td>${s.models.map(m => '<code>' + h(m) + '</code>').join(' and ')}</td></tr>`)}
+      ${list('Repeated rows', 'The same item code (or the same name and spec without a code) twice in one model.', c.dup, g => `<tr><td>${where(g[0])}</td><td>${h(g[0].itemCode || '—')}</td><td>${h(g[0].itemName || g[0].hardware)}</td><td>${g.length} rows</td></tr>`)}
+      ${list('Supplier is empty', 'These parts show "Supplier: not set" in Raise Damage Demand and cannot be found by supplier name.', c.supplier, row)}
+      ${list('Item code is empty', 'Parts without an item code (shown as "no code").', c.code, row, false)}
+      ${list('Price is empty', 'Damage Demand shows no price for these parts.', c.price, row, false)}
+      <div class="engineering-actions"><button type="button" class="btn ghost" id="hwCheckXlsx">Download Excel</button><button type="button" class="btn" id="hwCheckClose">Close</button></div>`);
+    el('hwCheckClose').onclick = closeDialog;
+    el('hwCheckXlsx').onclick = async () => {
+      const head = ['Control system', 'Model', 'Item code', 'Item name', 'Spec', 'Supplier', 'Price (৳)'];
+      const cells = r => [r.system, r.model, r.itemCode || '', r.itemName || r.hardware || '', r.spec || '', r.supplier || '', r.value == null ? '' : r.value];
+      await WlfExports.excel([
+        {name: 'Model names', headers: ['Control system', 'Spellings'], rows: c.spelling.map(s => [s.system, s.models.join(' | ')])},
+        {name: 'Repeated rows', headers: [...head, 'Times'], rows: c.dup.map(g => [...cells(g[0]), g.length])},
+        {name: 'Supplier empty', headers: head, rows: c.supplier.map(cells)},
+        {name: 'Item code empty', headers: head, rows: c.code.map(cells)},
+        {name: 'Price empty', headers: head, rows: c.price.map(cells)}], 'WLF-Hardware-Data-Check');
     };
   }
 

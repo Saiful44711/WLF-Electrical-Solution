@@ -475,7 +475,7 @@ const WlfDamage = (() => {
         <label>Supplier name<input name="supplier" maxlength="120" required autocomplete="off" value="${h(d.demandSupplier || '')}"></label>
         <label>Claim date<input name="date" type="date"></label>
         <label>Note (optional)<textarea name="note" maxlength="500" rows="2"></textarea></label>
-        <div class="engineering-actions"><button type="submit" class="btn">Save: Claim Sent to Supplier</button>
+        <div class="engineering-actions"><button type="submit" class="btn">Save: Supplier Claimed</button>
           <button type="button" class="btn ghost" id="supClaimCancel">Back</button></div>
       </form>
       <form id="supConfirmForm" class="supplier-form" hidden>
@@ -489,7 +489,7 @@ const WlfDamage = (() => {
           <button type="button" class="btn ghost" id="supRefCancel">Back</button></div>
       </form>
       <div class="engineering-actions supplier-actions">
-        ${claim ? '<button type="button" class="btn" id="supClaimOpen">Claim Sent to Supplier</button>' : ''}
+        ${claim ? '<button type="button" class="btn" id="supClaimOpen">Supplier Claimed</button>' : ''}
         ${confirm ? '<button type="button" class="btn" id="supConfirm">Supplier Accepted Claim</button>' : ''}
         ${editRef ? `<button type="button" class="btn ghost" id="supRefOpen">${sp.reference ? 'Edit reference' : 'Add reference'}</button>` : ''}
         ${root && received ? '<button type="button" class="btn ghost-danger" data-sup-undo-received>Undo Received</button>' : ''}
@@ -523,7 +523,7 @@ const WlfDamage = (() => {
       event.preventDefault();
       const f = forms[0].elements;
       if (!f.supplier.value.trim()) { status.textContent = 'Enter the supplier name.'; f.supplier.focus(); return; }
-      run('markSupplierClaim', {id: d.id, supplier: f.supplier.value.trim(), date: f.date.value, note: f.note.value.trim()}, 'Claim Sent to Supplier saved.', all());
+      run('markSupplierClaim', {id: d.id, supplier: f.supplier.value.trim(), date: f.date.value, note: f.note.value.trim()}, 'Supplier Claimed saved.', all());
     };
     if (forms[1]) forms[1].onsubmit = event => {
       event.preventDefault();

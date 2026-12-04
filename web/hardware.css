@@ -142,3 +142,11 @@
 .hw-chg{margin:4px 0 8px 18px;padding:0;font-size:.92em}
 .hw-chg .hw-old{color:#b3261e;text-decoration:line-through;overflow-wrap:anywhere}
 .hw-chg .hw-new{color:#1b7a3a;font-weight:600;overflow-wrap:anywhere}
+/* v2.9.4: Hardware Database data check */
+.hw-check-block{border:1px solid var(--line,#d6dde5);border-radius:12px;padding:8px 12px;margin:10px 0}
+.hw-check-block summary{cursor:pointer;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hw-check-count{display:inline-block;min-width:24px;text-align:center;border-radius:999px;padding:1px 8px;font-size:12px;font-weight:700;background:#dcfce7;color:#166534}
+.hw-check-count.warn{background:#fef3c7;color:#92400e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hw-check-count{background:#14532d;color:#bbf7d0}:root:not([data-theme="light"]) .hw-check-count.warn{background:#78350f;color:#fde68a}}
+:root[data-theme="dark"] .hw-check-count{background:#14532d;color:#bbf7d0}
+:root[data-theme="dark"] .hw-check-count.warn{background:#78350f;color:#fde68a}

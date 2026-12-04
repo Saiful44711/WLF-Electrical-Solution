@@ -138,6 +138,11 @@ export function activitySheets(categories,entries) {
     [],r=>[],r=>r.form_schema));
 }
 const when=value=>value?String(value):'';
+/* v2.9.4: Damage Demand / Supplier Claim backups show Bangladesh time, e.g. 03 Dec 2026 11:26 */
+const MON3=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const dhakaAt=value=>{if(!value)return '';const t=new Date(value);if(isNaN(t))return String(value);const d=new Date(t.getTime()+6*3600e3);
+  return String(d.getUTCDate()).padStart(2,'0')+' '+MON3[d.getUTCMonth()]+' '+d.getUTCFullYear()+' '+String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0');};
+const STAGE={Demand:'Pending','In Process':'In Process','Sent to Site':'Sent to Site','Repair Pending':'At factory · Repair pending',Repaired:'Repair Done','In Warranty Store':'In Warranty Store',Wasted:'Waste pending','Waste Done':'Waste Done'};
 const hwSections={control:'Control system',lop:'LOP',cop:'COP',faceplate:'COP faceplate',transom:'Transom',cable:'Travelling cable',other:'Other components',avr:'AVR',paid:'Paid feature'};
 export function projectSheets(records) {
   const tasks=r=>Array.isArray(r.project?.data?.tasks)?r.project.data.tasks:[];
@@ -168,18 +173,24 @@ export function qmsSheets(records) {
 }
 export function demandSheets(records) {
   const d=records.map(r=>r.demand);
-  return [{name:'Damage Demand',headers:['Demand no','Request','Team','Project','Lift ID','Requested by','Requested at (UTC)','Controllers','Problem categories','Item name','Item code','Item spec','Quantity',
-    'Solution','Duration (min)','Confirmed by','Received by','Received at (UTC)','Supplier claim','Supplier'],
-    rows:d.map(x=>[x.demand_no,x.request_reference,x.category,x.project,x.lift_id,x.requester_name,when(x.requested_at),x.controllers,x.problem_categories,x.item_name,x.item_code,
-      x.item_spec,x.quantity,x.solution_statement,x.duration_minutes===null?'':Number(x.duration_minutes),x.confirmed_name,x.received_name||'',when(x.received_at),
-      x.claim_at?(x.sc_received_at?'Goods received':x.confirm_at?'Confirmed':'Yes'):'No',x.claim_supplier||''])}];
+  const sheets=[{name:'Damage Demand',headers:['Demand no','Request','Team','Project','Lift ID','Requested by','Requested at (Dhaka)','Controllers','Problem categories','Item name','Item code','Item spec','Quantity',
+    'Solution','Duration (min)','Confirmed by','Received by','Received at (Dhaka)','Supplier claim','Supplier','Warranty status','Items in demand'],
+    rows:records.map(r=>{const x=r.demand;return [x.demand_no,x.request_reference,x.category,x.project,x.lift_id,x.requester_name,dhakaAt(x.requested_at||x.created_at),x.controllers,x.problem_categories,x.item_name,x.item_code,
+      x.item_spec,x.quantity,x.solution_statement,x.duration_minutes===null?'':Number(x.duration_minutes),x.confirmed_name,x.received_name||'',dhakaAt(x.received_at),
+      x.claim_at?(x.sc_received_at?'Goods received':x.confirm_at?'Confirmed':'Yes'):'No',x.claim_supplier||'',r.warranty||'Not specified',Array.isArray(r.items)?r.items.length:1];})}];
+  /* v2.9.4: one line per item (a demand can hold up to 30 items) with its own status */
+  const items=records.flatMap(r=>(Array.isArray(r.items)?r.items:[]).map(i=>[r.demand.demand_no,r.demand.request_reference,r.demand.category,r.demand.project,r.demand.lift_id,r.warranty||'Not specified',
+    i.position,i.item,i.code,i.spec,i.supplier,i.price==null?'':Number(i.price),i.quantity,STAGE[i.stage]||i.stage,dhakaAt(i.sentAt),dhakaAt(i.factoryAt),dhakaAt(i.repairedAt),dhakaAt(i.storeAt),dhakaAt(i.wastedAt),dhakaAt(i.wasteDoneAt)]));
+  if(records.some(r=>Array.isArray(r.items)))sheets.push({name:'Items',headers:['Demand no','Request','Team','Project','Lift ID','Warranty status','#','Item name','Item code','Item spec','Supplier','Item price (BDT)','Quantity','Item status',
+    'Sent to site (Dhaka)','Received at factory (Dhaka)','Repair done (Dhaka)','Warranty store (Dhaka)','Wasted (Dhaka)','Waste done (Dhaka)'],rows:items});
+  return sheets;
 }
 export function claimSheets(records) {
   const d=records.map(r=>r.demand);
-  return [{name:'Supplier Claim',headers:['Demand no','Request','Team','Project','Lift ID','Item name','Item code','Quantity','Supplier','Claim date','Claim raised by','Claim raised at (UTC)',
-    'Note','Confirmed by','Confirmed at (UTC)','Goods received by','Goods received at (UTC)'],
+  return [{name:'Supplier Claim',headers:['Demand no','Request','Team','Project','Lift ID','Item name','Item code','Quantity','Supplier','Claim date','Claim raised by','Claim raised at (Dhaka)',
+    'Note','Confirmed by','Confirmed at (Dhaka)','Goods received by','Goods received at (Dhaka)'],
     rows:d.map(x=>[x.demand_no,x.request_reference,x.category,x.project,x.lift_id,x.item_name,x.item_code,x.quantity,x.claim_supplier||'',x.claim_date||'',x.claim_name||'',
-      when(x.claim_at),x.claim_note||'',x.confirm_name||'',when(x.confirm_at),x.sc_received_name||'',when(x.sc_received_at)])}];
+      dhakaAt(x.claim_at),x.claim_note||'',x.confirm_name||'',dhakaAt(x.confirm_at),x.sc_received_name||'',dhakaAt(x.sc_received_at)])}];
 }
 export function backupSheets(snapshot) {
   if (snapshot.kind==='project') return projectSheets(snapshot.records);

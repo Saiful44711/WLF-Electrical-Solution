@@ -301,8 +301,18 @@ export function damageReport(data, generated) {
       ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'int', 'text', 'text'],
       list.slice().sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team) || String(a.at).localeCompare(String(b.at)))
         .map(d => ({cells: [d.section, d.reference, dhakaTime(d.at), d.requester, d.project, d.liftId, clean(d.controllers), clean(d.problems), d.item, d.model, d.brand, qty(d), d.confirmedBy,
-          d.claimed ? 'Sent to supplier' : d.received ? 'Received' : 'Waiting']})),
+          d.claimed ? 'Sent to supplier' : d.flow || (d.received ? 'Received' : 'Waiting')]})),
       {widths: [16, 10, 17, 20, 18, 9, 12, 22, 22, 16, 12, 6, 18, 14]})]});
+  /* v2.9.4: every item of every demand, with its own status, warranty status and price */
+  const STAGE = {Demand: 'Pending', 'In Process': 'In Process', 'Sent to Site': 'Sent to Site', 'Repair Pending': 'At factory · Repair pending', Repaired: 'Repair Done',
+    'In Warranty Store': 'In Warranty Store', Wasted: 'Waste pending', 'Waste Done': 'Waste Done'};
+  if (list.some(d => Array.isArray(d.items))) sheets.push({name: 'Items', title: 'Damage Demand · Every item · ' + monthName(month), subtitle: sub, ...info, blocks: [
+    block('Every item of the month (a demand can hold several items)', ['Section', 'Reference', 'Date (Dhaka)', 'Project', 'Lift ID', 'Warranty', 'Item', 'Item code', 'Supplier', 'Price (BDT)', 'Qty', 'Item status'],
+      ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'int', 'text'],
+      list.slice().sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team) || String(a.at).localeCompare(String(b.at)))
+        .flatMap(d => (Array.isArray(d.items) ? d.items : []).map(i => ({cells: [d.section, d.reference, dhakaTime(d.at), d.project, d.liftId, d.warranty || 'Not specified',
+          i.item, i.code || '', i.supplier || '', i.price == null ? '' : Number(i.price).toFixed(2), Number(i.quantity) || 0, STAGE[i.stage] || i.stage]}))),
+      {widths: [16, 10, 17, 18, 9, 12, 26, 12, 14, 11, 6, 22]})]});
   return {sheets, records: list.length};
 }
 

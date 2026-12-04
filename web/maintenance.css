@@ -23,3 +23,10 @@
 :root[data-theme="dark"] .sys-ok{color:#4ade80}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sys-ok{color:#4ade80}}
 #wlfErrorTable .err-detail{white-space:pre-wrap;max-width:520px;font-size:12px;margin:6px 0 0}
+/* v2.9.4: database size bar and the Super Admin action log */
+.sys-bar{display:inline-block;vertical-align:middle;width:110px;max-width:40vw;height:8px;border-radius:99px;background:rgba(127,127,127,.25);overflow:hidden}
+.sys-bar i{display:block;height:100%;background:#16a34a}
+.sys-bar i.warm{background:#d97706}
+.sys-bar i.hot{background:#dc2626}
+#wlfAdminLogTable td.sys-detail{min-width:220px;max-width:520px;white-space:normal;overflow-wrap:anywhere}
+#wlfSizeCard details{margin-top:10px}
