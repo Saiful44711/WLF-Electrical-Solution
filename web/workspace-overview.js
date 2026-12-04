@@ -368,8 +368,8 @@ const WlfOverview = (() => {
       const byUser = table(['R&I user','Supplier claims raised'], panel.map(u => [h(u.name), count(u.claims)]), 'Supplier claims by R&I user');
       if (!c) return apCard('Supplier claim · ' + who, period, '<p class="note">' + h(data.insightsNote || 'Supplier claim figures are loading…') + '</p>' + byUser) + curveCard('claims');
       const share = (n, t) => t ? Math.round(n * 1000 / t) / 10 + '%' : '—';
-      const kpi = `<div class="overview-metrics">${metric('Claims sent to suppliers', count(c.claims), 'blue')}${metric('Pending', count(c.pending), 'amber', share(c.pending, c.claims) + ' of the claims')}${metric('Received', count(c.received), 'teal', share(c.received, c.claims) + ' of the claims')}${metric('Units claimed', count(c.units), 'violet')}${metric('Pending now (all dates)', count(c.pendingNow), 'amber')}</div>`
-        + (c.waiting ? `<p class="note">${count(c.waiting)} more waiting for the second Yes (not yet sent).</p>` : '');
+      const kpi = `<div class="overview-metrics">${metric('Supplier claimed', count(c.claims), 'blue')}${metric('Pending', count(c.pending), 'amber', share(c.pending, c.claims) + ' of the claims')}${metric('Received', count(c.received), 'teal', share(c.received, c.claims) + ' of the claims')}${metric('Units claimed', count(c.units), 'violet')}${metric('Pending now (all dates)', count(c.pendingNow), 'amber')}</div>`
+        + (c.waiting ? `<p class="note">${count(c.waiting)} more marked Supplier Claimed, waiting for Supplier Confirmed.</p>` : '');
       const top = c.suppliers[0], topUnits = Math.max(0, ...c.components.map(k => Number(k.units)));
       const suppliers = c.suppliers.length ? `<div class="tbl-wrap overview-table" tabindex="0" aria-label="Claims by supplier"><table class="tbl" id="apClaimSuppliers"><thead><tr>${['Supplier','Claims','Pending','Received','Units','Share of claims','Component claimed most'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
           c.suppliers.map(x => `<tr${x === top && (c.suppliers.length === 1 || c.suppliers[1].claims < x.claims) ? ' class="ap-top"' : ''}><td>${h(x.supplier)}</td><td>${count(x.claims)}</td><td>${count(x.pending)}</td><td>${count(x.received)}</td><td>${count(x.units)}</td><td>${share(x.claims, c.claims)}</td><td>${h(x.topItem || '—')}${x.topUnits ? ' · ' + count(x.topUnits) + ' units' : ''}</td></tr>`).join('')
@@ -377,7 +377,7 @@ const WlfOverview = (() => {
       const comps = c.components.length ? `<div class="tbl-wrap overview-table" tabindex="0" aria-label="Components claimed most"><table class="tbl" id="apClaimComponents"><thead><tr>${['Component','Supplier','Claims','Units','Pending'].map(x => `<th scope="col">${x}</th>`).join('')}</tr></thead><tbody>${
           c.components.map(k => `<tr${Number(k.units) === topUnits && c.components.filter(z => Number(z.units) === topUnits).length === 1 ? ' class="ap-top"' : ''}><td>${h(k.item || '—')}</td><td>${h(k.supplier)}</td><td>${count(k.claims)}</td><td>${count(k.units)}</td><td>${count(k.pending)}</td></tr>`).join('')
         }</tbody></table></div>` : '';
-      return apCard('Supplier claim · ' + period, 'Claims count from the day of the second Yes (sent to the supplier). The R&I user filter applies to the last table only.', kpi + suppliers)
+      return apCard('Supplier claim · ' + period, 'Claims count from the day of Supplier Confirmed (after Supplier Claimed). The R&I user filter applies to the last table only.', kpi + suppliers)
         + (comps ? apCard('Components claimed most', period + ' · by units', comps) : '')
         + apCard('Supplier claims by R&I user · ' + who, period, byUser) + curveCard('claims');
     }

@@ -4,7 +4,7 @@ const WlfExcelBackup=(()=>{
   const h=value=>esc(String(value??''));
   const moduleNames={support:'Technical Support',activity:'R&I Team Activity',project:'R&I Project Manager',qms:'QMS data',damage:'Damage Demand',claim:'Supplier Claim'};
   const clearText={support:'Solved support requests',activity:'Completed or Solved activity entries',project:'projects whose status is Done',
-    qms:'QMS lift records (every lift in this backup)',damage:'demands that are Received (and, if sent to the supplier, whose claim goods are Received)',
+    qms:'QMS lift records (every lift in this backup)',damage:'demands that are Received (and, if Supplier Claimed, whose claim goods are Received)',
     claim:'supplier claims whose goods are Received'};
   const today=()=>AccessCore.dateKey(new Date());
   function mount(root,api) {

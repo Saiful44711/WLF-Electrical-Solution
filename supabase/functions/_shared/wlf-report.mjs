@@ -267,7 +267,7 @@ function damageBlocks(list, units, scope) {
   return [
     {heading: 'Overview', headers: ['Item', 'Value'], types: ['text', 'value'], rows: [
       ['Damage demands', n], ['Units (total quantity)', u], ...(units != null ? [['Share of all damaged units', pctText(share(u, units))]] : []),
-      ['Received from stock', list.filter(d => d.received).length], ['Waiting', list.filter(d => !d.received).length], ['Sent to supplier (claim)', list.filter(d => d.claimed).length],
+      ['Received from stock', list.filter(d => d.received).length], ['Waiting', list.filter(d => !d.received).length], ['Supplier Claimed', list.filter(d => d.claimed).length],
       ['Most frequent problem', problems.length ? problems[0].key + ' (' + problems[0].n + ', ' + pctText(share(problems[0].n, n)) + ')' : '—'],
       ['Component failing most', parts.length ? parts[0].items[0].item + (parts[0].items[0].model ? ' · ' + parts[0].items[0].model : '') + ' (' + parts[0].w + ' units)' : '—']].map(c => ({cells: c}))},
     block('Problems ' + scope + ' · most frequent first', ['Problem category', 'Demands', 'Share', 'Units'], ['text', 'int', 'pct', 'int'],
@@ -301,7 +301,7 @@ export function damageReport(data, generated) {
       ['text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'text', 'int', 'text', 'text'],
       list.slice().sort((a, b) => order.indexOf(a.team) - order.indexOf(b.team) || String(a.at).localeCompare(String(b.at)))
         .map(d => ({cells: [d.section, d.reference, dhakaTime(d.at), d.requester, d.project, d.liftId, clean(d.controllers), clean(d.problems), d.item, d.model, d.brand, qty(d), d.confirmedBy,
-          d.claimed ? 'Sent to supplier' : d.flow || (d.received ? 'Received' : 'Waiting')]})),
+          d.claimed ? 'Supplier Claimed' : d.flow || (d.received ? 'Received' : 'Waiting')]})),
       {widths: [16, 10, 17, 20, 18, 9, 12, 22, 22, 16, 12, 6, 18, 14]})]});
   /* v2.9.4: every item of every demand, with its own status, warranty status and price */
   const STAGE = {Demand: 'Pending', 'In Process': 'In Process', 'Sent to Site': 'Sent to Site', 'Repair Pending': 'At factory · Repair pending', Repaired: 'Repair Done',

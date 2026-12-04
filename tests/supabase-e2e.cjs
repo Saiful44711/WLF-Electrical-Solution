@@ -1927,8 +1927,8 @@ fs.mkdirSync('test-results/v266',{recursive:true});
   // Supplier Claim
   const inClaim="confirm_at>=($1::date::timestamp at time zone 'Asia/Dhaka') and confirm_at<(($2::date+1)::timestamp at time zone 'Asia/Dhaka')";
   const dbc=await q1(`select count(*)::int claims, count(*) filter (where sc_received_at is null)::int pending, count(*) filter (where sc_received_at is not null)::int received from wlf_private.damage_demands where ${inClaim}`);
-  await page.selectOption('#apDash','claims');await page.locator('#apBody .overview-metric').filter({hasText:'Claims sent to suppliers'}).waitFor();
-  assert.equal(await metricVal('Claims sent to suppliers'),dbc.claims);assert.equal(await metricVal('Pending'),dbc.pending);assert.equal(await metricVal('Received'),dbc.received);
+  await page.selectOption('#apDash','claims');await page.locator('#apBody .overview-metric').filter({hasText:'Supplier claimed'}).waitFor();
+  assert.equal(await metricVal('Supplier claimed'),dbc.claims);assert.equal(await metricVal('Pending'),dbc.pending);assert.equal(await metricVal('Received'),dbc.received);
   if(dbc.claims){assert.ok(await page.locator('#apClaimSuppliers tbody tr').count()>=1);assert.equal(await page.locator('#apClaimSuppliers tr.ap-top').count()<=1,true);}
   console.log('v2.7.1 dashboards: lifts',dbq.lifts,'claims',JSON.stringify(dbc));
   await page.locator('#apBody').scrollIntoViewIfNeeded();await shot2('02-supplier-claim-desktop');
