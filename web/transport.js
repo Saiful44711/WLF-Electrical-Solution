@@ -44,6 +44,7 @@ async function rpcOnce(action,args){
  if(action==='getSession'&&!SESSION)prefetchStart(auth.data.session.user.id);
  var result;try{result=await(prefetchTake(action,auth.data.session.user.id,cleanArgs)||dbCall(action,cleanArgs));}catch(err){if(action==='getSession')PREFETCH={};throw err;}
  if(action==='transitionSupportRequest'&&cleanArgs[0]&&cleanArgs[0].action==='forward')pushFlush();
+ if(action==='siteData')pushFlush();
  if(action==='transitionSupportRequest'&&window.WlfForwarded)setTimeout(function(){WlfForwarded.refresh(true);},0);
  if(action==='getSession'){result.token=auth.data.session.user.id;result.offlineUntil=Date.now()+Math.min(24,Number(CFG.offlineHours)||24)*3600000;}
  if(action==='getAppContext'&&result.components){Object.assign(result,componentSnapshot(result.components));delete result.components;}
@@ -108,3 +109,11 @@ window.addEventListener('online',async function(){
   var token=T();try{var session=await rpc('getSession',[token]);if(!SESSION||T()!==token)return;if(session.role!==SESSION.role||session.accessRevision!==SESSION.accessRevision){forceLogout('Your access changed. Please log in again.');return;}SESSION.offlineUntil=session.offlineUntil;cacheSession(SESSION);if(window.LiveWorkspace)LiveWorkspace.refreshNotifications();if(AccessCore.superUser(SESSION))syncOutbox(true);}
   catch(err){if(/SESSION_EXPIRED/.test(err.message)){if(SESSION&&T()===token)forceLogout('Your session has expired. Connect and log in again; pending entries remain saved.');}else showMsg('Connection restored, but server verification failed. Pending entries remain saved. '+err.message,'info');}
 });window.addEventListener('offline',refreshShell);
+
+/* v2.9.6: support chat photos in the private Storage bucket "support-chat" (rules in UPDATE_V296.sql) */
+var WlfChatStore={
+ upload:async function(path,blob){var r=await client().storage.from('support-chat').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false,cacheControl:'3600'});if(r.error)throw Error(r.error.message||'Photo upload failed');return path;},
+ sign:async function(paths){if(!paths.length)return {};var r=await client().storage.from('support-chat').createSignedUrls(paths,3600);if(r.error)throw Error(r.error.message||'Photo link failed');var out={};(r.data||[]).forEach(function(x){if(x&&x.signedUrl)out[x.path]=x.signedUrl;});return out;},
+ download:async function(path){var r=await client().storage.from('support-chat').download(path);if(r.error)throw Error(r.error.message||'Photo download failed');return r.data;},
+ remove:async function(paths){for(var i=0;i<paths.length;i+=100){var r=await client().storage.from('support-chat').remove(paths.slice(i,i+100));if(r.error)throw Error(r.error.message||'Photo delete failed');}return paths.length;}
+};

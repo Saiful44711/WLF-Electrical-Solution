@@ -55,10 +55,17 @@ const WlfSystemStatus = (() => {
       '<p class="note">How much of the Supabase space is used. On the Supabase Free plan the database limit is 500 MB and file storage 1 GB; check your own plan in the Supabase Dashboard (Usage).</p>' +
       '<div id="wlfSizeRows" aria-live="polite">Checking…</div></section>' +
       '<section class="card wlf-module" id="wlfAdminLogCard"><h3>Super Admin action log</h3>' +
-      '<p class="note">Deletes, restores, Undo, imports, settings and access changes made by a Super Admin, newest first. Kept for about one year.</p>' +
-      '<div class="wlf-tools-actions"><label class="sr-only" for="wlfAdminLogDays">Period</label><select id="wlfAdminLogDays"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="366">Last 12 months</option></select>' +
+      '<p class="note">Deletes, restores, Undo, imports, settings and access changes made by a Super Admin in the last 7 days, newest first. Older entries are deleted automatically.</p>' +
+      '<form class="wlf-tools-actions" id="wlfUserFind"><label class="sr-only" for="wlfUserFindQ">User ID or name</label><input id="wlfUserFindQ" type="search" maxlength="80" placeholder="Search a user by ID or name"><button type="submit" class="btn">Show access</button></form>' +
+      '<div id="wlfUserFindOut" aria-live="polite"></div>' +
+      '<div class="wlf-tools-actions">' +
       '<button type="button" class="btn ghost" id="wlfAdminLogRefresh">Refresh</button><button type="button" class="btn ghost" id="wlfAdminLogXlsx">Download Excel</button></div>' +
-      '<div id="wlfAdminLogList" aria-live="polite">Loading…</div></section>';
+      '<div id="wlfAdminLogList" aria-live="polite">Loading…</div></section>' +
+      '<section class="card wlf-module" id="wlfChatBackupCard"><h3>Chat backup</h3>' +
+      '<p class="note">Chat of the support requests (text and photos) between two dates (Dhaka, both days included). The backup is an Excel file plus a ZIP of the photos. Deleting removes only the chat; the requests, solutions and reports stay.</p>' +
+      '<div class="chat-backup-form"><label>From<input type="date" id="wlfChatFrom"></label><label>To<input type="date" id="wlfChatTo"></label></div>' +
+      '<div class="wlf-tools-actions"><button type="button" class="btn" id="wlfChatBackup">Backup only</button><button type="button" class="btn ghost" id="wlfChatBackupDelete">Backup and delete</button><button type="button" class="btn ghost danger" id="wlfChatDeleteOnly">Delete without backup</button></div>' +
+      '<p class="note" id="wlfChatStatus" role="status"></p></section>';
     const get = s => root.querySelector(s);
     async function status() {
       const rows = [], app = WLF_APP_VERSION;
@@ -121,7 +128,8 @@ const WlfSystemStatus = (() => {
       importCatalogue: 'Imported Hardware Database rows', deleteQmsLift: 'Deleted a QMS lift', deleteQmsField: 'Deleted a QMS field', saveSupportAging: 'Changed old-request colours',
       deleteAnnouncement: 'Deleted an announcement', restoreRecycleItem: 'Restored from the Recycle bin', purgeRecycleItems: 'Deleted permanently (Recycle bin)',
       purgeUsageLog: 'Deleted the old activity log', purgeUsageRange: 'Deleted activity log of a period', undoSupplierReceive: 'Undo Supplier Claim goods received',
-      adminImportData: 'Imported data', adminImportComponents: 'Imported components', saveAppUserAccess: 'Changed a user'};
+      adminImportData: 'Imported data', adminImportComponents: 'Imported components', saveAppUserAccess: 'Changed a user',
+      setRequestTest: 'Changed a test mark', deleteSupportChat: 'Deleted a chat message', purgeChat: 'Deleted chat'};
     const detailText = r => {
       const d = r.detail || {};
       if (r.action === 'saveAppUserAccess') {
@@ -137,18 +145,47 @@ const WlfSystemStatus = (() => {
     let logRows = [];
     async function adminLog() {
       try {
-        const out = await rpc('getAdminLog', [T(), {days: get('#wlfAdminLogDays').value}]);
+        const out = await rpc('getAdminLog', [T(), {}]);
         if (!current()) return;
         logRows = out.rows || [];
         get('#wlfAdminLogList').innerHTML = logRows.length
           ? '<p class="note">' + logRows.length + ' action(s)' + (logRows.length >= 500 ? ' (the newest 500)' : '') + '.</p><div class="tbl-wrap"><table class="tbl" id="wlfAdminLogTable"><thead><tr><th>Time (Dhaka)</th><th>Who</th><th>Action</th><th>Details</th></tr></thead><tbody>' +
             logRows.map(r => '<tr><td>' + h(when(r.at)) + '</td><td>' + h(r.by) + '</td><td>' + h(NAMES[r.action] || r.action) + '</td><td class="sys-detail">' + h(detailText(r)) + '</td></tr>').join('') + '</tbody></table></div>'
-          : '<p class="note">No Super Admin action in this period.</p>';
+          : '<p class="note">No Super Admin action in the last 7 days.</p>';
       } catch (err) {
         if (current()) get('#wlfAdminLogList').innerHTML = '<p class="error-text">' + h(/Unsupported|Unknown action/i.test(err.message) ? 'Run UPDATE_V294.sql in Supabase to use the action log.' : err.message) + '</p>';
       }
     }
-    get('#wlfAdminLogDays').onchange = adminLog;
+    /* v2.9.6: one user's current access and its change history */
+    let tickLabels = {};
+    const changeText = c => Object.entries(c || {}).map(([k, v]) => (k === 'added' || k === 'removed') ? (k === 'added' ? 'Ticks added: ' : 'Ticks removed: ') + (v || []).map(x => tickLabels[x] || x).join(', ')
+      : v && typeof v === 'object' ? k + ': ' + (v.from ?? '—') + ' → ' + (v.to ?? '—') : '').filter(Boolean).join(' · ');
+    get('#wlfUserFind').onsubmit = async ev => {
+      ev.preventDefault();
+      const out = get('#wlfUserFindOut'), q = get('#wlfUserFindQ').value.trim();
+      out.textContent = 'Searching…';
+      try {
+        const r = await rpc('findUserAccess', [T(), {q}]);
+        if (!current()) return;
+        tickLabels = r.labels || {};
+        out.innerHTML = (r.users || []).length ? r.users.map(u => '<div class="user-access-hit"><b>' + h(u.name) + (u.empId ? ' (' + h(u.empId) + ')' : '') + '</b> · ' + h(u.role) + ' · ' + h(u.status) + (u.section ? ' · ' + h(u.section) : '') + '<br><small>' + h(u.email) + '</small>' +
+          '<details open><summary>Current access (' + u.permissions.length + ')</summary>' + (u.permissions.length ? '<ul>' + u.permissions.map(x => '<li>' + h(x) + '</li>').join('') + '</ul>' : '<p class="note">No access ticks.</p>') + '</details>' +
+          '<details><summary>Access change history (' + u.history.length + ')</summary>' + (u.history.length ? '<div class="tbl-wrap"><table class="tbl"><thead><tr><th>Time (Dhaka)</th><th>Changed by</th><th>Change</th></tr></thead><tbody>' +
+            u.history.map(x => '<tr><td>' + h(when(x.at)) + '</td><td>' + h(x.by) + '</td><td class="sys-detail">' + h(changeText(x.changes)) + '</td></tr>').join('') + '</tbody></table></div>' : '<p class="note">No change recorded.</p>') + '</details></div>').join('')
+          : '<p class="note">No user matches.</p>';
+      } catch (err) { if (current()) out.innerHTML = '<p class="error-text">' + h(/Unsupported|Unknown action/i.test(err.message) ? 'Run UPDATE_V296.sql in Supabase to search users.' : err.message) + '</p>'; }
+    };
+    /* v2.9.6: chat backup of a period */
+    const chatRun = mode => {
+      const from = get('#wlfChatFrom').value, to = get('#wlfChatTo').value, st = get('#wlfChatStatus');
+      if (!from || !to) { st.textContent = 'Choose both From and To dates.'; return; }
+      if (from > to) { st.textContent = 'From date must be on or before To date.'; return; }
+      ['#wlfChatBackup', '#wlfChatBackupDelete', '#wlfChatDeleteOnly'].forEach(x => { get(x).disabled = true; });
+      WlfSupportX.adminChat({from, to}, mode, st).finally(() => ['#wlfChatBackup', '#wlfChatBackupDelete', '#wlfChatDeleteOnly'].forEach(x => { if (get(x)) get(x).disabled = false; }));
+    };
+    get('#wlfChatBackup').onclick = () => chatRun('backup');
+    get('#wlfChatBackupDelete').onclick = () => chatRun('backup-delete');
+    get('#wlfChatDeleteOnly').onclick = () => chatRun('delete');
     get('#wlfAdminLogRefresh').onclick = () => { get('#wlfAdminLogList').textContent = 'Loading…'; adminLog(); size(); };
     get('#wlfAdminLogXlsx').onclick = async () => {
       try {

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.9.6 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.9.5 → 2.9.6 · ৬ ডিসেম্বর ২০২৬</p>
+<h1>Waiting for site data, রিকোয়েস্টের ভেতরে চ্যাট (ছবিসহ), চ্যাট ব্যাকআপ, ফর্মের নতুন তালিকা, ৭ দিনের অ্যাকশন লগ আর ইউজার সার্চ</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function, (৩) GitHub। নতুন কোনো টিক দিতে হবে না। শেষে System status কার্ডে তিনটাই 2.9.6 দেখাবে।</p>
+</header>
+<nav class="small"><a href="#first">জরুরি কথা</a><a href="#what">কী নতুন</a><a href="#steps">ধাপে ধাপে</a><a href="#check">যাচাই</a><a href="#verified">যা যাচাই হয়েছে / হয়নি</a></nav>
+<section id="first"><h2>আগে একটা জরুরি কথা</h2>
+<div class="attention"><b>v2.9.5 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V296.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V295.sql first" দেখাবে।</div>
+<div class="note">কোনো পুরোনো ডাটা মুছবে না। শুধু একটা জিনিস বদলায়: Super Admin action log-এ ৭ দিনের পুরোনো সারিগুলো মুছে যাবে (আপনি এটাই চেয়েছিলেন)।</div>
+<div class="note">সফটওয়্যার লাইভ (৬১ জন ইউজার), তাই কম ব্যস্ত সময়ে করুন। SQL চালাতে কয়েক সেকেন্ড লাগে।</div></section>
+<section id="what"><h2>কী নতুন</h2><ol>
+<li><b>Waiting for site data (সব Technical Support সেকশনে):</b>
+<ul><li>রিকোয়েস্ট Receive করার পর R&amp;I ইঞ্জিনিয়ার <b>Waiting for site data</b> বাটন চাপবেন (চাইলে কী ডাটা লাগবে তা ছোট ঘরে লিখবেন)। রিকোয়েস্টকারীর ফোনে নোটিফিকেশন যাবে।</li>
+<li>স্ট্যাটাস <b>In process</b>-ই থাকে, লাল ব্যাজও থাকে। কার্ডের নীল পট্টিতে দেখায়: "Waiting for site data from নাম (ID) · since সময় · waiting কত মিনিট"।</li>
+<li>রিকোয়েস্টকারী <b>Site data sent</b> চাপলে অপেক্ষা থামে আর যে R&amp;I রিসিভ করেছেন তাঁর কাছে নোটিফিকেশন যায়। R&amp;I নিজেও <b>Site data received</b> চেপে থামাতে পারেন। Super Admin দুটোই পারেন।</li>
+<li>রিকোয়েস্টের ভেতরে আলাদা দুটো ঘর: <b>Total working time</b> (রিসিভ থেকে এখন পর্যন্ত, অপেক্ষার সময় বাদ দিয়ে) আর <b>Waiting for site data</b> (মোট অপেক্ষা, কতবার)। একাধিকবার অপেক্ষা হলে যোগ হয়।</li>
+<li>রিকোয়েস্ট শেষ হলে (Solved ইত্যাদি) কার্ডের কোণে মোট অপেক্ষার সময় (⏸) দেখায়। Activity history-তে প্রতিটি ধাপ লেখা থাকে। আগের "Return to requester" আগের মতোই আছে।</li></ul></li>
+<li><b>রিকোয়েস্টের ভেতরে চ্যাট (💬 Chat):</b>
+<ul><li>রিকোয়েস্টকারী, R&amp;I আর Super Admin লিখতে পারেন। ছবিও দেওয়া যায়।</li>
+<li>ছবি ফোনেই ছোট করা হয় (সর্বোচ্চ ১৬০০ পিক্সেল, প্রায় ২০০–৪০০ KB), তারপর Supabase-এর প্রাইভেট Storage-এ যায়। লিংক জানলেও বাইরের কেউ দেখতে পারবে না।</li>
+<li>চ্যাটে নোটিফিকেশন যায় না। কার্ডের কোণে লাল <b>💬 2</b> দেখায় কতগুলো নতুন মেসেজ পড়া হয়নি। চ্যাট খুললে চলে যায়।</li>
+<li>যে পাঠিয়েছেন তিনি বা Super Admin মেসেজ/ছবি মুছতে পারেন।</li>
+<li>চ্যাট <b>কোনো রিপোর্টে (Excel/PDF) যায় না</b>। রিপোর্টে আগের মতো শুধু সমস্যা আর সমাধান থাকে।</li>
+<li>Super Admin রিকোয়েস্টের চ্যাটের নিচে পাবেন: <b>Backup and delete chat</b> আর <b>Delete chat (no backup)</b>।</li></ul></li>
+<li><b>Storage &amp; Backup → Chat backup (নতুন কার্ড):</b> From–To তারিখ দিয়ে তিনটা কাজ: <b>Backup only</b> (ডাটাবেসে থাকে), <b>Backup and delete</b>, <b>Delete without backup</b>। ব্যাকআপ = একটা Excel আর ছবির একটা ZIP। শুধু চ্যাটের লেখা ও ছবি মোছে; রিকোয়েস্ট, সমাধান, রিপোর্ট সব থাকে। প্রতিটি মোছা Super Admin action log-এ লেখা থাকে।</li>
+<li><b>ফর্মের নতুন তালিকা:</b>
+<ul><li>Installation: Problem Category বাছলে Sub-Category সেই অনুযায়ী আসে। Electrical: Motor related issue, Vibration, Bumping, Electrical layout, Slow speed issue, SDB requirement, Others। Mechanical: Aesthetic, Steel Rope, Motor related issue, Door related issue, Others। পুরোনো রিকোয়েস্টে আগের লেখা যেমন ছিল তেমন থাকে।</li>
+<li>Sales: "Problem"-এর Sub-category তালিকায় <b>Customer Complaint</b> যোগ হয় (Others-এর আগে)।</li></ul></li>
+<li><b>Super Admin action log:</b> এখন শুধু গত ৭ দিনের, পুরোনো সারি নিজে থেকে মুছে যায়। পিরিয়ড বাছার ঘর নেই। ব্যাকআপে যায় না। নতুন সার্চ: ইউজারের <b>ID বা নাম</b> লিখে <b>Show access</b> চাপলে তাঁর এখনকার সব অ্যাক্সেস আর অ্যাক্সেস বদলের পুরো ইতিহাস দেখায় (এই ইতিহাস ৭ দিনে মোছে না)।</li>
+<li><b>Usage Dashboard:</b> Activity log-এ <b>Search user (ID or name)</b> ঘর। ID বা নাম লিখে Search চাপলে শুধু সেই ইউজারের কাজ দেখায়।</li>
+</ol></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol>
+<li>Supabase Dashboard খুলুন → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>Supabase প্যাকেজের <code>UPDATE_V296.sql</code> ফাইলটি পুরোটা কপি করে পেস্ট করুন।</li>
+<li><b>Run</b> চাপুন। শেষে একটা সারি আসবে: <code>v296_ready</code>, <code>site_wait_ready</code>, <code>chat_ready</code>, <code>photo_storage_ready</code> চারটাই <b>true</b> থাকবে।</li>
+<li>Supabase Dashboard → <b>Storage</b>-এ গিয়ে দেখুন <code>support-chat</code> নামে একটা বাকেট এসেছে, পাশে <b>Private</b> লেখা।</li>
+</ol>
+<div class="attention"><b>যদি <code>photo_storage_ready</code> false আসে:</b> চ্যাটের লেখা কাজ করবে, শুধু ছবি আপলোড হবে না। তখন SQL Editor-এ ফাইলটা আবার Run করুন; তারপরও false হলে ফলাফলের স্ক্রিনশট আমাকে পাঠান।</div>
+<div class="attention"><b>Sales-এর জন্য:</b> SQL চালানোর পর নিচে "Sales form: no Problem sub-category list found" লেখা নোটিশ এলে বুঝবেন আপনার Sales ফর্মে "Problem" নামে সাব-ক্যাটাগরি তালিকা পাওয়া যায়নি। তখন Technical Support → Sales → <b>Manage form fields</b> → Sub-category lists-এ "Problem"-এর তালিকায় হাতে <b>Customer Complaint</b> যোগ করে Save করুন।</div>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol>
+<li>Supabase Dashboard → <b>Edge Functions</b> → <code>wlf-maintenance</code> → <b>Edit / Deploy</b>।</li>
+<li>Supabase প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code> ফাইলের পুরো কোড পেস্ট করে <b>Deploy</b> করুন। এখানে শুধু ভার্সন নম্বর বদলেছে (System status যেন মেলে)।</li>
+<li><b>Verify JWT</b> বন্ধ (Off) রাখুন, আগের মতোই।</li>
+</ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol>
+<li>GitHub-এ রিপোজিটরি খুলুন → <b>Add file → Upload files</b>।</li>
+<li><code>WLF-GitHub-v2.9.6-UPLOAD.zip</code> খুলে ভেতরের সব ফোল্ডার ও ফাইল ড্র্যাগ করে আপলোড করুন। নতুন ফাইল: <code>web/support-extras.js</code>, <code>dist/support-extras.js</code>, <code>supabase/UPDATE_V296.sql</code>, <code>tests/v296-update.test.cjs</code>, <code>START_HERE_V296_BN.html</code>।</li>
+<li><b>Commit changes</b> চাপুন। GitHub Actions সবুজ হওয়া পর্যন্ত অপেক্ষা করুন (লাল হলে FAILURE SUMMARY অংশটা কপি করে পাঠান)।</li>
+</ol></section>
+<section id="check"><h2>ধাপ ৪: যাচাই</h2>
+<ol>
+<li>ফোন/কম্পিউটারে অ্যাপ একবার রিফ্রেশ করুন (নতুন ভার্সন নিতে)। Storage &amp; Backup → System status-এ App, Database ও Edge Function তিনটাই <b>2.9.6</b>।</li>
+<li>একটা টেস্ট রিকোয়েস্ট বানান, R&amp;I অ্যাকাউন্ট দিয়ে Receive করুন → <b>Waiting for site data</b> চাপুন। কার্ডে নীল পট্টি আসবে, রিকোয়েস্টকারীর ফোনে নোটিফিকেশন যাবে।</li>
+<li>রিকোয়েস্টকারীর অ্যাকাউন্টে রিকোয়েস্ট খুলে <b>💬 Chat</b>-এ একটা ছবি পাঠান, তারপর <b>Site data sent</b> চাপুন। R&amp;I-এর ফোনে নোটিফিকেশন যাবে।</li>
+<li>R&amp;I অ্যাকাউন্টে কার্ডের কোণে <b>💬 1</b> দেখবেন; চ্যাট খুললে ছবি দেখা যাবে।</li>
+<li>Installation-এর নতুন রিকোয়েস্ট ফর্মে Problem Category বাছলে নতুন Sub-Category তালিকা আসছে কিনা দেখুন।</li>
+<li>Storage &amp; Backup → Super Admin action log-এ একজন ইউজারের ID লিখে <b>Show access</b> চাপুন।</li>
+<li>টেস্ট শেষে রিকোয়েস্টে <b>Delete chat (no backup)</b> চেপে টেস্ট চ্যাট মুছে দিন, তারপর রিকোয়েস্টটাও মুছে দিন।</li>
+</ol></section>
+<section id="verified"><h2>যা যাচাই করা হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b> ৩১১টি ইউনিট টেস্ট সব পাস করেছে (নতুন ৫টি: ফর্ম তালিকা ও দ্বিতীয়বার চালালে কিছু না বদলানো; Waiting for site data-এর অনুমতি, দুই দিকের নোটিফিকেশন, সময় যোগ হওয়া, রিকোয়েস্ট বন্ধ হলে অপেক্ষা থামা; চ্যাটে কে পড়তে/লিখতে/মুছতে পারে, না-পড়া সংখ্যা, পিরিয়ড ব্যাকআপ ও মোছা, রিপোর্টে চ্যাট না থাকা; ৭ দিনের লগ, ইউজার সার্চ, Usage সার্চ; Storage-এর নিয়ম একটা নকল storage স্কিমায়)। পুরো ব্রাউজার টেস্ট (Playwright) পাস করেছে: কার্ডে অপেক্ষার পট্টি ও 💬, সময়ের ঘর, ছবি ১৬০০ পিক্সেলে ছোট হয়ে ৪০০ KB-র নিচে আপলোড, Backup and delete-এ Excel + ZIP নামা ও মুছে যাওয়া, ফোন সাইজে (৩৯০px, ডার্ক) পাশে স্ক্রল না হওয়া।  গতি: প্রতিটি কার্ডে নতুন তথ্য (অপেক্ষার সময়, না-পড়া চ্যাট) ইনডেক্স ধরে পড়া হয়; চ্যাট শুধু খোলা থাকলে ২০ সেকেন্ড পরপর রিফ্রেশ হয়; ছবি ছোট করে আর দরকার হলে তবেই নামে, তাই অ্যাপ ধীর হওয়ার কারণ নেই।</div>
+<div class="attention"><b>যাচাই হয়নি (আপনার Supabase/ফোনে দেখতে হবে):</b>
+<ul><li>আসল Supabase-এ <code>UPDATE_V296.sql</code> চালানো, বিশেষ করে Storage বাকেট আর তার নিয়ম তৈরি হওয়া। লোকাল টেস্টে আসল Supabase Storage নেই; নিয়মগুলো একটা নকল storage টেবিলে পরীক্ষা হয়েছে, আর আপলোড/ডাউনলোড/মোছা ব্রাউজার টেস্টে নকল সার্ভার দিয়ে।</li>
+<li>গতির আলাদা মাপ (বেশি রিকোয়েস্ট দিয়ে সময় মাপা) এখানে শেষ করা যায়নি, টেস্ট মেশিনে খুব ধীর চলছিল। আপডেটের পর Technical Support খুলতে আগের চেয়ে ধীর লাগলে জানাবেন; Error log-এ ৪ সেকেন্ডের বেশি লাগলে 'Slow' লেখা আসে।</li>
+<li>আসল ফোনে নোটিফিকেশন পৌঁছানো। টেস্টে শুধু দেখা হয়েছে যে সঠিক ব্যক্তির নামে নোটিফিকেশন তালিকায় ওঠে।</li>
+<li>বিভিন্ন ফোনের ক্যামেরার ছবি (HEIC ইত্যাদি)। যে ছবি ব্রাউজার পড়তে পারে না, সেটার জন্য "This photo could not be read" দেখাবে।</li>
+<li>আপনার আসল Sales ফর্মে "Problem" তালিকাটা কোন নামে আছে। নাম "Problem" দিয়ে শুরু হলে SQL নিজেই Customer Complaint যোগ করে; না হলে উপরের হলুদ বক্সের মতো হাতে যোগ করতে হবে।</li>
+<li>Free plan-এ ফাইল স্টোরেজ ১ GB। ছবি গড়ে ৩০০ KB ধরলে প্রায় ৩০০০ ছবি। Database size কার্ডে File storage দেখে মাঝে মাঝে Chat backup দিয়ে পুরোনো চ্যাট মুছবেন।</li></ul></div>
+</section>
+<footer class="small">Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

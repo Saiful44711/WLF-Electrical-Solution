@@ -36,4 +36,5 @@ async function qmsExcel(lift,name) { return (await full()).qmsExcel(lift,name); 
 async function qmsFlatExcel(lifts,name) { return (await full()).qmsFlatExcel(lifts,name); }
 async function qmsBackupExcel(lifts,name) { return (await full()).qmsBackupExcel(lifts,name); }
 async function projectPpt(project,people) { return (await full()).projectPpt(project,people); }
-window.WlfExports={download,excel,readXlsx,qmsExcel,qmsFlatExcel,qmsBackupExcel,supportSheets,activitySheets,projectPpt,progress,ganttRange,load:full};
+async function zipFiles(files,name) { return (await full()).zipFiles(files,name); }
+window.WlfExports={zipFiles,download,excel,readXlsx,qmsExcel,qmsFlatExcel,qmsBackupExcel,supportSheets,activitySheets,projectPpt,progress,ganttRange,load:full};

@@ -138,5 +138,15 @@ async function projectPpt(project,people) {
   const stem=project.name.replace(/[<>:"/\\|?*\u0000-\u001f]+/g,'-').trim().slice(0,90)||'project';
   await deck.writeFile({fileName:'WLF-'+stem+'.pptx'});
 }
-window.WlfExportsFull={download,excel,readXlsx,qmsExcel,qmsFlatExcel,qmsBackupExcel,supportSheets,activitySheets,projectPpt,progress,ganttRange};
+/* v2.9.6: a ZIP of files (the chat photo backup); STORE, photos are already compressed */
+async function zipFiles(files,name) {
+  const zip=new JSZip();
+  for (const f of files) zip.file(f.name,f.data);
+  const blob=await zip.generateAsync({type:'blob',compression:'STORE'});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  link.href=url; link.download=name+'.zip'; link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),10000);
+}
+window.WlfExportsFull={zipFiles,download,excel,readXlsx,qmsExcel,qmsFlatExcel,qmsBackupExcel,supportSheets,activitySheets,projectPpt,progress,ganttRange};
 if(!window.WlfExports)window.WlfExports=window.WlfExportsFull;

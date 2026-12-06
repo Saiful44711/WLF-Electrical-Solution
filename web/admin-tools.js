@@ -139,14 +139,14 @@ const WlfAdmin = (() => {
   }
 
   /* ------------------------------------------------------------ Usage Dashboard: activity log (7 days), From-To delete, component change log */
-  let usage = {member:'', offset:0, before:null, downloaded:false};
+  let usage = {member:'', q:'', offset:0, before:null, downloaded:false};
   async function usageLog(state) {
     const card = el('usageLogCard');
     if (!card || !SESSION) return;
     const run = epoch;
     usage = {...usage, ...(state || {})};
     try {
-      const x = await rpc('getUsageLog', [T(), {member:usage.member, offset:usage.offset}]);
+      const x = await rpc('getUsageLog', [T(), usage.q ? {q:usage.q, offset:usage.offset} : {member:usage.member, offset:usage.offset}]);
       if (run !== epoch || !card.isConnected) return;
       const people = x.people || [];
       const old = x.old && Number(x.old.count) ? x.old : null;
@@ -158,7 +158,9 @@ const WlfAdmin = (() => {
           <p class="note" id="usageOldStatus" role="status">${usage.downloaded ? 'Downloaded. You can delete the old rows now.' : 'Delete becomes available after the download.'}</p></div>` : ''}
         <div class="card"><div class="card-head"><div class="card-icon ci-indigo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg></div>
           <div><h3>Activity log · last 7 days</h3><p>Who used what, newest first (Dhaka time)</p></div></div>
-          ${people.length ? `<label class="usage-filter">User<select id="usageMember"><option value="">All users</option>${people.map(p => WlfFields.option(p.id, p.name, usage.member)).join('')}</select></label>` : ''}
+          <form class="usage-filter usage-search" id="usageSearch"><label for="usageQ">Search user (ID or name)</label><span class="usage-search-row"><input id="usageQ" type="search" maxlength="80" value="${h(usage.q)}" placeholder="e.g. 52449 or Elias"><button class="btn" type="submit">Search</button>${usage.q ? '<button class="btn ghost" type="button" id="usageQClear">Clear</button>' : ''}</span></form>
+          ${usage.q ? `<p class="note">Showing the activity of users matching “${h(usage.q)}”.</p>` : ''}
+          ${people.length && !usage.q ? `<label class="usage-filter">User<select id="usageMember"><option value="">All users</option>${people.map(p => WlfFields.option(p.id, p.name, usage.member)).join('')}</select></label>` : ''}
           ${x.rows.length ? `<div class="tbl-wrap"><table class="tbl" id="usageLogTable"><thead><tr><th>When</th><th>User</th><th>Activity</th><th>Details</th></tr></thead><tbody>${x.rows.map(r =>
             `<tr><td>${h(when(r.at))}</td><td>${h(r.who)}</td><td>${h(r.action)}</td><td>${h(r.details)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="note">No activity in the last 7 days.</p>'}
           ${Number(x.total) > 200 ? `<div class="overview-paging"><button class="btn ghost" type="button" id="usagePrev" ${usage.offset ? '' : 'disabled'}>Previous</button>
@@ -166,6 +168,8 @@ const WlfAdmin = (() => {
         </div>${x.all ? rangeBox(x.all) : ''}`;
       if (x.all) bindRange();
       if (el('usageMember')) el('usageMember').onchange = e => usageLog({member:e.target.value, offset:0});
+      el('usageSearch').onsubmit = e => { e.preventDefault(); usageLog({q:el('usageQ').value.trim(), member:'', offset:0}); };
+      if (el('usageQClear')) el('usageQClear').onclick = () => usageLog({q:'', offset:0});
       if (el('usagePrev')) { el('usagePrev').onclick = () => usageLog({offset:Math.max(0, usage.offset - 200)}); el('usageNext').onclick = () => usageLog({offset:usage.offset + 200}); }
       if (old) { el('usageOldDownload').onclick = downloadOldLog; el('usageOldDelete').onclick = deleteOldLog; }
     } catch (err) { if (run === epoch && card.isConnected) card.innerHTML = `<div class="msg error">${h(cleanError(err))}</div>`; }
