@@ -2,9 +2,10 @@
 import {createClient} from 'npm:@supabase/supabase-js@2.118.0';
 import JSZip from 'npm:jszip@3.10.1';
 import {excelMaintenance,archiveMaintenance} from '../_shared/wlf-excel-edge.mjs';
-import {reportMaintenance} from '../_shared/wlf-report.mjs';
+import {reportMaintenance,buildMonthlyWorkbook} from '../_shared/wlf-report.mjs';
+import {chatMonthly} from '../_shared/wlf-chat-backup.mjs';
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization,x-client-info,apikey,content-type,x-wlf-cron','Access-Control-Allow-Methods':'POST,OPTIONS','Content-Type':'application/json','Cache-Control':'no-store'};
-const EDGE_VERSION='2.9.6';   // shown on the System status card; must match the app
+const EDGE_VERSION='2.9.7';   // shown on the System status card; must match the app
 const digest=async(text:string)=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text)))).map(x=>x.toString(16).padStart(2,'0')).join('');
 Deno.serve(async(req)=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers});
@@ -35,6 +36,7 @@ Deno.serve(async(req)=>{
  async function sql(action:string,payload:any={}){const r=await admin.rpc('wlf_backup_admin',{action,actor:auth.user.id,payload});if(r.error)throw Error(r.error.message);return r.data;}
 async function usageSql(action:string,payload:any={}){const r=await admin.rpc('wlf_usage_admin',{action,actor:auth.user.id,payload});if(r.error)throw Error(r.error.message);return r.data;}
  async function fullSql(action:string,payload:any={}){const r=await admin.rpc('wlf_full_admin',{action,actor:auth.user.id,payload});if(r.error)throw Error(r.error.message);return r.data;}
+ async function chatSql(a:string,x:any={}){const r=await admin.rpc('wlf_chat_admin',{action:a,actor:auth.user.id,payload:cronToken?{...x,token:cronToken}:x});if(r.error)throw Error(r.error.message);return r.data;}
  async function excelSql(action:string,payload:any={}){const r=await admin.rpc('wlf_excel_admin',{action,actor:auth.user.id,payload});if(r.error)throw Error(r.error.message);return r.data;}
  const clientId=Deno.env.get('WLF_GOOGLE_CLIENT_ID'),clientSecret=Deno.env.get('WLF_GOOGLE_CLIENT_SECRET'),refreshToken=Deno.env.get('WLF_GOOGLE_REFRESH_TOKEN');
  const configured=!!(clientId&&clientSecret&&refreshToken);
@@ -48,6 +50,7 @@ async function usageSql(action:string,payload:any={}){const r=await admin.rpc('w
  const target=await sql('reserveDeleteUser',{email:p.email});try{const {error}=await admin.auth.admin.deleteUser(target.id);if(error)throw error;}finally{await sql('releaseDeleteUser',{id:target.id});}
  return new Response(JSON.stringify({deleted:true}),{headers});
  }
+ if(action==='chatHistory')return new Response(JSON.stringify(await chatSql('history')),{headers});
  if(action==='usageHistory')return new Response(JSON.stringify(await usageSql('history')),{headers});
  if(action==='fullHistory')return new Response(JSON.stringify(await fullSql('history')),{headers});
  if(action==='fullDeleteHistory')return new Response(JSON.stringify(await fullSql('deleteHistory',p.all?{all:true,confirm:p.confirm}:{id:p.id})),{headers});
@@ -62,7 +65,7 @@ async function usageSql(action:string,payload:any={}){const r=await admin.rpc('w
  return new Response(JSON.stringify(await sql('restore',{archive:p.archive,project})),{headers});}
  if(action==='files')return new Response(JSON.stringify(await sql('files',p)),{headers});
  if(action==='abandon')return new Response(JSON.stringify(await sql('abandon',p)),{headers});
- if(!excelAction&&!archiveAction&&!reportAction&&!['backupPart','downloadPart','clearPart'].includes(action))throw Error('Unsupported action');
+ if(!excelAction&&!archiveAction&&!reportAction&&action!=='chatMonthly'&&!['backupPart','downloadPart','clearPart'].includes(action))throw Error('Unsupported action');
  if(!configured)throw Error('Google Drive setup required. Read GOOGLE_DRIVE_SETUP_BN.html in the update package.');
  const tr=await fetch('https://oauth2.googleapis.com/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams({client_id:clientId!,client_secret:clientSecret!,refresh_token:refreshToken!,grant_type:'refresh_token'})});
  const t=await tr.json();if(!tr.ok||!t.access_token)throw Error('Google Drive authorization expired or invalid. Reconnect using the setup guide.');
@@ -76,7 +79,8 @@ async function usageSql(action:string,payload:any={}){const r=await admin.rpc('w
   backupRoot:['wlfMonthlyBackupRoot','Monthly Excel Backup'],
   mb_support:['wlfMonthlyBackupSupport','Technical Support','backupRoot'],mb_activity:['wlfMonthlyBackupActivity','R&I Team Activity','backupRoot'],
   mb_project:['wlfMonthlyBackupProject','R&I Project Manager','backupRoot'],mb_qms:['wlfMonthlyBackupQms','QMS Data','backupRoot'],
-  mb_damage:['wlfMonthlyBackupDamage','Damage Demand','backupRoot'],mb_claim:['wlfMonthlyBackupClaim','Supplier Claim','backupRoot']};
+  mb_damage:['wlfMonthlyBackupDamage','Damage Demand','backupRoot'],mb_claim:['wlfMonthlyBackupClaim','Supplier Claim','backupRoot'],
+  chatRoot:['wlfChatRoot','Support Chat Backup'],chatText:['wlfChatText','Chat','chatRoot'],chatPhotos:['wlfChatPhotos','Photos','chatRoot']};
  const folderCache:any={};
  async function driveFolder(kind='backup'):Promise<string>{
  if(folderCache[kind])return folderCache[kind];
@@ -88,7 +92,7 @@ async function usageSql(action:string,payload:any={}){const r=await admin.rpc('w
  if(folder&&parent&&!(found.parents||[]).includes(parent)){
   await drive('drive/v3/files/'+encodeURIComponent(folder)+'?addParents='+encodeURIComponent(parent)+((found.parents||[]).length?'&removeParents='+encodeURIComponent(found.parents.join(',')):'')+'&fields=id',{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});
  }
- if(!folder){const plain=kind.startsWith('report')||kind.startsWith('mb_')||kind==='backupRoot';
+ if(!folder){const plain=kind.startsWith('report')||kind.startsWith('mb_')||kind.startsWith('chat')||kind==='backupRoot';
   const r=await drive('drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:cfg[1]+(plain?'':project),mimeType:'application/vnd.google-apps.folder',appProperties:{[cfg[0]]:project},...(parent?{parents:[parent]}:{})})});folder=(await r.json()).id;}
   if(!/^[a-zA-Z0-9_-]+$/.test(folder||''))throw Error('Drive did not return a backup folder ID.');
   return folderCache[kind]=folder;
@@ -102,9 +106,21 @@ async function usageSql(action:string,payload:any={}){const r=await admin.rpc('w
   for(const old of saved?.replaced||[]){if(/^[-a-zA-Z0-9_]{5,200}$/.test(old||''))try{await drive('drive/v3/files/'+encodeURIComponent(old),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({trashed:true})});}catch(_){/* already removed by hand */}}
   return {kind,month,backup:true,fileName:res.name,records:res.records};
  }
+ /* v2.9.7: monthly chat backup (Drive: Support Chat Backup › Chat / Photos), then the chat is deleted */
+ const chatStore={download:(x:string)=>admin.storage.from('support-chat').download(x),remove:(x:string[])=>admin.storage.from('support-chat').remove(x)};
+ const chatStep=(budgetMs:number)=>chatMonthly({chatSql,store:chatStore,drive,chatFolder:driveFolder,makeWorkbook:(sheets:any)=>buildMonthlyWorkbook(JSZip,sheets),project,budgetMs,
+  generated:new Date(Date.now()+6*3600e3).toISOString().slice(0,16).replace('T',' ')});
+ if(action==='chatMonthly')return new Response(JSON.stringify(await chatStep(80000)),{headers});
  if(reportAction){
+  const started=Date.now();
   const backup=async(kind:string,month:string,from:string,to:string)=>backupOne(kind,month,from,to,cronToken?(await reportSql('backupActor')).actor:auth.user.id);
-  const result=await reportMaintenance({action,payload:p,sql:reportSql,drive,folderFor:driveFolder,Zip:JSZip,selfUrl,backup});
+  let result:any,reportErr:any=null;
+  try{result=await reportMaintenance({action,payload:p,sql:reportSql,drive,folderFor:driveFolder,Zip:JSZip,selfUrl,backup});}catch(e){reportErr=e;}
+  if(action==='monthlyReports'){
+   const left=100000-(Date.now()-started);   // the chat backup answers "nothing to do" while it is switched off
+   if(left>20000)try{result={...(result||{}),chat:await chatStep(left)};}catch(e){result={...(result||{}),chatError:(e as Error).message};}
+  }
+  if(reportErr)throw reportErr;
   return new Response(JSON.stringify(result),{headers});
  }
  if(archiveAction){

@@ -12,7 +12,7 @@ function newOp(){return 'op-'+crypto.randomUUID();}
 ROLE_LABEL={'Super Admin':'Super Admin',Admin:'Admin · read only','R&I':'R&I · support workflow',User:'User · option access'};
 Troubleshooting.dashboard=async function(){var node=e('tbDashboard'),who=SESSION&&SESSION.email;if(!node||!SESSION)return;try{var x=await liveCall('getTroubleshootingSummary',[T()]);if(!SESSION||SESSION.email!==who)return;node.innerHTML='<div class="card"><h3>Troubleshooting overview</h3><div class="kpis">'+[['Error codes',x.errors],['NICE subcodes',x.subcodes],['Controller options',x.options]].map(function(p,i){return '<div class="kpi k'+(i+1)+'"><b>'+p[1]+'</b><span>'+p[0]+'</span></div>';}).join('')+'</div></div>';}catch(err){if(node)node.textContent=cleanError(err);}};
 var category='',selected='',snapshot=null,dashFilters={category:'',engineer:'',from:'',to:'',status:'',dateBasis:'created'},filters={status:'',query:'',from:'',to:'',requester:'',area:'',engineer:'',controller:'',sub:'',dateBasis:'created'},fetchEpoch=0,heldDraft=null,applying=false,observed=null;
-function me(){return SESSION;}window.WlfSupportHost={me:function(){return SESSION;},name:function(x){return name(x);},dt:function(x){return dt(x);},apply:function(tk,prev){confirmedTicket(tk,prev,null);},current:function(){return detailRecord;},elapsed:function(ms){return busyElapsed(ms);},clock:function(iso){return busyClock(iso);}};function superUser(){return C.superUser(me());}function title(c){return C.supportTitles[c]||c;}function setStatus(id,text){var n=e(id);if(n)n.textContent=text;}
+function wlfNow(){return window.WlfClock?WlfClock.now():Date.now();}function me(){return SESSION;}window.WlfSupportHost={me:function(){return SESSION;},name:function(x){return name(x);},dt:function(x){return dt(x);},apply:function(tk,prev){confirmedTicket(tk,prev,null);},current:function(){return detailRecord;},elapsed:function(ms){return busyElapsed(ms);},clock:function(iso){return busyClock(iso);}};function superUser(){return C.superUser(me());}function title(c){return C.supportTitles[c]||c;}function setStatus(id,text){var n=e(id);if(n)n.textContent=text;}
 function shortTitle(c){return title(c).replace(/ Team Support Request$/,'');}
 function error(err){return cleanError(err);}function name(email){var u=state.users.find(function(x){return x.email===email;})||(snapshot&&snapshot.teamUsers||[]).find(function(x){return x.email===email;});return u?(u.label||u.name):email||'Unassigned';}/* v2.9.4: one clear Dhaka format everywhere, e.g. 03 Dec 2026, 11:26 */
 var DT_FORMAT=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dhaka',day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
@@ -80,7 +80,7 @@ async function paintPresence(root){
  try{var p=await liveCall('getOnlinePresence',[T()]);if(run!==fetchEpoch||!SESSION||!root.isConnected)return;
   var line=e('userOnlineSummary');if(!line){line=document.createElement('p');line.id='userOnlineSummary';line.className='online-summary';line.setAttribute('role','status');var c=e('userAccessCount');if(c&&c.parentNode)c.parentNode.insertBefore(line,c);else root.prepend(line);}
   line.innerHTML='<span class="online-dot" aria-hidden="true"></span> Online now: <b>'+p.online+'</b> of '+p.total+' approved users <small>(active in the last '+p.windowMinutes+' minutes)</small>';
-  var now=Date.now();
+  var now=wlfNow();
   root.querySelectorAll('.access-user').forEach(function(box){var holder=box.querySelector('[data-access-user]');if(!holder)return;var seen=p.seen[holder.dataset.accessUser],on=!!seen&&now-Date.parse(seen)<p.windowMinutes*60000,sum=box.querySelector('summary'),b=sum&&sum.querySelector('b');if(!b)return;var m=sum.querySelector('.online-mark');if(!m){m=document.createElement('span');b.after(m);}
    m.className='online-mark '+(on?'is-online':'is-offline');m.textContent=on?'Online':(seen?'Last seen '+presenceAgo(now-Date.parse(seen)):'Not seen yet');});
   clearInterval(presenceTimer);presenceTimer=setInterval(function(){var t=e('tab-users');if(!root.isConnected||!SESSION){clearInterval(presenceTimer);return;}if(document.visibilityState!=='hidden'&&t&&!t.classList.contains('hidden'))paintPresence(root);},60000);
@@ -157,7 +157,7 @@ function renderSupport(){var root=e('supportRoot');if(!root||!snapshot)return;/*
    Only the user's own requests open (detail); the others show the card only. */
 var statusCards=[],statusTotal=0;
 function statusLabel(s){return s==='Pending'?'Pending receipt':s==='Received'?'In process':s;}
-function workingFor(at){var m=Math.max(0,Math.round((Date.now()-Date.parse(at))/60000));return m<1?'less than 1 min':m+' min';}
+function workingFor(at){var m=Math.max(0,Math.round((wlfNow()-Date.parse(at))/60000));return m<1?'less than 1 min':m+' min';}
 async function loadStatusCards(){
  var run=fetchEpoch,seq=++supportSeq,who=SESSION&&SESSION.email,cat=category;
  if(!e('supportRequests')&&e('supportRoot'))e('supportRoot').innerHTML='<p class="note">Loading request status…</p>';
@@ -226,7 +226,7 @@ function listStatusHTML(t){if(t.status==='Pending')return '<span class="support-
 function statusHTML(t){var r=returnedToRequester(t);return '<span class="support-status status-'+(r?'returned':t.status.toLowerCase().replace(/ /g,'-'))+'">'+(r?'Returned to requester':t.status)+'</span>';}
 // v2.5.0: requests that are not Solved turn yellow / red after N days (Super Admin sets N).
 function aging(){var a=(snapshot&&snapshot.supportAging)||(SESSION&&SESSION.supportAging)||{};var y=Number(a.yellowDays)||2,r=Number(a.redDays)||3;return {yellowDays:y,redDays:r>y?r:y+1};}
-function ageOf(t){if(!t||C.isClosed(t.status)||!t.createdAt)return null;var days=Math.floor((Date.now()-Date.parse(t.createdAt))/86400000),a=aging();return days>=a.redDays?{days:days,level:'red'}:days>=a.yellowDays?{days:days,level:'yellow'}:null;}
+function ageOf(t){if(!t||C.isClosed(t.status)||!t.createdAt)return null;var days=Math.floor((wlfNow()-Date.parse(t.createdAt))/86400000),a=aging();return days>=a.redDays?{days:days,level:'red'}:days>=a.yellowDays?{days:days,level:'yellow'}:null;}
 function ageBadge(t){var x=ageOf(t);return x?'<span class="age-badge age-'+x.level+'">'+x.days+' day'+(x.days===1?'':'s')+' old</span>':'';}
 function agingControls(){var a=aging();var legend='<p class="age-legend"><span class="age-dot age-yellow"></span>Open for '+a.yellowDays+'+ days <span class="age-dot age-red"></span>'+a.redDays+'+ days</p>';
  if(!superUser())return legend;return '<details class="age-settings"><summary>'+legend+'<span class="age-edit">Change days</span></summary><div class="age-form"><label>Yellow after (days)<input type="number" id="ageYellow" min="1" max="365" step="1" value="'+a.yellowDays+'"></label><label>Red after (days)<input type="number" id="ageRed" min="2" max="365" step="1" value="'+a.redDays+'"></label><button type="button" class="btn" id="ageSave">Save</button><span id="ageStatus" role="status"></span></div></details>';}
@@ -238,7 +238,7 @@ function busyElapsed(ms){var m=Math.max(0,Math.floor(ms/60000));if(m<1)return 'l
 function busyClock(iso){if(!iso)return '';var d=new Date(iso),n=new Date(),same=d.toDateString()===n.toDateString(),y=new Date(n.getTime()-86400000).toDateString()===d.toDateString(),tm=d.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Dhaka'});return (same?'today ':y?'yesterday ':d.toLocaleDateString('en-GB',{timeZone:'Asia/Dhaka'})+' ')+tm;}
 function busyFor(id){return busyItems.find(function(x){return x.id===id;});}
 function tickerHTML(){
- var one=busyItems.map(function(x){return '<span class="busy-item">'+h(x.section)+' · '+h(x.requester)+' · '+(x.lift?'<b>Lift '+h(x.lift)+'</b> · ':'')+h(x.project||'—')+(x.problem?' · <small>problem:</small> '+h(x.problem):'')+' · <em>'+h(x.engineer)+' (R&amp;I)</em> <small>'+(x.waitSince?'waiting for site data · '+busyElapsed(Date.now()-Date.parse(x.waitSince)):'working · '+busyElapsed(Date.now()-Date.parse(x.receivedAt)))+'</small></span>';}).join('');
+ var one=busyItems.map(function(x){return '<span class="busy-item">'+h(x.section)+' · '+h(x.requester)+' · '+(x.lift?'<b>Lift '+h(x.lift)+'</b> · ':'')+h(x.project||'—')+(x.problem?' · <small>problem:</small> '+h(x.problem):'')+' · <em>'+h(x.engineer)+' (R&amp;I)</em> <small>'+(x.waitSince?'waiting for site data · '+busyElapsed(wlfNow()-Date.parse(x.waitSince)):'working · '+busyElapsed(wlfNow()-Date.parse(x.receivedAt)))+'</small></span>';}).join('');
  var body=busyItems.length?'<span class="busy-roll" id="busyRoll"><span class="busy-set">'+one+'</span><span class="busy-set busy-copy" aria-hidden="true">'+one+'</span></span>':'<span class="busy-empty">No active work right now</span>';
  return '<div class="busy-label"><span class="busy-dot" aria-hidden="true"></span>R&amp;I WORKING NOW</div><div class="busy-view">'+body+'<span class="busy-fade" aria-hidden="true"></span></div>';
 }
@@ -246,7 +246,7 @@ function paintBusy(){
  var t=e('busyTicker');
  if(t){t.innerHTML=tickerHTML();var r=e('busyRoll');if(r){var chars=r.firstChild.textContent.length;r.style.setProperty('--busy-time',Math.max(30,Math.round(chars*0.22))+'s');}}
  document.querySelectorAll('[data-support-category]').forEach(function(b){var c=b.dataset.supportCategory,n=b.dataset.locked?overviewCount(c,'working'):busyItems.filter(function(x){return x.category===c;}).length,chip=b.querySelector('.busy-chip');if(chip){chip.hidden=!n;if(n)chip.lastChild.textContent=n+' being worked on now';}b.classList.toggle('is-busy',n>0);});
- document.querySelectorAll('[data-busy-id]').forEach(function(n){var x=busyFor(n.dataset.busyId);if(!x)return;var w=n.querySelector('.req-live');if(w)w.textContent='Working for '+busyElapsed(Date.now()-Date.parse(x.receivedAt));});
+ document.querySelectorAll('[data-busy-id]').forEach(function(n){var x=busyFor(n.dataset.busyId);if(!x)return;var w=n.querySelector('.req-live');if(w)w.textContent='Working for '+busyElapsed(wlfNow()-Date.parse(x.receivedAt));});
 }
 async function loadOverview(){
  if(!SESSION||!navigator.onLine)return;var run=fetchEpoch;
@@ -261,7 +261,7 @@ function stripHTML(t){
  var xs=window.WlfSupportX&&WlfSupportX.strip(t,busyFor(t.id));if(xs)return xs;
  if(t.status==='Pending')return '<span class="req-strip req-wait">⏳ Waiting for an R&amp;I engineer to receive this request</span>';
  if(t.status==='Received'){var x=busyFor(t.id),who=x?x.engineer:(t.assignedToLabel||name(t.assignedTo));
-  return '<span class="req-strip req-work" data-busy-id="'+h(t.id)+'"><span class="req-pulse" aria-hidden="true"></span><span>In process · received by R&amp;I <b>'+h(who)+'</b>'+(x?' · '+h(busyClock(x.receivedAt)):'')+'</span>'+(x?'<span class="req-who req-live">Working for '+busyElapsed(Date.now()-Date.parse(x.receivedAt))+'</span>':'')+'</span>';}
+  return '<span class="req-strip req-work" data-busy-id="'+h(t.id)+'"><span class="req-pulse" aria-hidden="true"></span><span>In process · received by R&amp;I <b>'+h(who)+'</b>'+(x?' · '+h(busyClock(x.receivedAt)):'')+'</span>'+(x?'<span class="req-who req-live">Working for '+busyElapsed(wlfNow()-Date.parse(x.receivedAt))+'</span>':'')+'</span>';}
  return '';
 }
 function renderStripsOnly(){document.querySelectorAll('#supportRequests [data-ticket]').forEach(function(b){var t=(snapshot.tickets||[]).find(function(x){return x.id===b.dataset.ticket;});if(!t)return;var old=b.querySelector('.req-strip');if(old)old.remove();var html=stripHTML(t);if(html)b.insertAdjacentHTML('beforeend',html);});}

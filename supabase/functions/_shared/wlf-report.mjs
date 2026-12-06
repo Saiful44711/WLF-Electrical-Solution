@@ -343,7 +343,7 @@ export async function reportMaintenance({action, payload = {}, sql, drive, folde
   if (action === 'reportStatus') return sql('status');
   if (action === 'reportHistory') return sql('history');
   if (action === 'reportDeleteHistory') return sql('deleteHistory', {id: payload.id});
-  if (action === 'reportSchedule') return sql('schedule', {...(typeof payload.enable === 'boolean' ? {enable: payload.enable} : {}), ...(typeof payload.backup === 'boolean' ? {backup: payload.backup} : {}), url: selfUrl});
+  if (action === 'reportSchedule') return sql('schedule', {...(typeof payload.enable === 'boolean' ? {enable: payload.enable} : {}), ...(typeof payload.backup === 'boolean' ? {backup: payload.backup} : {}), ...(typeof payload.chat === 'boolean' ? {chat: payload.chat} : {}), url: selfUrl});
   if (action === 'backupHistory') return sql('backupHistory');
   if (action === 'backupDeleteHistory') return sql('backupDeleteHistory', {id: payload.id});
   async function one(kind, month) {

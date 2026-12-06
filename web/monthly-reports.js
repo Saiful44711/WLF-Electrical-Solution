@@ -1,7 +1,9 @@
 /* WLF v2.7.0 · Monthly reports card in Storage & Backup (Super Admin).
    Technical Support, R&I Team Activity and Damage Demand: one Excel file per month.
    v2.7.2: all three sit in one Drive folder "Monthly Analysis Report"; plus the Monthly Excel backup card
-   (previous month, six workbooks in "Monthly Excel Backup", never clears). */
+   (previous month, six workbooks in "Monthly Excel Backup", never clears).
+   v2.9.7: Monthly chat backup card: once a month the chat of closed support requests (up to the end of the last month)
+   goes to Google Drive "Support Chat Backup" (Chat: one Excel per month; Photos: one folder per month) and is then deleted. */
 const WlfMonthlyReports = (() => {
   'use strict';
   const h = v => esc(String(v ?? ''));
@@ -13,10 +15,10 @@ const WlfMonthlyReports = (() => {
   const when = iso => iso ? new Date(iso).toLocaleString('en-GB', {timeZone: 'Asia/Dhaka', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}) : '—';
 
   /* the Storage page can be drawn again while it is open (refresh, finished backups): keep the choices made on this card */
-  const memo = {account: null, kinds: null, month: '', backups: null, bmonth: '', say: null, sayB: null, paint: null, reload: null};
+  const memo = {account: null, kinds: null, month: '', backups: null, bmonth: '', say: null, sayB: null, sayC: null, paint: null, reload: null};
   function mount(root, api) {
     if (!root) return;
-    if (memo.account !== T()) { memo.account = T(); memo.kinds = null; memo.month = ''; memo.backups = null; memo.bmonth = ''; memo.say = null; memo.sayB = null; }
+    if (memo.account !== T()) { memo.account = T(); memo.kinds = null; memo.month = ''; memo.backups = null; memo.bmonth = ''; memo.say = null; memo.sayB = null; memo.sayC = null; }
     const account = T();
     const current = () => root.isConnected && T() === account;
     root.innerHTML = '<section class="card wlf-module" id="wlfMonthlyCard"><h3>Monthly reports</h3>' +
@@ -40,7 +42,17 @@ const WlfMonthlyReports = (() => {
       '<button type="button" class="btn" id="wlfMbMake">Make backup now</button></div>' +
       '<p class="note">Making a month again replaces that month\'s file (the old file goes to the Drive bin). A module with more than 1000 records in one month cannot be saved automatically: use the Backup buttons above with a shorter period.</p>' +
       '<div id="wlfMbStatus" role="status" aria-live="polite"></div>' +
-      '<h4 style="margin:18px 0 6px">Saved monthly backups</h4><div id="wlfMbHistory" aria-live="polite">Loading…</div></section>';
+      '<h4 style="margin:18px 0 6px">Saved monthly backups</h4><div id="wlfMbHistory" aria-live="polite">Loading…</div></section>' +
+      '<section class="card wlf-module" id="wlfMcCard"><h3>Monthly chat backup</h3>' +
+      '<p class="note">Once a month the server saves the chat of the support requests in Google Drive and then <b>deletes it from the app</b> to keep the database and Storage small: ' +
+      'folder <b>Support Chat Backup</b> › <b>Chat</b> (one Excel file per month, e.g. "Chat November 2026.xlsx") and › <b>Photos</b> (one folder per month). ' +
+      'It takes the chat up to the end of the last month of every <b>closed</b> request (Solved / Not Solved). The chat of a request that is still open stays until that request is closed. ' +
+      'A message is deleted only after its Excel row and its photo are saved and checked in Google Drive.</p>' +
+      '<div class="mr-auto"><div><b>Automatic</b><p class="note" id="wlfMcAuto">Checking…</p></div>' +
+      '<div class="wlf-tools-actions"><button type="button" class="btn" id="wlfMcOn">Turn on</button><button type="button" class="btn ghost" id="wlfMcOff">Turn off</button></div></div>' +
+      '<div class="wlf-tools-actions"><button type="button" class="btn ghost" id="wlfMcRun">Back up and delete now</button></div>' +
+      '<div id="wlfMcStatus" role="status" aria-live="polite"></div>' +
+      '<h4 style="margin:18px 0 6px">Chat backups</h4><div id="wlfMcHistory" aria-live="polite">Loading…</div></section>';
     const get = s => root.querySelector(s);
     const remember = () => { memo.kinds = [...root.querySelectorAll('[data-monthly-kind]:checked')].map(x => x.value); memo.month = get('#wlfMonthlyMonth').value;
       memo.backups = [...root.querySelectorAll('[data-mb-kind]:checked')].map(x => x.value); memo.bmonth = get('#wlfMbMonth').value; };
@@ -50,8 +62,9 @@ const WlfMonthlyReports = (() => {
     if (memo.bmonth) get('#wlfMbMonth').value = memo.bmonth;
     /* The Storage page can be drawn again while a report or backup is running (this card is then replaced by a new one).
        The message is kept outside the card and shown on whichever card is on the screen, so the result is never lost. */
-    const paint = () => { for (const [key, id] of [['say', '#wlfMonthlyStatus'], ['sayB', '#wlfMbStatus']]) { const n = root.querySelector(id); const m = memo[key]; if (n && m && Date.now() - m.at < 120000) { n.textContent = m.msg; n.classList.toggle('error', m.error); } } };
+    const paint = () => { for (const [key, id] of [['say', '#wlfMonthlyStatus'], ['sayB', '#wlfMbStatus'], ['sayC', '#wlfMcStatus']]) { const n = root.querySelector(id); const m = memo[key]; if (n && m && Date.now() - m.at < 120000) { n.textContent = m.msg; n.classList.toggle('error', m.error); } } };
     const sayB = (msg, error = false) => { if (memo.account !== account) return; memo.sayB = {msg, error, at: Date.now()}; if (memo.paint) memo.paint(); };
+    const sayC = (msg, error = false) => { if (memo.account !== account) return; memo.sayC = {msg, error, at: Date.now()}; if (memo.paint) memo.paint(); };
     const say = (msg, error = false) => { if (memo.account !== account) return; memo.say = {msg, error, at: Date.now()}; if (memo.paint) memo.paint(); };
     memo.paint = paint; paint();
     let state = null;
@@ -63,6 +76,7 @@ const WlfMonthlyReports = (() => {
         if (!current()) return;
         state = status;
         paintBackups(status, backups);
+        paintChat(status, await api.edge('chatHistory').catch(err => ({error: err.message})));
         const month = get('#wlfMonthlyMonth');
         if (!month.value) month.value = status.lastMonth;
         month.max = new Date(Date.now() + 6 * 3600e3).toISOString().slice(0, 7);
@@ -135,6 +149,47 @@ const WlfMonthlyReports = (() => {
         await api.edge('backupDeleteHistory', {id: b.dataset.mbDelete}); sayB('Removed from the list.');
       }, sayB); });
     }
+    const STEP = {photos: 'saving photos', excel: 'saving the Excel file', delete: 'deleting', done: 'done'};
+    function paintChat(status, list) {
+      if (!current()) return;
+      const ready = status.cronReady && status.netReady;
+      get('#wlfMcAuto').innerHTML = status.chatEnabled
+        ? 'On. Each night between 02:00 and 05:00 (Bangladesh time) the server goes on with the chat backup; a new month starts on the 1st. Last check: ' + h(when(status.lastCheck))
+        : 'Off. ' + (ready ? 'Press Turn on to back up and delete the chat every month by itself.' : 'First switch on the extensions <b>pg_cron</b> and <b>pg_net</b> in Supabase (Database → Extensions), then press Turn on.');
+      get('#wlfMcOn').hidden = !!status.chatEnabled;
+      get('#wlfMcOff').hidden = !status.chatEnabled;
+      const pane = get('#wlfMcHistory');
+      if (list && list.error) { pane.innerHTML = '<p class="error-text">' + h(/Unsupported|Unknown|wlf_chat_admin/i.test(list.error) ? 'Run UPDATE_V297.sql and deploy the v2.9.7 Edge Function to use the monthly chat backup.' : list.error) + '</p>'; return; }
+      const link = (id, text, folder) => id ? '<a href="https://drive.google.com/' + (folder ? 'drive/folders/' : 'file/d/') + encodeURIComponent(id) + (folder ? '' : '/view') + '" target="_blank" rel="noopener">' + h(text) + '</a>' : '—';
+      pane.innerHTML = '<div class="tbl-wrap"><table class="tbl" id="wlfMcTable"><thead><tr><th>Month</th><th>Messages</th><th>Photos</th><th>State</th><th>Excel</th><th>Photos folder</th><th>Started (Dhaka)</th><th>By</th></tr></thead><tbody>' +
+        ((list || []).map(r => '<tr><td>' + h(monthName(r.month)) + '</td><td>' + Number(r.messages) + (r.status === 'done' ? ' <small>(deleted ' + Number(r.deleted) + (r.kept ? ', kept ' + Number(r.kept) : '') + ')</small>' : '') +
+          '</td><td>' + Number(r.photos) + (r.photosMissing ? ' <small>(' + Number(r.photosMissing) + ' missing)</small>' : '') + '</td><td>' + h(STEP[r.status] || r.status) +
+          (r.status === 'photos' ? ' ' + Number(r.photosSaved) + ' / ' + Number(r.photos) : '') + (r.lastError ? '<br><span class="error-text">' + h(r.lastError) + '</span>' : '') +
+          '</td><td>' + link(r.excelFileId, r.excelName || 'Excel') + '</td><td>' + link(r.photosFolderId, monthName(r.month), true) + '</td><td>' + h(when(r.createdAt)) +
+          '</td><td>' + (r.source === 'schedule' ? 'Automatic' : h(r.by || 'Super Admin')) + '</td></tr>').join('') || '<tr><td colspan="8">No chat backups yet.</td></tr>') +
+        '</tbody></table></div><p class="note">Google Drive: Support Chat Backup › Chat · Photos. The Chat backup card (backup of a period) keeps working as before.</p>';
+    }
+    get('#wlfMcOn').onclick = () => run(async () => {
+      if (state && !(state.cronReady && state.netReady)) throw Error('Switch on pg_cron and pg_net in Supabase (Database → Extensions) first.');
+      if (state && state.driveConfigured === false) throw Error('Google Drive is not set up yet.');
+      await api.edge('reportSchedule', {chat: true}); sayC('Automatic monthly chat backup is on.');
+    }, sayC);
+    get('#wlfMcOff').onclick = () => run(async () => {
+      if (!confirm('Turn off the automatic monthly chat backup? Saved files stay in Google Drive; the chat stays in the app.')) return;
+      await api.edge('reportSchedule', {chat: false}); sayC('Automatic monthly chat backup is off.');
+    }, sayC);
+    get('#wlfMcRun').onclick = () => run(async () => {
+      if (!confirm('Back up the chat of closed requests up to the end of last month to Google Drive and then delete it from the app?')) return;
+      for (let i = 0; i < 30; i++) {
+        sayC(i ? 'Still working… (part ' + (i + 1) + ')' : 'Saving the chat in Google Drive…');
+        const out = await api.edge('chatMonthly');
+        const r = out.run;
+        if (!r) { sayC('Nothing to back up.'); return; }
+        if (out.done) { sayC(Number(r.messages) ? 'Saved in Google Drive and deleted: ' + Number(r.deleted) + ' message(s), ' + Number(r.photos) + ' photo(s)' + (r.kept ? '; ' + Number(r.kept) + ' kept (photo could not be deleted)' : '') + '.' : 'Nothing to back up: no chat of closed requests up to the end of last month.'); return; }
+        if (!current()) return;
+      }
+      sayC('Not finished yet. Press the button again, or the night schedule goes on with it.');
+    }, sayC);
     get('#wlfMbMake').onclick = () => run(async () => {
       const month = get('#wlfMbMonth').value, kinds = [...root.querySelectorAll('[data-mb-kind]:checked')].map(x => x.value);
       if (!/^\d{4}-\d{2}$/.test(month)) throw Error('Choose a month.');

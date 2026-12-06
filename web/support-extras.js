@@ -1,4 +1,7 @@
 /* WLF v2.9.6 · Technical Support extras
+   v2.9.7: "Backup and delete chat" / "Delete chat" of one request for the Super Admin and for users with the
+   "chat:delete" tick (requests whose chat they can open); timers count from the server clock; a photo whose
+   message could not be sent is removed again; a delete is confirmed by the server.
    - Waiting for site data: the strip on the card, the timers and the buttons in the request
    - Chat inside a request (requester, R&I, Super Admin) with photos; the unread count on the card
    - Chat backup / delete (one request here, a period in Storage & Backup)
@@ -13,20 +16,21 @@ const WlfSupportX = (() => {
   const elapsed = x => host().elapsed(x);
   const clock = iso => host().clock(iso);
   const when = iso => iso ? new Date(iso).toLocaleString('en-GB', {timeZone: 'Asia/Dhaka', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false}) : '';
+  const now = () => (window.WlfClock ? WlfClock.now() : Date.now());
   const errText = e => String((e && e.message) || e || 'Failed').replace(/^.*?(SESSION_EXPIRED)/, '$1');
 
   /* ------------------------------------------------------------ timers */
-  function waitMs(w) { return ms(w.seconds) + (w.since ? Date.now() - Date.parse(w.since) : 0); }
+  function waitMs(w) { return ms(w.seconds) + (w.since ? now() - Date.parse(w.since) : 0); }
   function workMs(w) {
     if (!w.receivedAt) return null;
-    const since = Date.parse(w.receivedAt), runWait = w.since ? Date.now() - Math.max(since, Date.parse(w.since)) : 0;
-    return Math.max(0, Date.now() - since - ms(w.secondsSinceReceive) - runWait);
+    const since = Date.parse(w.receivedAt), runWait = w.since ? now() - Math.max(since, Date.parse(w.since)) : 0;
+    return Math.max(0, now() - since - ms(w.secondsSinceReceive) - runWait);
   }
   function tick() {
     document.querySelectorAll('[data-sx-wait]').forEach(n => {
       const w = JSON.parse(n.dataset.sxWait || '{}');
       const kind = n.dataset.sxKind;
-      if (kind === 'running') n.textContent = 'waiting ' + elapsed(Date.now() - Date.parse(w.since));
+      if (kind === 'running') n.textContent = 'waiting ' + elapsed(now() - Date.parse(w.since));
       else if (kind === 'wait') n.textContent = elapsed(waitMs(w));
       else if (kind === 'work') { const x = workMs(w); if (x != null) n.textContent = elapsed(x); }
       else if (kind === 'card') { const x = workMs(w); if (x != null) n.textContent = 'Working for ' + elapsed(x); }
@@ -41,7 +45,7 @@ const WlfSupportX = (() => {
     if (!w || t.status !== 'Received') return '';
     if (w.since) {
       return '<span class="req-strip req-site"><span class="req-pulse sx-pause" aria-hidden="true"></span><span>Waiting for site data from <b>' + h(w.requester) + '</b> · since ' + h(clock(w.since)) + '</span>' +
-        '<span class="req-who">' + live(w, 'running', 'waiting ' + elapsed(Date.now() - Date.parse(w.since))) + '</span></span>';
+        '<span class="req-who">' + live(w, 'running', 'waiting ' + elapsed(now() - Date.parse(w.since))) + '</span></span>';
     }
     if (!Number(w.count)) return '';
     const who = busy ? busy.engineer : (t.assignedToLabel || host().name(t.assignedTo));
@@ -62,6 +66,7 @@ const WlfSupportX = (() => {
   function panel(t, ctx) {
     const u = me(), w = t.siteWait, owner = ctx.owned && u.role === 'R&I' && t.status === 'Received';
     const requester = t.createdBy === u.email, sa = u.role === 'Super Admin';
+    const purge = sa || (u.permissions || []).includes('chat:delete');
     let html = '';
     if (w && (w.since || Number(w.count) || w.receivedAt)) {
       html += '<div class="sx-times">';
@@ -70,7 +75,7 @@ const WlfSupportX = (() => {
       html += '</div>';
     }
     if (w && w.since) {
-      html += '<div class="sx-waitbox" role="status"><b>⏸ Waiting for site data from ' + h(w.requester) + '</b><span>since ' + h(clock(w.since)) + ' · ' + live(w, 'running', 'waiting ' + elapsed(Date.now() - Date.parse(w.since))) + '</span>' +
+      html += '<div class="sx-waitbox" role="status"><b>⏸ Waiting for site data from ' + h(w.requester) + '</b><span>since ' + h(clock(w.since)) + ' · ' + live(w, 'running', 'waiting ' + elapsed(now() - Date.parse(w.since))) + '</span>' +
         (w.note ? '<p>' + h(w.note) + '</p>' : '') + '<div class="engineering-actions">' +
         (requester || sa ? '<button type="button" class="btn" id="sxSent">Site data sent</button>' : '') +
         (owner || sa ? '<button type="button" class="btn ghost" id="sxReceived">Site data received</button>' : '') + '</div></div>';
@@ -87,7 +92,7 @@ const WlfSupportX = (() => {
         '<form class="sx-chat-form" id="sxChatForm"><textarea id="sxChatText" rows="2" maxlength="2000" placeholder="Write a message">' + h(chatDraft.id === t.id ? chatDraft.text : '') + '</textarea>' +
         '<div class="sx-chat-row"><label class="btn ghost sx-photo-btn">📷 Photo<input type="file" id="sxChatPhoto" accept="image/*" hidden></label><span id="sxChatPhotoName" class="note"></span>' +
         '<button type="submit" class="btn" id="sxChatSend">Send</button></div><p class="note" id="sxChatStatus" role="status"></p></form>' +
-        (sa ? '<div class="engineering-actions sx-chat-admin"><button type="button" class="btn ghost" id="sxChatBackupDelete">Backup and delete chat</button><button type="button" class="btn ghost danger" id="sxChatDelete">Delete chat (no backup)</button></div>' : '') +
+        (purge ? '<div class="engineering-actions sx-chat-admin"><button type="button" class="btn ghost" id="sxChatBackupDelete">Backup and delete chat</button><button type="button" class="btn ghost danger" id="sxChatDelete">Delete chat (no backup)</button></div>' : '') +
         '</details>';
     }
     return html ? '<section class="sx-panel">' + html + '</section>' : '';
@@ -153,7 +158,7 @@ const WlfSupportX = (() => {
     if (!m || !confirm('Delete this message' + (m.photo ? ' and its photo' : '') + '?')) return;
     button.disabled = true;
     try {
-      if (m.photo) await WlfChatStore.remove([m.photo.path]);
+      if (m.photo) await WlfChatStore.remove([m.photo.path]);   // the server deletes the message only when the photo is gone
       await rpc('deleteSupportChat', [T(), {msgId: id}]);
       await loadChat(t);
     } catch (err) { button.disabled = false; const s = el('sxChatStatus'); if (s) s.textContent = errText(err); }
@@ -180,6 +185,7 @@ const WlfSupportX = (() => {
     const text = el('sxChatText').value.trim(), file = el('sxChatPhoto').files[0], status = el('sxChatStatus'), btn = el('sxChatSend');
     if (!text && !file) { status.textContent = 'Write a message or add a photo.'; return; }
     btn.disabled = true;
+    let uploaded = null;
     try {
       let photo = null;
       if (file) {
@@ -188,14 +194,20 @@ const WlfSupportX = (() => {
         const path = t.id + '/' + me().token + '/' + rand() + '.jpg';
         status.textContent = 'Uploading the photo (' + Math.round(x.blob.size / 1024) + ' KB)…';
         await WlfChatStore.upload(path, x.blob);
+        uploaded = path;
         photo = {path, w: x.w, h: x.h, bytes: x.blob.size};
       }
       status.textContent = 'Sending…';
       await rpc('sendSupportChat', [T(), {id: t.id, text, photo}]);
+      uploaded = null;
       el('sxChatText').value = ''; el('sxChatPhoto').value = ''; chatDraft = {id: null, text: ''}; el('sxChatPhotoName').textContent = '';
       status.textContent = '';
       await loadChat(t);
-    } catch (err) { status.textContent = errText(err); }
+    } catch (err) {
+      status.textContent = errText(err);
+      // the photo went up but its message did not: take the photo away again so it does not stay unused in Storage
+      if (uploaded) WlfChatStore.remove([uploaded]).catch(() => {});
+    }
     finally { if (el('sxChatSend')) el('sxChatSend').disabled = false; }
   }
   function bind(t, ctx) {
@@ -259,14 +271,20 @@ const WlfSupportX = (() => {
         if (mode === 'backup') { say('Backup downloaded: ' + what + '. The chat stays in the database.'); return {deleted: 0}; }
         if (!confirm('Is the backup saved (Excel' + (photos.length ? ' and photo ZIP' : '') + ')? Press OK to delete the chat now.')) { say('Backup downloaded. Nothing deleted.'); return {deleted: 0}; }
       }
-      const paths = rows.filter(r => r.photo).map(r => r.photo);
-      if (paths.length) { say('Deleting photos…'); await WlfChatStore.remove(paths); }
-      say('Deleting chat…');
-      const r = await rpc('purgeChat', [T(), Object.assign({confirm: 'DELETE', backup: mode !== 'delete'}, range)]);
-      say('Deleted ' + Number(r.deleted) + ' message(s) and ' + Number(r.photos) + ' photo(s).');
-      return r;
+      // only the messages read above are deleted (a message sent meanwhile stays), in parts
+      const total = {deleted: 0, photos: 0, kept: 0};
+      for (let i = 0; i < rows.length; i += 500) {
+        const part = rows.slice(i, i + 500), paths = part.filter(r => r.photo).map(r => r.photo);
+        if (paths.length) { say('Deleting photos… ' + Math.min(i + 500, rows.length) + ' / ' + rows.length); await WlfChatStore.remove(paths); }
+        say('Deleting chat… ' + Math.min(i + 500, rows.length) + ' / ' + rows.length);
+        const r = await rpc('purgeChat', [T(), Object.assign({confirm: 'DELETE', backup: mode !== 'delete', ids: part.map(x => x.id)}, range)]);
+        total.deleted += Number(r.deleted) || 0; total.photos += Number(r.photos) || 0; total.kept += Number(r.kept) || 0;
+      }
+      say('Deleted ' + total.deleted + ' message(s) and ' + total.photos + ' photo(s).' +
+        (total.kept ? ' ' + total.kept + ' message(s) were kept because their photo could not be deleted from Storage; try again.' : ''));
+      return total;
     } catch (err) {
-      say(/Unsupported|Unknown action/i.test(errText(err)) ? 'Run UPDATE_V296.sql in Supabase to use the chat backup.' : errText(err));
+      say(/Unsupported|Unknown action/i.test(errText(err)) ? 'Run UPDATE_V297.sql in Supabase to use the chat backup.' : errText(err));
       return {deleted: 0};
     }
   }

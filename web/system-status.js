@@ -65,7 +65,10 @@ const WlfSystemStatus = (() => {
       '<p class="note">Chat of the support requests (text and photos) between two dates (Dhaka, both days included). The backup is an Excel file plus a ZIP of the photos. Deleting removes only the chat; the requests, solutions and reports stay.</p>' +
       '<div class="chat-backup-form"><label>From<input type="date" id="wlfChatFrom"></label><label>To<input type="date" id="wlfChatTo"></label></div>' +
       '<div class="wlf-tools-actions"><button type="button" class="btn" id="wlfChatBackup">Backup only</button><button type="button" class="btn ghost" id="wlfChatBackupDelete">Backup and delete</button><button type="button" class="btn ghost danger" id="wlfChatDeleteOnly">Delete without backup</button></div>' +
-      '<p class="note" id="wlfChatStatus" role="status"></p></section>';
+      '<p class="note" id="wlfChatStatus" role="status"></p>' +
+      '<h4 style="margin:14px 0 4px">Unused photos</h4><p class="note">A photo whose chat message could not be sent stays in Storage without a message. Find them (older than one hour) and delete them to free space.</p>' +
+      '<div class="wlf-tools-actions"><button type="button" class="btn ghost" id="wlfChatOrphanFind">Find unused photos</button><button type="button" class="btn ghost danger" id="wlfChatOrphanClean" hidden>Delete unused photos</button></div>' +
+      '<p class="note" id="wlfChatOrphanStatus" role="status"></p></section>';
     const get = s => root.querySelector(s);
     async function status() {
       const rows = [], app = WLF_APP_VERSION;
@@ -129,7 +132,7 @@ const WlfSystemStatus = (() => {
       deleteAnnouncement: 'Deleted an announcement', restoreRecycleItem: 'Restored from the Recycle bin', purgeRecycleItems: 'Deleted permanently (Recycle bin)',
       purgeUsageLog: 'Deleted the old activity log', purgeUsageRange: 'Deleted activity log of a period', undoSupplierReceive: 'Undo Supplier Claim goods received',
       adminImportData: 'Imported data', adminImportComponents: 'Imported components', saveAppUserAccess: 'Changed a user',
-      setRequestTest: 'Changed a test mark', deleteSupportChat: 'Deleted a chat message', purgeChat: 'Deleted chat'};
+      setRequestTest: 'Changed a test mark', deleteSupportChat: 'Deleted a chat message', purgeChat: 'Deleted chat', chatOrphans: 'Cleaned unused chat photos', chatMonthly: 'Monthly chat backup and delete'};
     const detailText = r => {
       const d = r.detail || {};
       if (r.action === 'saveAppUserAccess') {
@@ -182,6 +185,34 @@ const WlfSystemStatus = (() => {
       if (from > to) { st.textContent = 'From date must be on or before To date.'; return; }
       ['#wlfChatBackup', '#wlfChatBackupDelete', '#wlfChatDeleteOnly'].forEach(x => { get(x).disabled = true; });
       WlfSupportX.adminChat({from, to}, mode, st).finally(() => ['#wlfChatBackup', '#wlfChatBackupDelete', '#wlfChatDeleteOnly'].forEach(x => { if (get(x)) get(x).disabled = false; }));
+    };
+    /* v2.9.7: chat photos that belong to no message */
+    let orphanPaths = [];
+    const orphanFind = async () => {
+      const st = get('#wlfChatOrphanStatus');
+      st.textContent = 'Checking Storage…'; get('#wlfChatOrphanClean').hidden = true;
+      try {
+        const r = await rpc('chatOrphans', [T(), {}]);
+        if (!current()) return;
+        orphanPaths = r.paths || [];
+        if (r.storage === false) { st.textContent = 'Storage is not available.'; return; }
+        st.textContent = Number(r.count) ? Number(r.count) + ' unused photo(s), ' + (Number(r.bytes) / 1048576).toFixed(1) + ' MB.' : 'No unused photos.';
+        get('#wlfChatOrphanClean').hidden = !orphanPaths.length;
+      } catch (err) { if (current()) st.textContent = /Unsupported|Unknown action/i.test(err.message) ? 'Run UPDATE_V297.sql in Supabase first.' : err.message; }
+    };
+    get('#wlfChatOrphanFind').onclick = orphanFind;
+    get('#wlfChatOrphanClean').onclick = async () => {
+      const st = get('#wlfChatOrphanStatus'), btn = get('#wlfChatOrphanClean');
+      if (!orphanPaths.length || !confirm('Delete ' + orphanPaths.length + ' unused photo(s) from Storage? No chat message uses them.')) return;
+      btn.disabled = true; st.textContent = 'Deleting…';
+      try {
+        const gone = await WlfChatStore.remove(orphanPaths);
+        const r = await rpc('chatOrphans', [T(), {cleaned: gone.length}]);
+        if (!current()) return;
+        orphanPaths = r.paths || [];
+        st.textContent = 'Deleted ' + gone.length + ' photo(s).' + (Number(r.count) ? ' ' + Number(r.count) + ' still left.' : '');
+        btn.hidden = !orphanPaths.length;
+      } catch (err) { if (current()) st.textContent = err.message; } finally { btn.disabled = false; }
     };
     get('#wlfChatBackup').onclick = () => chatRun('backup');
     get('#wlfChatBackupDelete').onclick = () => chatRun('backup-delete');

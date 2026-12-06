@@ -101,11 +101,12 @@ var liveActions=['adminDataUsage','adminExportData','adminImportData','adminImpo
  'getMyWorkspaceProfile','getReturnedToMe','lookupSupportQmsLift','getSupportActivity','getSupportOverview','getOnlinePresence','getWorkspaceDashboard','getWorkspaceReport','getAdminPanel','getAdminSeries','getAdminInsights','logClientError','getLiftHistory','getRepeatLifts','setRequestTest','getDamageQuality','getDbSize','getAdminLog','getClientErrors','clearClientErrors','getQmsComponents','saveQmsComponent','getCatalogue','saveCatalogueRow','deleteCatalogueRow','newCatalogueModel','renameCatalogueModel','deleteCatalogueModel','importCatalogue','replaceCatalogueTables','saveCatalogueMap','getQmsLifts','getQmsLift','saveQmsLift','deleteQmsLift','getQmsFields','saveQmsField','deleteQmsField','returnSupportRequest','resubmitSupportRequest',
  'savePushSubscription','deletePushSubscription','getPushStatus','getUserAccessLog','saveSupportAging','getMyForwarded',
  'getNavBadges','getAnnouncements','markAnnouncementRead','getAnnouncementAdmin','saveAnnouncement','deleteAnnouncement','getRecycleBin','restoreRecycleItem','purgeRecycleItems','getUsageLog','exportOldUsageLog','purgeUsageLog','countUsageRange','purgeUsageRange','getComponentLog','getCatalogueLog','getManagementDashboard','getSupplierClaims','markSupplierClaim','confirmSupplierClaim','cancelSupplierClaim','receiveSupplierClaim','saveSupplierReference','undoSupplierReceive',
- 'siteData','getSupportChat','sendSupportChat','deleteSupportChat','getChatExport','countChat','purgeChat','findUserAccess'];
+ 'siteData','getSupportChat','sendSupportChat','deleteSupportChat','getChatExport','countChat','purgeChat','findUserAccess','chatOrphans'];
 function apiAllowed(a){return liveActions.indexOf(a)>=0;}
 function apiCan(u,a){if(!approved(u))return false;
  if(a==='logClientError')return true;
- if(a==='getClientErrors'||a==='clearClientErrors'||a==='getDbSize'||a==='getAdminLog'||a==='findUserAccess'||a==='getChatExport'||a==='countChat'||a==='purgeChat')return superUser(u);
+ if(a==='getClientErrors'||a==='clearClientErrors'||a==='getDbSize'||a==='getAdminLog'||a==='findUserAccess'||a==='chatOrphans')return superUser(u);
+ if(a==='getChatExport'||a==='countChat'||a==='purgeChat')return superUser(u)||(u.permissions||[]).includes('chat:delete');
  if(a==='siteData'||a==='getSupportChat'||a==='sendSupportChat'||a==='deleteSupportChat')return true;
  if(a==='getLiftHistory'||a==='getRepeatLifts')return read(u,'lift:history');
  if(a==='setRequestTest')return superUser(u);

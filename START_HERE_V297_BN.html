@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.9.7 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.9.6 → 2.9.7 · ৬ ডিসেম্বর ২০২৬</p>
+<h1>চ্যাট মোছার টিক, প্রতি মাসে চ্যাট ও ছবির অটো-ব্যাকআপ Google Drive-এ (তারপর মুছে ফেলা), আর অডিটে পাওয়া ৫টা বাগ ঠিক</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function (এবার আসল পরিবর্তন আছে, অবশ্যই Deploy করবেন), (৩) GitHub। তারপর Storage &amp; Backup-এ মাসিক চ্যাট ব্যাকআপ <b>Turn on</b> করবেন আর যাকে দরকার তাকে নতুন টিক দেবেন। শেষে System status-এ তিনটাই 2.9.7 দেখাবে।</p>
+</header>
+<nav class="small"><a href="#first">জরুরি কথা</a><a href="#what">কী নতুন</a><a href="#steps">ধাপে ধাপে</a><a href="#monthly">মাসিক ব্যাকআপ চালু</a><a href="#tick">টিক দেওয়া</a><a href="#check">যাচাই</a><a href="#verified">যা যাচাই হয়েছে / হয়নি</a></nav>
+<section id="first"><h2>আগে জরুরি কথা</h2>
+<div class="attention"><b>v2.9.6 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V297.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V296.sql first" দেখাবে।</div>
+<div class="note">SQL কোনো পুরোনো ডাটা মোছে না। চ্যাট মোছা শুরু হবে কেবল আপনি <b>Monthly chat backup</b> চালু করলে বা <b>Back up and delete now</b> চাপলে।</div>
+<div class="danger"><b>মাসিক ব্যাকআপ চালু করার পর চ্যাট অ্যাপ থেকে মুছে যাবে</b> (Google Drive-এ থাকবে)। মোছা হয় শুধু <b>বন্ধ রিকোয়েস্টের</b> (Solved / Not Solved) চ্যাট, আগের মাসের শেষ দিন পর্যন্ত। যে রিকোয়েস্ট এখনো খোলা (Pending / In process), তার চ্যাট থাকে, রিকোয়েস্ট বন্ধ হলে পরের মাসের ব্যাকআপে যায়। তাই মাসের শেষে খোলা রিকোয়েস্টের আলাপ হারাবে না।</div></section>
+<section id="what"><h2>কী নতুন</h2><ol>
+<li><b>নতুন টিক: চ্যাট মোছার অনুমতি।</b> User access-এ Technical Support গ্রুপে নতুন টিক: <i>Support chat · Backup and delete / Delete the chat and photos of a request</i>। যাকে দেবেন তিনি রিকোয়েস্টের চ্যাটের নিচে দুটো বোতামই পাবেন: <b>Backup and delete chat</b> (Excel + ছবির ZIP নামিয়ে তারপর মোছা) আর <b>Delete chat (no backup)</b>।
+<ul><li>শুধু সেই রিকোয়েস্টে, যার চ্যাট তিনি এমনিতেই খুলতে পারেন (নিজের রিকোয়েস্ট, বা R&amp;I হলে নিজের সেকশনের)। অন্যের রিকোয়েস্টে পারবেন না।</li>
+<li>একটা একটা মেসেজ মোছার নিয়ম আগের মতো: যিনি পাঠিয়েছেন তিনি বা Super Admin।</li>
+<li>টিকধারী কিছু মুছলে Super Admin action log-এ তাঁর নামে লেখা থাকে ("Deleted chat")।</li>
+<li>Storage &amp; Backup-এর <b>Chat backup</b> কার্ড (তারিখ দিয়ে একসাথে সব সেকশনের চ্যাট ব্যাকআপ/মোছা) আগের মতো <b>শুধু Super Admin</b>-এর।</li></ul></li>
+<li><b>প্রতি মাসে অটো চ্যাট ব্যাকআপ, তারপর মোছা (Storage &amp; Backup → Monthly chat backup):</b>
+<ul><li>Turn on করলে প্রতি রাতে ০২:০০–০৫:০০ (বাংলাদেশ সময়) সার্ভার কাজ এগিয়ে নেয়; নতুন মাস শুরু হয় মাসের ১ তারিখে।</li>
+<li>Google Drive-এ ফোল্ডার: <b>Support Chat Backup</b> › <b>Chat</b> (প্রতি মাসে একটা Excel, যেমন <code>Chat November 2026.xlsx</code>) আর <b>Support Chat Backup</b> › <b>Photos</b> › <b>November 2026</b> (সেই মাসের সব ছবি, নাম <code>রেফারেন্স_মেসেজনম্বর.jpg</code>)। Excel-এর "Photo file" কলামে ছবির নাম থাকে, তাই কোন মেসেজের কোন ছবি মেলানো যায়।</li>
+<li>নিরাপদ ক্রম: আগে প্রতিটি ছবি Drive-এ যায় (আকার মিলিয়ে দেখা হয়), তারপর Excel (Drive থেকে আবার নামিয়ে মিলিয়ে দেখা হয়), সব ঠিক থাকলে তবেই অ্যাপ থেকে ছবি ও মেসেজ মোছে। মাঝপথে কিছু ব্যর্থ হলে কিছুই মোছে না, পরের ঘণ্টায় বা পরের রাতে আবার চেষ্টা করে।</li>
+<li>অনেক ছবি থাকলে এক রাতে শেষ না হলে পরের রাতে বাকিটা করে। <b>Back up and delete now</b> চেপে নিজেও তখনই চালাতে পারেন।</li>
+<li>তালিকায় প্রতি মাসের ফল: কত মেসেজ, কত ছবি, Excel আর ছবির ফোল্ডারের লিংক।</li></ul></li>
+<li><b>অডিটের বাগ ঠিক:</b>
+<ul><li>ছবি মোছা এখন সার্ভার যাচাই করে: Storage থেকে ছবি সত্যিই না গেলে মেসেজ মোছে না, "The photo could not be deleted from Storage" দেখায়।</li>
+<li>ছবি আপলোড হলো কিন্তু মেসেজ গেল না, তখন ছবিটা আবার মুছে দেয়। আগের এমন অনাথ ছবি খুঁজে মোছার জন্য Chat backup কার্ডে নতুন <b>Find unused photos</b> / <b>Delete unused photos</b>।</li>
+<li>Backup and delete এখন শুধু যেগুলোর ব্যাকআপ নেওয়া হয়েছে সেগুলোই মোছে; মাঝে আসা নতুন মেসেজ থেকে যায়।</li>
+<li>"Waiting", "Working for", "Last seen" সময় এখন সার্ভারের ঘড়ি ধরে চলে; ফোনের ঘড়ি ভুল থাকলেও ঠিক দেখাবে।</li>
+<li>"চ্যাট রিপোর্টে যায় না" টেস্টটা এখন সত্যিকারভাবে রিপোর্ট আর তার Excel পরীক্ষা করে।</li></ul></li>
+<li>অপেক্ষা ও কাজের সময় আগের মতো শুধু কার্ড আর রিকোয়েস্টে দেখায়, কোনো রিপোর্টে যোগ হয়নি (আপনার কথামতো)।</li>
+</ol></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol>
+<li>Supabase Dashboard → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>Supabase প্যাকেজের <code>UPDATE_V297.sql</code> পুরোটা কপি করে পেস্ট করুন → <b>Run</b>।</li>
+<li>শেষে একটা সারি: <code>v297_ready</code>, <code>chat_tick_ready</code>, <code>photo_delete_rule_ready</code>, <code>monthly_chat_ready</code> চারটাই <b>true</b>।</li>
+</ol>
+<div class="attention"><b><code>photo_delete_rule_ready</code> false এলে:</b> টিকধারী অন্যের পাঠানো ছবি মুছতে পারবেন না (সার্ভার তখন মেসেজও মুছবে না, কারণ ছবি রয়ে যায়)। SQL আবার Run করুন; তারপরও false হলে ফলাফলের স্ক্রিনশট পাঠান।</div>
+<h3>ধাপ ২: Edge Function (wlf-maintenance), এবার জরুরি</h3>
+<ol>
+<li>Supabase Dashboard → <b>Edge Functions</b> → <code>wlf-maintenance</code> → <b>Code</b>।</li>
+<li>Supabase প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর পুরো কোড পেস্ট করে <b>Deploy</b>। মাসিক চ্যাট ব্যাকআপ এই ফাংশনেই চলে।</li>
+<li><b>Verify JWT</b> বন্ধ (Off) রাখুন, আগের মতো।</li>
+</ol>
+<div class="note">Google Drive-এর গোপন চাবি (WLF_GOOGLE_CLIENT_ID ইত্যাদি) আগের মতোই Supabase-এর Edge Function Secrets-এ থাকবে; নতুন কিছু লাগবে না, প্যাকেজেও কোনো চাবি নেই।</div>
+<h3>ধাপ ৩: GitHub</h3>
+<ol>
+<li>GitHub রিপোজিটরি → <b>Add file → Upload files</b>।</li>
+<li><code>WLF-GitHub-v2.9.7-UPLOAD.zip</code> খুলে ভেতরের সব ফোল্ডার ও ফাইল ড্র্যাগ করে আপলোড করুন। নতুন ফাইল: <code>supabase/UPDATE_V297.sql</code>, <code>supabase/functions/_shared/wlf-chat-backup.mjs</code>, <code>tests/v297-update.test.cjs</code>, <code>START_HERE_V297_BN.html</code>।</li>
+<li><b>Commit changes</b>। GitHub Actions সবুজ হওয়া পর্যন্ত অপেক্ষা করুন (লাল হলে FAILURE SUMMARY কপি করে পাঠান)।</li>
+</ol></section>
+<section id="monthly"><h2>ধাপ ৪: মাসিক চ্যাট ব্যাকআপ চালু</h2>
+<ol>
+<li>অ্যাপ রিফ্রেশ করুন → <b>Storage &amp; Backup</b> → নিচে <b>Monthly chat backup</b> কার্ড।</li>
+<li><b>Turn on</b> চাপুন। "Automatic monthly chat backup is on" দেখাবে।</li>
+<li>"Switch on pg_cron and pg_net" দেখালে: Supabase → <b>Database → Extensions</b>-এ <code>pg_cron</code> আর <code>pg_net</code> চালু করে আবার Turn on চাপুন। (Monthly reports চালু থাকলে এগুলো আগেই চালু আছে।)</li>
+<li>এখনই প্রথমবার চালাতে চাইলে <b>Back up and delete now</b> চাপুন → OK। ছবি বেশি হলে কয়েক মিনিট লাগতে পারে; "Not finished yet" এলে আবার চাপুন বা রাতের জন্য রেখে দিন।</li>
+<li>Google Drive খুলে <b>Support Chat Backup</b> ফোল্ডারে Chat আর Photos দেখে নিন।</li>
+</ol>
+<div class="note">বন্ধ করতে <b>Turn off</b>। Drive-এর ফাইল থেকে যায়, অ্যাপের চ্যাট আর মোছে না। Monthly reports বা Monthly Excel backup আলাদা সুইচ, ওগুলোতে কোনো প্রভাব নেই।</div></section>
+<section id="tick"><h2>ধাপ ৫: কাউকে চ্যাট মোছার টিক দেওয়া</h2>
+<ol>
+<li><b>User Access</b> → ইউজার খুঁজে খুলুন।</li>
+<li>Technical Support গ্রুপে <b>Support chat · Backup and delete / Delete the chat and photos of a request…</b> টিক দিন → Save।</li>
+<li>ইউজার অ্যাপ রিফ্রেশ করলে তাঁর দেখা রিকোয়েস্টের চ্যাটের নিচে দুটো বোতাম আসবে।</li>
+</ol></section>
+<section id="check"><h2>ধাপ ৬: যাচাই</h2>
+<ol>
+<li>Storage &amp; Backup → System status-এ App, Database, Edge Function তিনটাই <b>2.9.7</b>।</li>
+<li>একজন R&amp;I-কে টিক দিন। তিনি নিজের সেকশনের একটা টেস্ট রিকোয়েস্টের চ্যাটে <b>Delete chat (no backup)</b> চাপুন। তারপর Super Admin action log-এ তাঁর নামে "Deleted chat" আছে কিনা দেখুন।</li>
+<li>Chat backup কার্ডে <b>Find unused photos</b> চাপুন। সংখ্যা এলে <b>Delete unused photos</b> দিয়ে জায়গা খালি করুন।</li>
+<li>Monthly chat backup কার্ডের তালিকায় মাসের সারি, Excel আর ছবির ফোল্ডারের লিংক আছে কিনা দেখুন।</li>
+</ol></section>
+<section id="verified"><h2>যা যাচাই করা হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b> ৩১৭টি ইউনিট টেস্ট সব পাস। নতুন ৬টি টেস্ট দেখে: টিক ছাড়া কেউ পুরো চ্যাট মুছতে পারে না; টিকধারী শুধু যে রিকোয়েস্টের চ্যাট খুলতে পারেন সেখানেই পারেন (Admin বা অন্যের রিকোয়েস্টে পারেন না); পিরিয়ড মোছা শুধু Super Admin-এর; মাঝে আসা নতুন মেসেজ থেকে যায়; লগে টিকধারীর নাম ওঠে; Storage-এ ছবি থেকে গেলে মেসেজ মোছে না; অনাথ ছবি খোঁজা; চ্যাট রিপোর্ট আর তার Excel-এ নেই; মাসিক ব্যাকআপ শুধু বন্ধ রিকোয়েস্টের আগের মাস পর্যন্ত নেয়, রাতের শিডিউলের গোপন টোকেন ছাড়া চলে না, ছবি → Excel → মোছা এই ক্রমে চলে। Supabase-এ যে একটা ফাইল পেস্ট করবেন, সেই Edge Function ফাইলটাই নকল Google Drive আর নকল Storage দিয়ে চালিয়ে দেখা হয়েছে: ছবি Drive-এ যায়, "Chat মাস বছর.xlsx" নামে Excel যায় (ভেতরে মেসেজ আছে, হারানো ছবির জায়গায় "photo was missing" লেখা), তারপর অ্যাপ থেকে চ্যাট ও ছবি মোছে, রাতের শিডিউল থেকেও। পুরো ব্রাউজার টেস্ট (Playwright) পাস: টিকপ্রাপ্ত R&amp;I দুটো বোতাম পান ও মুছতে পারেন, Monthly chat backup কার্ড আর "Back up and delete now", Find unused photos; ডেস্কটপ আর ফোন সাইজ (৩৯০px, ডার্ক) স্ক্রিনশট দেখে নেওয়া হয়েছে।</div>
+<div class="attention"><b>যাচাই হয়নি (আপনার Supabase/Drive-এ দেখতে হবে):</b>
+<ul><li>আসল Supabase-এ SQL চালানো, বিশেষ করে Storage-এর নতুন মোছার নিয়ম। লোকাল টেস্টে আসল Supabase Storage নেই, একটা নকল storage টেবিলে পরীক্ষা হয়েছে।</li>
+<li>আসল Google Drive-এ ফোল্ডার তৈরি আর ফাইল আপলোড। Drive ছিল নকল; আসল Drive-এর উত্তরের ধরন আগের মাসিক ব্যাকআপের মতো ধরে নেওয়া হয়েছে। প্রথমবার <b>Back up and delete now</b> চাপার পর Drive-এ ফাইল দেখে নিন।</li>
+<li>Supabase Edge Function-এর সময়সীমা: প্রতিবার সর্বোচ্চ প্রায় ৮০–১০০ সেকেন্ড কাজ করে থামে, বাকিটা পরের বার। এক রাতে কত ছবি যাবে তা নেটের গতির ওপর নির্ভর করে (আনুমানিক প্রতিবার কয়েক ডজন); বাকি থাকলে পরের রাতে যায়।</li>
+<li>বেশি রিকোয়েস্ট দিয়ে গতি মাপা এবারও শেষ হয়নি (টেস্ট মেশিন ধীর)। এই আপডেটে কার্ড লোডে নতুন কোনো কোয়েরি যোগ হয়নি।</li>
+<li>Storage থেকে কোনো ছবি না পেলে (আগেই হারিয়ে গেলে) Excel-এ "photo was missing" লিখে মাস এগিয়ে যায়। অন্য কোনো Storage ত্রুটি হলে কিছু না মুছে থামে আর তালিকায় লাল লেখায় কারণ দেখায়।</li></ul></div>
+</section>
+<footer class="small">Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

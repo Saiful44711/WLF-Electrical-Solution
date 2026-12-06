@@ -16,6 +16,8 @@ function prefetchTake(action,uid,args){var x=PREFETCH[action];if(!x)return null;
 function pushFlush(){try{WLF_CLIENT&&WLF_CLIENT.functions.invoke('wlf-push',{body:{}}).catch(function(){});}catch(e){}}
 async function dbCall(action,args){var r=await client().rpc('wlf_rpc',{action:action,args:args});if(r.error)throw Error(r.error.message||'Database action failed');return r.data;}
 function statsView(d){var topics=['Login','Component Selection','Travel Time Calculation','Power Calculation','Speed & Slip Calculation','Motor Power Justification','Energy Bill Calculation','Solar Sizing Calculation'];d.logs.forEach(function(x){if(!topics.includes(x.action))topics.push(x.action);});var totals=topics.map(function(){return 0;}),people={};d.people.forEach(function(p){people[p.email]=Object.assign({},p,{counts:topics.map(function(){return 0;}),total:0,lastActive:'-'});});d.logs.forEach(function(x){var n=topics.indexOf(x.action),p=people[x.email];if(p){p.counts[n]++;p.total++;if(p.lastActive==='-'||x.at>p.lastActive)p.lastActive=x.at;}totals[n]++;});return {topics:topics,rows:Object.values(people).sort(function(a,b){return b.total-a.total;}),totals:totals,totalEvents:d.logs.length};}
+/* v2.9.7: the server clock. Timers ("Waiting", "Working for") count from the server time, not from a wrong phone clock. */
+var WlfClock={off:0,now:function(){return Date.now()+this.off;},take:function(r,t0,t1){try{var s=r&&typeof r==='object'?Date.parse(r.serverNow):NaN;if(!isFinite(s)||t1-t0>5000)return;this.off=Math.round(s-(t0+t1)/2);}catch(e){}}};
 async function rpcOnce(action,args){
  var sb=client(),r,ctx;
  if(action==='login'){
@@ -42,7 +44,7 @@ async function rpcOnce(action,args){
  if(action==='saveTroubleshootingEntry')cleanArgs[0]=TroubleCore.validate(cleanArgs[0]);
  if(action==='saveEngineeringRecord')cleanArgs[0]=LiftCore.record(cleanArgs[0]);
  if(action==='getSession'&&!SESSION)prefetchStart(auth.data.session.user.id);
- var result;try{result=await(prefetchTake(action,auth.data.session.user.id,cleanArgs)||dbCall(action,cleanArgs));}catch(err){if(action==='getSession')PREFETCH={};throw err;}
+ var result,t0=Date.now(),pre=prefetchTake(action,auth.data.session.user.id,cleanArgs);try{result=await(pre||dbCall(action,cleanArgs));}catch(err){if(action==='getSession')PREFETCH={};throw err;}if(!pre)WlfClock.take(result,t0,Date.now());
  if(action==='transitionSupportRequest'&&cleanArgs[0]&&cleanArgs[0].action==='forward')pushFlush();
  if(action==='siteData')pushFlush();
  if(action==='transitionSupportRequest'&&window.WlfForwarded)setTimeout(function(){WlfForwarded.refresh(true);},0);
@@ -115,5 +117,7 @@ var WlfChatStore={
  upload:async function(path,blob){var r=await client().storage.from('support-chat').upload(path,blob,{contentType:blob.type||'image/jpeg',upsert:false,cacheControl:'3600'});if(r.error)throw Error(r.error.message||'Photo upload failed');return path;},
  sign:async function(paths){if(!paths.length)return {};var r=await client().storage.from('support-chat').createSignedUrls(paths,3600);if(r.error)throw Error(r.error.message||'Photo link failed');var out={};(r.data||[]).forEach(function(x){if(x&&x.signedUrl)out[x.path]=x.signedUrl;});return out;},
  download:async function(path){var r=await client().storage.from('support-chat').download(path);if(r.error)throw Error(r.error.message||'Photo download failed');return r.data;},
- remove:async function(paths){for(var i=0;i<paths.length;i+=100){var r=await client().storage.from('support-chat').remove(paths.slice(i,i+100));if(r.error)throw Error(r.error.message||'Photo delete failed');}return paths.length;}
+ /* Storage answers a refused delete with an empty list, not an error: the names actually removed are returned;
+    the server checks again before it deletes a message (UPDATE_V297.sql) */
+ remove:async function(paths){var gone=[];for(var i=0;i<paths.length;i+=100){var r=await client().storage.from('support-chat').remove(paths.slice(i,i+100));if(r.error)throw Error(r.error.message||'Photo delete failed');(r.data||[]).forEach(function(x){if(x&&x.name)gone.push(x.name);});}return gone;}
 };

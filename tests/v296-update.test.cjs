@@ -142,7 +142,9 @@ test('chat: who may read and write, unread count, delete, period backup and purg
   assert.equal((await h.rpc('sa', 'countChat', [{requestId: tk.id}])).messages, 1);
   assert.deepEqual(await h.rpc('sa', 'purgeChat', [{requestId: tk.id, confirm: 'DELETE'}]), {deleted: 1, photos: 0});
   // chat is never in the report data
-  const rep = JSON.stringify(await h.rpc('sa', 'getSupportReport', [{category: 'commissioning'}]).catch(() => ({})));
+  const repData = await h.rpc('sa', 'getSupportReport', [{category: 'commissioning'}]);
+  assert.ok(repData.tickets.some(x => x.id === tk.id), 'the request is in the report');
+  const rep = JSON.stringify(repData);
   assert.doesNotMatch(rep, /Here is the site data|Thanks|Again/);
 });
 
