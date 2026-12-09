@@ -101,7 +101,7 @@ var liveActions=['adminDataUsage','adminExportData','adminImportData','adminImpo
  'getMyWorkspaceProfile','getReturnedToMe','lookupSupportQmsLift','getSupportActivity','getSupportOverview','getOnlinePresence','getWorkspaceDashboard','getWorkspaceReport','getAdminPanel','getAdminSeries','getAdminInsights','logClientError','getLiftHistory','getRepeatLifts','setRequestTest','getDamageQuality','getDbSize','getAdminLog','getClientErrors','clearClientErrors','getQmsComponents','saveQmsComponent','getCatalogue','saveCatalogueRow','deleteCatalogueRow','newCatalogueModel','renameCatalogueModel','deleteCatalogueModel','importCatalogue','replaceCatalogueTables','saveCatalogueMap','getQmsLifts','getQmsLift','saveQmsLift','deleteQmsLift','getQmsFields','saveQmsField','deleteQmsField','returnSupportRequest','resubmitSupportRequest',
  'savePushSubscription','deletePushSubscription','getPushStatus','getUserAccessLog','saveSupportAging','getMyForwarded',
  'getNavBadges','getAnnouncements','markAnnouncementRead','getAnnouncementAdmin','saveAnnouncement','deleteAnnouncement','getRecycleBin','restoreRecycleItem','purgeRecycleItems','getUsageLog','exportOldUsageLog','purgeUsageLog','countUsageRange','purgeUsageRange','getComponentLog','getCatalogueLog','getManagementDashboard','getSupplierClaims','markSupplierClaim','confirmSupplierClaim','cancelSupplierClaim','receiveSupplierClaim','saveSupplierReference','undoSupplierReceive',
- 'siteData','getSupportChat','sendSupportChat','deleteSupportChat','getChatExport','countChat','purgeChat','findUserAccess','chatOrphans'];
+ 'siteData','getSupportChat','sendSupportChat','deleteSupportChat','getChatExport','countChat','purgeChat','findUserAccess','chatOrphans','getQmsDrafts','getQmsDraft','saveQmsDraft','deleteQmsDraft'];
 function apiAllowed(a){return liveActions.indexOf(a)>=0;}
 function apiCan(u,a){if(!approved(u))return false;
  if(a==='logClientError')return true;
@@ -133,6 +133,8 @@ function apiCan(u,a){if(!approved(u))return false;
  if(a==='getQmsComponents'||a==='saveQmsComponent')return workspaceAccess(u,'qms:components');
  if(a==='getQmsFields')return workspaceAccess(u,'qms:components')||workspaceAccess(u,'qms:view');
  if(a==='saveQmsLift')return workspaceAccess(u,'qms:components');
+ if(a==='getQmsDrafts'||a==='getQmsDraft'||a==='saveQmsDraft')return workspaceAccess(u,'qms:components');
+ if(a==='deleteQmsDraft')return superUser(u);
  if(a==='getQmsLifts'||a==='getQmsLift')return workspaceAccess(u,'qms:view');
  if(a==='saveQmsField'||a==='deleteQmsField')return superUser(u);
  if(a==='deleteQmsLift')return workspaceAccess(u,'qms:delete');

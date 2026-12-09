@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.9.8 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.9.7 → 2.9.8 · ৯ ডিসেম্বর ২০২৬</p>
+<h1>QMS Input-এ ড্রাফট: অর্ধেক কাজ সংরক্ষণ করে পরে বাকিটা</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function (শুধু ভার্সন নম্বর বদলেছে, তবু Deploy করবেন যাতে System status মেলে), (৩) GitHub। শেষে System status-এ তিনটাই 2.9.8 দেখাবে।</p>
+</header>
+<nav class="small"><a href="#first">জরুরি কথা</a><a href="#what">কী নতুন</a><a href="#how">ব্যবহারের নিয়ম</a><a href="#steps">ধাপে ধাপে</a><a href="#check">যাচাই</a><a href="#verified">যা যাচাই হয়েছে / হয়নি</a></nav>
+
+<section id="first"><h2>আগে জরুরি কথা</h2>
+<div class="attention"><b>v2.9.7 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V298.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V297.sql first" দেখাবে।</div>
+<div class="note">SQL শুধু একটা নতুন টেবিল (ড্রাফট রাখার জন্য) যোগ করে। আগের কোনো লিফট রেকর্ড, সিরিয়াল নম্বর বা অন্য ডাটা বদলায় না। দুবার চালালেও সমস্যা নেই।</div>
+<div class="note">নতুন কোনো টিক লাগবে না। যাঁর <b>QMS Input</b> টিক আছে, তিনিই ড্রাফট সংরক্ষণ করতে, খুলতে ও চালিয়ে যেতে পারবেন।</div>
+</section>
+
+<section id="what"><h2>কী নতুন</h2>
+<ul>
+<li><b>Save draft</b> বোতাম: QMS Input ফর্মের নিচে, <b>Save lift record</b>-এর পাশে। যতটুকু পূরণ হয়েছে ততটুকুই সংরক্ষণ হয়। শুধু <b>Lift ID</b> লাগে, অন্য বাধ্যতামূলক ঘর লাগে না।</li>
+<li><b>Drafts</b> তালিকা: QMS Input খুললেই ফর্মের উপরে। প্রতিটি ড্রাফটে Lift ID, Project, কে শুরু করেছেন, কে শেষ সংরক্ষণ করেছেন, কত দিন হলো। <b>Open</b> চাপলে ফর্মে আগের সব ইনপুট ফিরে আসে।</li>
+<li><b>একই Lift ID-র একটাই ড্রাফট।</b> কেউ একই Lift ID দিয়ে নতুন ড্রাফট করতে গেলে "already exists" দেখাবে এবং <b>Open that draft</b> বোতাম আসবে।</li>
+<li><b>Save lift record</b> (ফাইনাল সাবমিট): তখনই সব বাধ্যতামূলক ঘর যাচাই হয়, <b>একটা সিরিয়াল নম্বর</b> বসে, রেকর্ড QMS Data-তে যায়, আর ড্রাফট তালিকা থেকে নিজে থেকে মুছে যায়।</li>
+<li>ড্রাফটের সময় সিরিয়াল নম্বর বসে না, নম্বরও খরচ হয় না। ড্রাফট QMS Data, Admin Panel ড্যাশবোর্ড, Excel বা ব্যাকআপে গোনা হয় না।</li>
+<li>বারবার ড্রাফট সংরক্ষণের কোনো ইতিহাস রাখা হয় না (আপনার কথামতো)। রেকর্ডের "created" হয় ফাইনাল সাবমিটে, যিনি সাবমিট করেন তাঁর নামে। তারপর প্রতিটা এডিটের রেকর্ড আগের নিয়মে থাকে।</li>
+<li>৩০ দিনের বেশি পুরোনো ড্রাফট <b>লাল</b> দেখায়। ড্রাফট মুছতে পারেন শুধু <b>Super Admin</b> (তালিকার Delete), আর সেটা Super Admin action log-এ "Deleted a QMS draft" নামে লেখা থাকে।</li>
+<li>যাঁর সিরিয়াল নম্বর দেখার টিক (qms:serials) নেই, তিনি ড্রাফট খুললে আগের সিরিয়াল দেখবেন না, কিন্তু সেগুলো হারায়ও না। তিনি নতুন সিরিয়াল যোগ করতে পারবেন, আর ফাইনাল সাবমিটে ড্রাফটের সব সিরিয়াল রেকর্ডে যাবে।</li>
+<li>দুজন একই ড্রাফট একসাথে খুলে সংরক্ষণ করলে পরে যিনি সংরক্ষণ করেন তিনি "Someone else saved this draft" দেখবেন। তখন ড্রাফট আবার খুলে নিজের অংশ যোগ করবেন, যাতে কারো লেখা হারিয়ে না যায়।</li>
+</ul>
+</section>
+
+<section id="how"><h2>ব্যবহারের নিয়ম (QC টিমকে জানাতে পারেন)</h2>
+<ol>
+<li>QMS → <b>QMS Input</b>। Lift ID আর যতটুকু চেক হয়েছে তা পূরণ করুন।</li>
+<li><b>Save draft</b> চাপুন। "Draft saved for Lift …" দেখাবে, আর উপরের Drafts তালিকায় লিফটটা আসবে।</li>
+<li>পরে (যেকোনো কম্পিউটার বা ফোন থেকে) QMS Input খুলে Drafts তালিকায় <b>Open</b> চাপুন। বাকি পয়েন্ট পূরণ করে আবার <b>Save draft</b>।</li>
+<li>সব পয়েন্ট শেষ হলে <b>Save lift record</b>। সিরিয়াল নম্বর বসবে এবং ড্রাফট সরে যাবে।</li>
+</ol>
+<div class="attention"><b>মোটর:</b> মোটরের ঘর (Capacity, Speed ইত্যাদি) বেছে <b>Search motors</b> চেপে মোটর বাছাই করার পর ড্রাফট সংরক্ষণ করলে মোটর থেকে যায়। শুধু ঘরগুলো বেছে Search না চাপলে সেই অর্ধেক বাছাই ড্রাফটে থাকে না, পরে আবার বাছতে হবে।</div>
+<div class="note"><b>Clear form</b> চাপলে শুধু স্ক্রিনের ফর্ম খালি হয়, সংরক্ষিত ড্রাফট মোছে না।</div>
+</section>
+
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol><li>Supabase Dashboard → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>Supabase প্যাকেজের <code>UPDATE_V298.sql</code> পুরোটা কপি করে পেস্ট করুন → <b>Run</b>।</li>
+<li>শেষে একটা সারি আসবে: <code>v298_ready</code> আর <code>qms_drafts_ready</code> দুটোই <b>true</b>।</li></ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol><li>Supabase Dashboard → <b>Edge Functions</b> → <b>wlf-maintenance</b> → <b>Code</b>।</li>
+<li>Supabase প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর পুরো কোড পেস্ট করে <b>Deploy</b>। Verify JWT আগের মতো বন্ধ (Off) রাখুন।</li>
+<li>এবার কোডে শুধু ভার্সন নম্বর 2.9.8 হয়েছে। Deploy না করলে অ্যাপ চলবে, কিন্তু System status-এ Edge Function লাল দেখাবে।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>GitHub রিপোজিটরি → <b>Add file</b> → <b>Upload files</b>।</li>
+<li><code>WLF-GitHub-v2.9.8-UPLOAD.zip</code> খুলে ভেতরের সব ফোল্ডার ও ফাইল ড্র্যাগ করে আপলোড করুন। নতুন ফাইল: <code>supabase/UPDATE_V298.sql</code>, <code>tests/v298-update.test.cjs</code>, <code>START_HERE_V298_BN.html</code>।</li>
+<li><b>Commit changes</b>। GitHub Actions সবুজ হওয়া পর্যন্ত অপেক্ষা করুন। লাল হলে FAILURE SUMMARY কপি করে পাঠান।</li></ol>
+</section>
+
+<section id="check"><h2>যাচাই</h2>
+<ol>
+<li>অ্যাপ রিফ্রেশ করুন (ফোনে Update available এলে চাপুন)। Storage &amp; Backup → System status-এ App, Database, Edge Function তিনটাই <b>2.9.8</b>।</li>
+<li>QMS → QMS Input। ফর্মের উপরে <b>Drafts (0)</b> দেখাবে।</li>
+<li>টেস্টের জন্য একটা Lift ID (যেমন TEST-DRAFT) আর Project লিখে <b>Save draft</b> চাপুন। Drafts (1) হবে।</li>
+<li>অন্য মেনুতে গিয়ে ফিরে আসুন, তারপর <b>Open</b> চাপুন। লেখা ফিরে এসেছে কিনা দেখুন।</li>
+<li>শেষে Super Admin হিসেবে তালিকা থেকে <b>Delete</b> চেপে টেস্ট ড্রাফট মুছে দিন। (টেস্ট ড্রাফট ফাইনাল সাবমিট করবেন না, তাতে সিরিয়াল নম্বর খরচ হবে। দরকার হলে "This is a test entry" টিক দিয়ে সাবমিট করুন।)</li>
+</ol>
+</section>
+
+<section id="verified"><h2>যা যাচাই হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b>
+<ul>
+<li>৩২১টি ইউনিট টেস্ট সব পাস। এর মধ্যে নতুন ৪টি টেস্ট দেখে:
+<ul>
+<li>QMS Input টিক ছাড়া কেউ ড্রাফট করতে পারে না।</li>
+<li>Lift ID ছাড়া ড্রাফট হয় না, আর একই Lift ID-র দ্বিতীয় ড্রাফট হয় না (বড়-ছোট হাতের অক্ষর বা ফাঁকা জায়গা থাকলেও)।</li>
+<li>অন্য QMS Input ইউজার ড্রাফট চালিয়ে যেতে পারেন। সিরিয়াল দেখার টিক না থাকলেও আগের সিরিয়াল হারায় না।</li>
+<li>পুরোনো কপি দিয়ে নতুন সংরক্ষণ মুছে ফেলা যায় না।</li>
+<li>ফাইনাল সাবমিটে একটা সিরিয়াল বসে, ড্রাফট মুছে যায়, আর ইতিহাসে শুধু "created" থাকে। ড্রাফট ছাড়া সরাসরি সাবমিট করলেও সেই Lift ID-র ড্রাফট মুছে যায়।</li>
+<li>সংরক্ষিত Lift ID-তে ড্রাফট হয় না, আর ড্রাফট QMS Data-তে আসে না।</li>
+<li>৩০ দিনে লাল হয়, শুধু Super Admin মুছতে পারেন, আর সেটা action log-এ ওঠে।</li>
+</ul></li>
+<li>পুরো ব্রাউজার টেস্ট (Playwright) পাস। নতুন অংশে: ড্রাফট সংরক্ষণ, অন্য মেনুতে গিয়ে ফিরে Open করে সব ইনপুট ফেরত পাওয়া, আবার সংরক্ষণ, একই Lift ID-তে "Open that draft", ৩০ দিনের বেশি হলে লাল, আর Super Admin-এর Delete। ডেস্কটপ আর ফোন সাইজের (৩৯০px, ডার্ক) স্ক্রিনশট দেখে নেওয়া হয়েছে।</li>
+<li>একটা পুরোনো ব্রাউজার টেস্টের ধাপ মাঝে মাঝে আটকে যেত (Lift ID দিয়ে খুঁজলে রেকর্ড নিজেই খুলে যায়, তাই তালিকার সারি দেখা যেত না)। সেটা ঠিক করা হয়েছে। অ্যাপের আচরণ বদলায়নি।</li>
+</ul></div>
+<div class="danger"><b>যাচাই হয়নি (আপনার Supabase-এ দেখতে হবে):</b>
+<ul>
+<li>আসল Supabase-এ SQL চালানো। লোকাল টেস্ট চলে Postgres 16-এ।</li>
+<li>আসল GitHub Actions-এ বিল্ড ও টেস্ট (আমার এখানে নেটওয়ার্ক বন্ধ)।</li>
+<li>অনেক ইউজার একসাথে ড্রাফট ব্যবহার করলে গতি কেমন থাকে। ড্রাফট ছোট (প্রতিটি কয়েক KB), তাই গতি কমার কথা নয়।</li>
+</ul></div>
+</section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

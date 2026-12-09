@@ -150,3 +150,9 @@
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .hw-check-count{background:#14532d;color:#bbf7d0}:root:not([data-theme="light"]) .hw-check-count.warn{background:#78350f;color:#fde68a}}
 :root[data-theme="dark"] .hw-check-count{background:#14532d;color:#bbf7d0}
 :root[data-theme="dark"] .hw-check-count.warn{background:#78350f;color:#fde68a}
+/* v2.9.8: QMS Input drafts */
+.hw-drafts summary{cursor:pointer;padding:2px 0}
+.hw-draft-old{color:#dc2626;font-weight:700}
+.hw-draft-row-old td{background:rgba(220,38,38,.08)}
+.hw-draft-open{border-left:4px solid var(--indigo,#4f46e5);padding:8px 12px;background:rgba(79,70,229,.07);border-radius:8px}
+.hw-draft-act{white-space:nowrap}

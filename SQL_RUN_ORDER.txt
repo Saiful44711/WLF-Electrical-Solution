@@ -1,4 +1,5 @@
 v2.9.7: run supabase/UPDATE_V297.sql after UPDATE_V296.sql (v297_ready = true, chat_tick_ready = true, photo_delete_rule_ready = true, monthly_chat_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.8: run supabase/UPDATE_V298.sql after UPDATE_V297.sql (v298_ready = true, qms_drafts_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package; only its version changed).
 v2.9.6: run supabase/UPDATE_V296.sql after UPDATE_V295.sql (v296_ready = true, site_wait_ready = true, chat_ready = true, photo_storage_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.9.5: run supabase/UPDATE_V295.sql after UPDATE_V294.sql (v295_ready = true, test_mark_ready = true, lift_history_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
 v2.9.4: run supabase/UPDATE_V294.sql after UPDATE_V293.sql (v294_ready = true, presence_protected = true, admin_log_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).

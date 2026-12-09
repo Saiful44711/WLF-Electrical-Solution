@@ -602,7 +602,9 @@ const WlfHardware = (() => {
     const copRows = p.cop;
     const copDisplays = copRows.filter(r => r.grp === 'COP Display'), copButtons = copRows.filter(r => r.grp === 'COP Button');
     const otherChecked = new Set(d.pickOther ?? d.parts.filter(x => x.section === 'other').map(x => x.catalogueId));
+    const di = !record && d.draftInfo;
     return `<form id="qmsLiftForm" class="hw-qms" novalidate>
+      ${di ? `<p class="note hw-draft-open" id="qmsDraftBanner"><b>Draft · Lift ${h(di.liftId)}</b> · started by ${h(di.createdName || '—')} on ${h(when(di.createdAt, true))} · last saved by ${h(di.updatedName || '—')} on ${h(when(di.updatedAt, true))}</p>` : ''}
       <label class="hw-check hw-test"><input type="checkbox" name="isTest" ${d.isTest ? 'checked' : ''} ${record && record.qmsSerial ? 'disabled' : ''} ${isSuper() ? '' : 'disabled'}> <b>This is a test entry</b> <small>${record && record.qmsSerial ? '(this lift already has a serial number)' : isSuper() ? '(no serial number is given and no number is used up; test entries are left out of the dashboard)' : '(only the Super Admin can mark a test entry)'}</small></label>
       ${sec('1 · Project information', (record ? '' : `<div class="hw-laypdf"><label class="btn ghost hw-file">Upload layout PDF<input type="file" id="hwLayoutFile" accept="application/pdf,.pdf" hidden></label>
         <span class="note">Reads the project details from a Walton layout PDF inside your browser. The file is not uploaded.</span></div><div id="hwLayoutReview" role="status"></div>`) + `<div class="hw-grid">
@@ -638,7 +640,9 @@ const WlfHardware = (() => {
       ${QF.length || isSuper() ? sec('8 · Additional information', customHtml(d)) : ''}
       <p class="note overview-status" id="qmsLiftStatus" role="status"></p>
       <div class="overview-actions"><button class="btn" type="submit">${record ? 'Save changes' : 'Save lift record'}</button>
-        ${record ? '<button class="btn ghost" type="button" id="qmsLiftCancel">Cancel</button>' : '<button class="btn ghost" type="reset" id="qmsLiftReset">Clear form</button>'}</div></form>`;
+        ${record ? '' : '<button class="btn ghost" type="button" id="qmsDraftSave">Save draft</button>'}
+        ${record ? '<button class="btn ghost" type="button" id="qmsLiftCancel">Cancel</button>' : '<button class="btn ghost" type="reset" id="qmsLiftReset">Clear form</button>'}</div>
+      ${record ? '' : '<p class="note">Save draft keeps what is entered so far (no serial number yet). Anyone with QMS Input can open the draft from the list above and continue. Save lift record gives the serial number and removes the draft.</p>'}</form>`;
   }
 
   /* v2.8.0: extra input fields added by the Super Admin (the built-in fields never change) */
@@ -792,7 +796,7 @@ const WlfHardware = (() => {
 
   function bindQmsForm(record, back) {
     const f = el('qmsLiftForm');
-    const repaint = keep => { if (!keep) readDraft(); el('qmsPanel').innerHTML = qmsForm(record); bindQmsForm(record, back); };
+    const repaint = keep => { if (!keep) readDraft(); (!record && el('qmsInputForm') || el('qmsPanel')).innerHTML = qmsForm(record); bindQmsForm(record, back); };
     f.elements.system.onchange = () => { readDraft(); draft.controllerModel = ''; draft.pick = {avrModel: draft.pick.avrModel}; draft.pickOther = []; draft.pickPaid = []; draft.pickPaidKw = {}; draft.parts = []; repaint(); };
     f.elements.controllerModel.onchange = () => { readDraft(); for (const k of Object.keys(draft.pick)) if (k.startsWith('control:')) delete draft.pick[k]; draft.parts = draft.parts.filter(x => x.section !== 'control'); repaint(); };
     f.elements.avrModel.onchange = () => { readDraft(); paintAvr(f); };
@@ -841,23 +845,86 @@ const WlfHardware = (() => {
         const items = buildItems();
         button.disabled = true;
         status.textContent = 'Saving…';
-        const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, liftId: draft.liftId, project: draft.project, address: draft.address,
+        const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, draftId: record ? undefined : draft.draftId, liftId: draft.liftId, project: draft.project, address: draft.address,
           deliveryDate: draft.deliveryDate, motorType: draft.motorType, liftType: draft.liftType, system: draft.system, controllerModel: draft.controllerModel,
           serials: draft.serials, selection: draft.selection, specialNote: draft.specialNote, items,
           extra: {fields: customValues(f), panelBy: draft.panelBy, isTest: !!draft.isTest, brakeVoltage: draft.brakeVoltage, tune1: draft.tune1, tune2: draft.tune2, avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
         savedPopup(record ? 'Lift record updated' : 'Lift record saved', saved);
         if (record) { showLift(saved, 'Changes saved.'); return; }
-        draft = newDraft();
-        el('qmsPanel').innerHTML = qmsForm(null);
-        bindQmsForm(null);
-        el('qmsLiftStatus').textContent = 'Lift ' + saved.liftId + ' saved.' + (el('qmsTabData') ? ' Find it under QMS Data.' : '');
+        openInput('Lift ' + saved.liftId + ' saved' + (draft.draftId ? ' and its draft removed' : '') + '.' + (el('qmsTabData') ? ' Find it under QMS Data.' : ''));
         window.scrollTo(0, 0);
       } catch (err) {
         status.textContent = cleanError(err);
         button.disabled = false;
       }
     };
-    f.onreset = () => setTimeout(() => { draft = newDraft(); el('qmsPanel').innerHTML = qmsForm(null); bindQmsForm(null); }, 0);
+    f.onreset = () => setTimeout(() => { openInput(); }, 0);
+    if (el('qmsDraftSave')) el('qmsDraftSave').onclick = () => saveDraft(f);
+  }
+
+  /* ---------------------------------------------------------------- v2.9.8: QMS Input drafts (one per Lift ID, no serial number until the final save) */
+  async function saveDraft(f) {
+    readDraft();
+    const status = el('qmsLiftStatus'), button = el('qmsDraftSave');
+    if (!draft.liftId) { jumpTo(f.elements.liftId); status.textContent = 'Enter the Lift ID first. A draft is kept per Lift ID.'; return; }
+    button.disabled = true;
+    status.textContent = 'Saving draft…';
+    try {
+      const {draftId, draftRevision, draftInfo, serialsHidden, ...data} = draft;
+      const r = await rpc('saveQmsDraft', [T(), {id: draftId, revision: draftRevision, liftId: draft.liftId, project: draft.project, data}]);
+      draft.draftId = r.id; draft.draftRevision = r.revision; draft.draftInfo = r;
+      el('qmsDraftBanner')?.remove();
+      f.insertAdjacentHTML('afterbegin', `<p class="note hw-draft-open" id="qmsDraftBanner"><b>Draft · Lift ${h(r.liftId)}</b> · started by ${h(r.createdName || '—')} on ${h(when(r.createdAt, true))} · last saved by ${h(r.updatedName || '—')} on ${h(when(r.updatedAt, true))}</p>`);
+      status.textContent = 'Draft saved for Lift ' + r.liftId + '. Open it from Drafts to continue later.';
+      loadDrafts();
+    } catch (err) {
+      const m = /DRAFT_EXISTS:([0-9a-f-]{36}):\s*(.*)/i.exec(String(err && err.message || err));
+      if (m) {
+        status.innerHTML = h(m[2]) + ' <button class="btn ghost" type="button" id="qmsDraftOther">Open that draft</button>';
+        el('qmsDraftOther').onclick = () => openDraft(m[1]);
+      } else status.textContent = cleanError(err);
+    } finally { button.disabled = false; }
+  }
+
+  async function openDraft(id) {
+    const status = el('qmsLiftStatus') || el('qmsDraftsStatus');
+    try {
+      const r = await rpc('getQmsDraft', [T(), {id}]);
+      draft = {...newDraft(), ...(r.data || {}), serials: r.serials || {}, serialsHidden: !!r.serialsHidden, draftId: r.id, draftRevision: r.revision, draftInfo: r};
+      if (!draft.id) draft.id = crypto.randomUUID();
+      el('qmsInputForm').innerHTML = qmsForm(null);
+      bindQmsForm(null);
+      el('qmsLiftStatus').textContent = 'Draft of Lift ' + r.liftId + ' opened. Add the remaining check points, then Save draft again or Save lift record.';
+      el('qmsInputForm').scrollIntoView({block: 'start'});
+    } catch (err) { if (status) status.textContent = cleanError(err); }
+  }
+
+  async function loadDrafts() {
+    const box = el('qmsDrafts');
+    if (!box) return;
+    const run = qmsRun;
+    try {
+      const data = await rpc('getQmsDrafts', [T(), {}]);
+      if (run !== qmsRun || !el('qmsDrafts')) return;
+      const rows = data.rows || [];
+      const old = rows.filter(r => r.old).length;
+      box.innerHTML = `<details class="card hw-out hw-drafts" ${rows.length ? 'open' : ''}><summary><b>Drafts (${rows.length})</b>${old ? ` <span class="hw-draft-old">${old} older than 30 days</span>` : ''}</summary>
+        ${rows.length ? `<div class="tbl-wrap" tabindex="0"><table class="tbl hw-table"><thead><tr><th>Lift ID</th><th></th><th>Project</th><th>Started by</th><th>Last saved</th><th>Age</th></tr></thead><tbody>
+        ${rows.map(r => `<tr class="${r.old ? 'hw-draft-row-old' : ''}"><td><b>${h(r.liftId)}</b></td><td class="hw-draft-act"><button class="btn ghost" type="button" data-draft-open="${h(r.id)}">Open</button>${data.canDelete ? ` <button class="btn danger" type="button" data-draft-del="${h(r.id)}" data-lift="${h(r.liftId)}">Delete</button>` : ''}</td><td>${h(r.project || '—')}</td><td>${h(r.createdName || '—')}<br><small>${h(when(r.createdAt, true))}</small></td>
+          <td>${h(r.updatedName || '—')}<br><small>${h(when(r.updatedAt, true))}</small></td><td>${r.old ? '<b class="hw-draft-old">' + r.ageDays + ' days</b>' : r.ageDays + ' day' + (r.ageDays === 1 ? '' : 's')}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p class="note">No draft. Use Save draft below to keep a lift that is not finished yet.</p>'}
+        <p class="note overview-status" id="qmsDraftsStatus" role="status"></p></details>`;
+      box.querySelectorAll('[data-draft-open]').forEach(b => b.onclick = () => openDraft(b.dataset.draftOpen));
+      box.querySelectorAll('[data-draft-del]').forEach(b => b.onclick = async () => {
+        if (!confirm('Delete the draft of Lift ' + b.dataset.lift + '? What was entered in it is lost.')) return;
+        try {
+          await rpc('deleteQmsDraft', [T(), {id: b.dataset.draftDel}]);
+          if (draft && draft.draftId === b.dataset.draftDel) { draft.draftId = undefined; draft.draftRevision = undefined; draft.draftInfo = undefined; el('qmsDraftBanner')?.remove(); }
+          await loadDrafts();
+          if (el('qmsDraftsStatus')) el('qmsDraftsStatus').textContent = 'Draft of Lift ' + b.dataset.lift + ' deleted.';
+        } catch (err) { el('qmsDraftsStatus').textContent = cleanError(err); }
+      });
+    } catch (err) { if (run === qmsRun && el('qmsDrafts')) box.innerHTML = `<div class="card"><p class="note">Drafts: ${h(cleanError(err))}</p></div>`; }
   }
 
   function bindSuggest(f, repaint) {
@@ -1356,13 +1423,16 @@ const WlfHardware = (() => {
     }
   }
 
-  function openInput() {
+  function openInput(message) {
     qmsRun++;
     setTab('input');
     draft = newDraft();
     el('qmsPanel').innerHTML = `<div class="card hw-out"><div class="overview-eyebrow">QMS · PRE-DELIVERY QC INPUT</div><h3>New lift record</h3>
-      <p class="note">Every list comes from the Hardware Database. The item code, name, spec and brand are copied into the record when you save, so later catalogue changes never rewrite an old lift.</p></div>${qmsForm(null)}`;
+      <p class="note">Every list comes from the Hardware Database. The item code, name, spec and brand are copied into the record when you save, so later catalogue changes never rewrite an old lift.</p></div>
+      <div id="qmsDrafts"><div class="card"><p class="note">Loading drafts…</p></div></div><div id="qmsInputForm">${qmsForm(null)}</div>`;
     bindQmsForm(null);
+    if (message) el('qmsLiftStatus').textContent = message;
+    loadDrafts();
   }
 
   /* ---------------------------------------------------------------- Raise Damage Demand picker */

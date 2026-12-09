@@ -132,7 +132,7 @@ const WlfSystemStatus = (() => {
       deleteAnnouncement: 'Deleted an announcement', restoreRecycleItem: 'Restored from the Recycle bin', purgeRecycleItems: 'Deleted permanently (Recycle bin)',
       purgeUsageLog: 'Deleted the old activity log', purgeUsageRange: 'Deleted activity log of a period', undoSupplierReceive: 'Undo Supplier Claim goods received',
       adminImportData: 'Imported data', adminImportComponents: 'Imported components', saveAppUserAccess: 'Changed a user',
-      setRequestTest: 'Changed a test mark', deleteSupportChat: 'Deleted a chat message', purgeChat: 'Deleted chat', chatOrphans: 'Cleaned unused chat photos', chatMonthly: 'Monthly chat backup and delete'};
+      setRequestTest: 'Changed a test mark', deleteSupportChat: 'Deleted a chat message', purgeChat: 'Deleted chat', chatOrphans: 'Cleaned unused chat photos', deleteQmsDraft: 'Deleted a QMS draft', chatMonthly: 'Monthly chat backup and delete'};
     const detailText = r => {
       const d = r.detail || {};
       if (r.action === 'saveAppUserAccess') {
