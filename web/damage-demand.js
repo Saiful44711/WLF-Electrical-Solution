@@ -595,7 +595,7 @@ const WlfDamage = (() => {
         const s = step(i);
         return `<tr>${any ? `<td>${s ? `<input type="checkbox" data-item-pick="${h(i.id)}" data-stage="${h(i.stage)}" aria-label="Select item ${h(i.position)}">` : ''}</td>` : ''}
           <td>${h(i.position)}</td>
-          <td data-label="Item">${h(i.itemName)}<small>${h([i.itemCode, i.itemSpec, i.supplier, i.itemPrice == null ? '' : '৳ ' + priceText(i.itemPrice)].filter(Boolean).join(' · '))}</small></td>
+          <td data-label="Item">${h(i.itemName)}<small>${h([i.itemCode, i.itemSpec, i.serial && 'SL ' + i.serial, i.supplier, i.itemPrice == null ? '' : '৳ ' + priceText(i.itemPrice)].filter(Boolean).join(' · '))}</small></td>
           <td data-label="Qty">${h(i.quantity)}</td>
           <td data-label="Status">${stageBadge(i.stage)}${itemSteps(i).map(x => `<small>${h(x)}</small>`).join('')}
           <div class="damage-item-actions">${s === 'send' ? `<button type="button" class="btn" data-item-step="send" data-item="${h(i.id)}">Send to Site</button>` : ''}
@@ -746,7 +746,7 @@ const WlfDamage = (() => {
       /* v2.9.3: one line per item, and the pieces by component in the Warranty / Non-warranty period */
       const wk = x => x === 'Warranty' ? 0 : x === 'Non-warranty' ? 1 : 2, byItem = new Map(), itemRows = [];
       for (const d of report.rows) for (const i of (d.items || [])) {
-        itemRows.push([d.reference, d.warranty || 'Not specified', d.category, d.project, d.lift, i.itemName, i.itemCode, i.itemSpec, i.supplier || '',
+        itemRows.push([d.reference, d.warranty || 'Not specified', d.category, d.project, d.lift, i.itemName, i.itemCode, i.itemSpec, i.serial || '', i.supplier || '',
           i.itemPrice == null ? '' : i.itemPrice, i.quantity, stageText(i.stage)]);
         const k = (i.itemName || '').toLowerCase(), e = byItem.get(k) || {name: i.itemName, n: [0, 0, 0]};
         e.n[wk(d.warranty)] += Number(i.quantity) || 0; byItem.set(k, e);
@@ -756,7 +756,7 @@ const WlfDamage = (() => {
           rows: report.rows.map(row => reportColumns.map(([, value]) => value(row)))},
         {name: 'Component breakdown', headers: ['Component', 'Damaged units', 'Demand count', 'Share (%)'],
           rows: report.components.map(row => [row.label, row.units, row.demands, row.percentage])},
-        {name: 'Items', headers: ['Demand ID', 'Warranty status', 'Support team', 'Project name', 'Lift ID', 'Item name', 'Item code', 'Item model/spec', 'Supplier', 'Item price (BDT)', 'Quantity', 'Item status'],
+        {name: 'Items', headers: ['Demand ID', 'Warranty status', 'Support team', 'Project name', 'Lift ID', 'Item name', 'Item code', 'Item model/spec', 'Serial no.', 'Supplier', 'Item price (BDT)', 'Quantity', 'Item status'],
           rows: itemRows},
         {name: 'Warranty summary (units)', headers: ['Component', 'Warranty', 'Non-warranty', 'Not specified', 'Total'],
           rows: [...byItem.values()].sort((a, b) => (b.n[0] + b.n[1] + b.n[2]) - (a.n[0] + a.n[1] + a.n[2])).map(e => [e.name, ...e.n, e.n[0] + e.n[1] + e.n[2]])}

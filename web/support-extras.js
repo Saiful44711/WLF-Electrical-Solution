@@ -84,11 +84,15 @@ const WlfSupportX = (() => {
         '<input id="sxNote" maxlength="1000" placeholder="What is needed (optional), e.g. drive parameter photo">' +
         '<div class="engineering-actions"><button type="button" class="btn ghost" id="sxWait">Waiting for site data</button></div></div>';
     }
+    const ac = t.autoCheck;
+    if (ac && ac.state === 'run' && ac.canAnswer && chatOpen !== t.id && autoOpened !== t.id) { chatOpen = t.id; autoOpened = t.id; }
+    if (ac) html += autoLine(ac);
     if (t.chatUnread !== undefined) {
       const n = Number(t.chatUnread) || 0, all = Number(t.chatCount) || 0;
       html += '<details class="sx-chat" id="sxChat"' + (chatOpen === t.id ? ' open' : '') + '><summary>💬 Chat' + (all ? ' <small>(' + all + ')</small>' : '') + (n ? ' <span class="sx-chat-dot">' + n + ' new</span>' : '') + '</summary>' +
         '<p class="note">Between the requester, R&amp;I and the Super Admin. Not part of any report.</p>' +
         '<div class="sx-chat-list" id="sxChatList" aria-live="polite">' + (chatOpen === t.id && chatFor === t.id ? chatHTML(chatItems, chatSuper) : 'Loading…') + '</div>' +
+        '<div id="sxAutoBox">' + (chatOpen === t.id && chatFor === t.id ? autoBox(chatAuto) : '') + '</div>' +
         '<form class="sx-chat-form" id="sxChatForm"><textarea id="sxChatText" rows="2" maxlength="2000" placeholder="Write a message">' + h(chatDraft.id === t.id ? chatDraft.text : '') + '</textarea>' +
         '<div class="sx-chat-row"><label class="btn ghost sx-photo-btn">📷 Photo<input type="file" id="sxChatPhoto" accept="image/*" hidden></label><span id="sxChatPhotoName" class="note"></span>' +
         '<button type="submit" class="btn" id="sxChatSend">Send</button></div><p class="note" id="sxChatStatus" role="status"></p></form>' +
@@ -111,7 +115,40 @@ const WlfSupportX = (() => {
   }
 
   /* ------------------------------------------------------------ chat */
-  let chatOpen = null, chatTimer = null, chatItems = [], chatFor = null, chatSuper = false, chatDraft = {id: null, text: ''};
+  let chatOpen = null, chatTimer = null, chatItems = [], chatFor = null, chatSuper = false, chatDraft = {id: null, text: ''}, chatAuto = null, autoOpened = null;
+
+  /* ------------------------------------------------------------ v2.9.9: auto check from Troubleshooting */
+  function autoLine(ac) {
+    const total = Number(ac.total) || 0, at = Math.min(Number(ac.step) + 1, total);
+    const text = ac.state === 'run' ? 'Auto check: step ' + at + ' of ' + total + (ac.canAnswer ? ' · your answer is needed in the chat' : ' · waiting for the requester')
+      : ac.state === 'fixed' ? 'Auto check: fixed at step ' + (Number(ac.fixedStep) + 1) + ' (R&I confirms and closes the request)'
+      : ac.state === 'done' ? 'Auto check: all ' + total + ' steps checked, not fixed. R&I takes over.'
+      : 'Auto check stopped: R&I took over in the chat.';
+    return '<div class="sx-autoline sx-auto-' + h(ac.state) + '" role="status">🤖 ' + h(text) + '</div>';
+  }
+  function autoBox(ac) {
+    if (!ac || ac.state !== 'run' || !ac.canAnswer) return '';
+    return '<div class="sx-autobox"><span>Step ' + h(Math.min(Number(ac.step) + 1, ac.total)) + ' of ' + h(ac.total) + ': check it, then answer</span>' +
+      '<div class="engineering-actions"><button type="button" class="btn sx-auto-next" data-auto="next">OK, next step</button>' +
+      '<button type="button" class="btn ghost" data-auto="fixed">This fixed it</button></div><p class="note" id="sxAutoStatus" role="status"></p></div>';
+  }
+  async function autoAnswer(t, kind, button) {
+    const box = el('sxAutoBox');
+    box.querySelectorAll('button').forEach(b => { b.disabled = true; });
+    try {
+      const r = await rpc('autoCheckAnswer', [T(), {id: t.id, step: chatAuto ? chatAuto.step : 0, answer: kind}]);
+      t.autoCheck = r.autoCheck;
+      const line = document.querySelector('.sx-autoline');
+      if (line) line.outerHTML = autoLine(r.autoCheck);
+    } catch (err) { const s = el('sxAutoStatus'); if (s) s.textContent = errText(err); }
+    await loadChat(t);
+  }
+  function bindAuto(t) {
+    const box = el('sxAutoBox');
+    if (!box) return;
+    box.innerHTML = autoBox(chatAuto);
+    box.querySelectorAll('[data-auto]').forEach(b => { b.onclick = () => autoAnswer(t, b.dataset.auto, b); });
+  }
   const photoUrls = new Map();
   async function photoUrl(path) {
     if (photoUrls.has(path)) return photoUrls.get(path);
@@ -122,7 +159,7 @@ const WlfSupportX = (() => {
   }
   function chatHTML(items, sa) {
     if (!items.length) return '<p class="note">No messages yet.</p>';
-    return items.map(m => '<div class="sx-msg' + (m.mine ? ' mine' : '') + '" data-msg="' + h(m.id) + '"><div class="sx-msg-head"><b>' + h(m.by) + '</b><small>' + h(when(m.at)) + '</small>' +
+    return items.map(m => '<div class="sx-msg' + (m.mine ? ' mine' : '') + (m.auto ? ' auto' : '') + '" data-msg="' + h(m.id) + '"' + (m.auto ? ' lang="bn"' : '') + '><div class="sx-msg-head"><b>' + h(m.by) + '</b><small>' + h(when(m.at)) + '</small>' +
       (m.mine || sa ? '<button type="button" class="sx-del" data-del="' + h(m.id) + '" aria-label="Delete this message">Delete</button>' : '') + '</div>' +
       (m.text ? '<p>' + h(m.text) + '</p>' : '') +
       (m.photo ? '<button type="button" class="sx-photo" data-photo="' + h(m.photo.path) + '" aria-label="Photo, tap to enlarge"><img alt="Chat photo" data-src="' + h(m.photo.path) + '"' + (m.photo.w && m.photo.h ? ' width="' + h(m.photo.w) + '" height="' + h(m.photo.h) + '"' : '') + '></button>' : '') +
@@ -135,7 +172,9 @@ const WlfSupportX = (() => {
       const r = await rpc('getSupportChat', [T(), {id: t.id}]);
       if (!el('sxChatList') || chatOpen !== t.id) return;
       const same = chatFor === t.id && JSON.stringify(r.items) === JSON.stringify(chatItems);
-      chatItems = r.items; chatFor = t.id; chatSuper = !!r.super;
+      const autoSame = JSON.stringify(r.autoCheck || null) === JSON.stringify(chatAuto);
+      chatItems = r.items; chatFor = t.id; chatSuper = !!r.super; chatAuto = r.autoCheck || null;
+      if (r.autoCheck) { t.autoCheck = r.autoCheck; if (!autoSame) { bindAuto(t); const line = document.querySelector('.sx-autoline'); if (line) line.outerHTML = autoLine(r.autoCheck); } }
       if (!same || !quiet || !list.dataset.bound) {
         const atEnd = list.scrollHeight - list.scrollTop - list.clientHeight < 40;
         list.innerHTML = chatHTML(r.items, r.super);
@@ -144,6 +183,7 @@ const WlfSupportX = (() => {
         list.querySelectorAll('[data-photo]').forEach(b => { b.onclick = () => b.classList.toggle('big'); });
         list.querySelectorAll('[data-del]').forEach(b => { b.onclick = () => deleteMsg(t, Number(b.dataset.del), b); });
         if (atEnd || !quiet) list.scrollTop = list.scrollHeight;
+        bindAuto(t);
       }
       // the unread count on the card goes away once read
       t.chatUnread = 0; t.chatCount = r.items.length;
@@ -211,6 +251,11 @@ const WlfSupportX = (() => {
     finally { if (el('sxChatSend')) el('sxChatSend').disabled = false; }
   }
   function bind(t, ctx) {
+    const ac = t.autoCheck, sol = el('supportComment');
+    if (ac && ac.state === 'fixed' && ac.fixedText && sol && !sol.value.trim()) {
+      sol.value = 'Auto check step ' + (Number(ac.fixedStep) + 1) + ' fixed it: ' + ac.fixedText;
+      sol.dispatchEvent(new Event('input', {bubbles: true}));
+    }
     if (el('sxWait')) el('sxWait').onclick = function () { step(t, 'wait', this); };
     if (el('sxSent')) el('sxSent').onclick = function () { step(t, 'sent', this); };
     if (el('sxReceived')) el('sxReceived').onclick = function () { step(t, 'received', this); };

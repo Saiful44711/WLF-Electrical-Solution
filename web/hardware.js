@@ -845,7 +845,7 @@ const WlfHardware = (() => {
         const items = buildItems();
         button.disabled = true;
         status.textContent = 'Saving…';
-        const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, draftId: record ? undefined : draft.draftId, liftId: draft.liftId, project: draft.project, address: draft.address,
+        const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, draftId: record ? undefined : draft.draftId, allowDuplicateSerial: !!draft.allowDup, liftId: draft.liftId, project: draft.project, address: draft.address,
           deliveryDate: draft.deliveryDate, motorType: draft.motorType, liftType: draft.liftType, system: draft.system, controllerModel: draft.controllerModel,
           serials: draft.serials, selection: draft.selection, specialNote: draft.specialNote, items,
           extra: {fields: customValues(f), panelBy: draft.panelBy, isTest: !!draft.isTest, brakeVoltage: draft.brakeVoltage, tune1: draft.tune1, tune2: draft.tune2, avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
@@ -854,9 +854,20 @@ const WlfHardware = (() => {
         openInput('Lift ' + saved.liftId + ' saved' + (draft.draftId ? ' and its draft removed' : '') + '.' + (el('qmsTabData') ? ' Find it under QMS Data.' : ''));
         window.scrollTo(0, 0);
       } catch (err) {
-        status.textContent = cleanError(err);
         button.disabled = false;
-      }
+        const dup = /SERIAL_DUPLICATE:(\[[\s\S]*\])/.exec(String(err && err.message || err));
+        if (!dup) { status.textContent = cleanError(err); return; }
+        /* v2.9.9: a serial number already saved in another lift */
+        let hits = [];
+        try { hits = JSON.parse(dup[1]); } catch (e) { hits = []; }
+        status.innerHTML = `<div class="qms-dup" id="qmsDup"><b class="t">Serial number already used</b>
+          ${hits.map(x => `<p>${h(x.label)} serial <b>${h(x.serial)}</b> is already saved in <b>Lift ${h(x.liftId)}</b>${x.project ? ' · ' + h(x.project) : ''}${x.savedAt ? ' (' + h(when(x.savedAt, true)) + ')' : ''}.</p>`).join('')}
+          <p class="note">Check the scan. If the part really moved from that lift, you can still save.</p>
+          <div class="overview-actions"><button type="button" class="btn ghost" id="qmsDupFix">Fix the serial</button><button type="button" class="btn" id="qmsDupSave">Save anyway</button></div></div>`;
+        el('qmsDupFix').onclick = () => { status.textContent = ''; const k = (SERIALS.find(([, t]) => hits[0] && t.toLowerCase().startsWith(String(hits[0].label).toLowerCase())) || [])[0]; jumpTo(k && f.elements['sl-' + k] || f.querySelector('[name^=sl-]')); };
+        el('qmsDupSave').onclick = () => { draft.allowDup = true; status.textContent = ''; f.requestSubmit(); };
+        el('qmsDup').scrollIntoView({block: 'center'});
+      } finally { if (draft) draft.allowDup = false; }
     };
     f.onreset = () => setTimeout(() => { openInput(); }, 0);
     if (el('qmsDraftSave')) el('qmsDraftSave').onclick = () => saveDraft(f);
@@ -1459,7 +1470,8 @@ const WlfHardware = (() => {
     const wantModel = String(ticket?.values?.controller_model || '').trim();      /* v2.6.0: the support request records the controller model */
     let wantSystem = '', wantName = '';
     if (wantModel) for (const s of sys) { const m = modelsOf(s).find(x => x === wantModel) || modelsOf(s).find(x => squash(x) === squash(wantModel)); if (m) { wantSystem = s; wantName = m; break; } }
-    const state = {model: '', supplier: '', picked: '', showAll: false, manual: false, all: false, find: ''};
+    const state = {model: '', supplier: '', picked: '', showAll: false, manual: false, all: false, find: '', serial: '', fit: -1};
+    let fitted = [];
     const groups = suggestedGroups(ticket);
     const problemWords = new Set(words([ticket?.values?.problem_category, ...(ticket?.sub || []), ticket?.values?.problem_sub].filter(Boolean).join(' ')));
     /* a part is suggested when its hardware group is mapped to the problem, or when its name shares two words with the problem */
@@ -1467,6 +1479,7 @@ const WlfHardware = (() => {
       || (problemWords.size > 0 && words([r.itemName, r.hardware, r.grp, r.spec].join(' ')).filter(w => problemWords.has(w)).length >= 2);
     const modelOptions = () => sys.map(s => `<optgroup label="${h(s)}">${modelsOf(s).map(m => `<option value="${h(s + '\u0001' + m)}">${h(m)}</option>`).join('')}</optgroup>`).join('');
     const html = `<div class="hw-demand">
+      <div id="hwDemFitted" class="hw-fitted"></div>
       <p class="note">Control system: <b>${h(controllers.join(', ') || '—')}</b>${wantModel ? ' · Model: <b>' + h(wantModel) + '</b>' : ''} · Problem: <b>${h([ticket?.values?.problem_category, ...(ticket?.sub || [])].filter(Boolean).join(' / ') || '—')}</b></p>
       ${wantModel && !wantSystem ? `<p class="note" role="status">The controller model <b>${h(wantModel)}</b> is not in the Hardware Database. Choose a model below, or search all models.</p>` : ''}
       <div class="review-fields"><label>Component model *<select id="hwDemModel" name="hwModel"><option value="">Select…</option>${modelOptions()}</select></label>
@@ -1510,11 +1523,46 @@ const WlfHardware = (() => {
         r.itemCode ? h(r.itemCode) : '<span class="hw-nocode">no code</span>', h(r.itemName || r.hardware), h(r.spec), h(r.brand),
         r.supplier ? h(r.supplier) : '<span class="hw-nocode">not set</span>', h(r.model), h(money(r.value))]), 'No parts match. Try another word, or tick "Search all models".')
         + (more > 0 ? `<p class="note">Showing the first ${LIMIT} of ${LIMIT + more} parts. Type more of the name, code or supplier to narrow the list.</p>` : '') : '');
-      document.querySelectorAll('[data-dem-pick]').forEach(b => b.onclick = () => { state.picked = b.dataset.demPick; paint(); });
-      document.querySelectorAll('input[name=hwDemPick]').forEach(r => r.onchange = () => { state.picked = r.value; paint(); });
+      const byHand = id => { if (state.fit >= 0 && fitted[state.fit]?.catalogId !== id) { state.fit = -1; state.serial = ''; paintFitted(); } state.picked = id; paint(); };
+      document.querySelectorAll('[data-dem-pick]').forEach(b => b.onclick = () => byHand(b.dataset.demPick));
+      document.querySelectorAll('input[name=hwDemPick]').forEach(r => r.onchange = () => byHand(r.value));
       if (el('hwDemAll')) el('hwDemAll').onclick = () => { state.showAll = !state.showAll; paint(); };
     }
+    /* v2.9.9: the items fitted in this lift (from its QMS record): tap one to choose it, its serial goes with the demand */
+    function paintFitted() {
+      const box = el('hwDemFitted');
+      if (!box) return;
+      if (!fitted.length) { box.innerHTML = ''; return; }
+      box.innerHTML = `<div class="overview-eyebrow">FITTED IN LIFT ${h(ticket?.values?.lift || '')} (QMS RECORD)</div>
+        <p class="note">Tap the damaged item: its model and serial number are filled in. If it is not in this list, choose below as before.</p>
+        <div class="tbl-wrap"><table class="tbl hw-table"><thead><tr><th>Item</th><th>Model / spec</th><th>Serial</th><th>Supplier</th></tr></thead><tbody>
+        ${fitted.map((x, i) => `<tr data-fit="${i}" class="${state.fit === i ? 'on' : ''}" tabindex="0"><td><b>${h(x.itemName || x.section)}</b><br><small>${h(x.section || '')}</small></td>
+          <td>${h([x.model, x.itemCode, x.itemSpec].filter(Boolean).join(' · ') || '—')}</td><td>${h(x.serial || '—')}</td><td>${h(x.supplier || x.brand || '—')}</td></tr>`).join('')}</tbody></table></div>
+        ${state.fit >= 0 ? `<p class="note" role="status">Selected: <b>${h(fitted[state.fit].itemName)}</b>${fitted[state.fit].serial ? ' · serial ' + h(fitted[state.fit].serial) : ''}</p>` : ''}`;
+      box.querySelectorAll('[data-fit]').forEach(tr => {
+        const pick = () => {
+          const x = fitted[Number(tr.dataset.fit)];
+          state.fit = Number(tr.dataset.fit); state.serial = x.serial || '';
+          const manualBox = el('hwDemManual');
+          if (x.catalogId && CAT.rows.some(r => r.id === x.catalogId)) {
+            if (manualBox.checked) { manualBox.checked = false; manualBox.onchange({target: manualBox}); }
+            state.picked = x.catalogId;
+          } else {
+            if (!manualBox.checked) { manualBox.checked = true; manualBox.onchange({target: manualBox}); }
+            const f = manualBox.form;
+            f.elements.supplierName.value = x.supplier || x.brand || '';
+            f.elements.itemName.value = x.itemName || '';
+            f.elements.itemCode.value = x.itemCode || '';
+            f.elements.itemSpec.value = [x.model, x.itemSpec].filter(Boolean).join(' · ');
+          }
+          paintFitted(); paint();
+        };
+        tr.onclick = pick;
+        tr.onkeydown = ev => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); pick(); } };
+      });
+    }
     function bind() {
+      if (ticket?.id) rpc('getLiftFittedItems', [T(), {id: ticket.id}]).then(r => { fitted = r && r.found ? (r.items || []) : []; paintFitted(); }).catch(() => {});
       const model = el('hwDemModel'), supplier = el('hwDemSupplier'), find = el('hwDemFind'), allModels = el('hwDemAllModels');
       const fillSuppliers = () => {
         const list = supplierList();
@@ -1550,22 +1598,22 @@ const WlfHardware = (() => {
         if (!String(f.itemName || '').trim()) { jumpTo(form.elements.itemName); throw new Error('Enter the item name.'); }
         const price = String(f.itemPrice || '').trim().replace(/,/g, '');
         if (price && !/^[0-9]{1,10}(\.[0-9]{1,2})?$/.test(price)) { jumpTo(form.elements.itemPrice); throw new Error('Enter the price as a number in BDT, for example 1250.50.'); }
-        return {manual: 'true', supplierName: String(f.supplierName).trim(), itemName: f.itemName, itemCode: f.itemCode || '', itemSpec: f.itemSpec || '', ...(price ? {itemPrice: price} : {})};
+        return {manual: 'true', supplierName: String(f.supplierName).trim(), itemName: f.itemName, itemCode: f.itemCode || '', itemSpec: f.itemSpec || '', ...(price ? {itemPrice: price} : {}), ...(state.serial ? {serial: state.serial} : {})};
       }
       if (!state.picked) throw new Error('Select the component to demand.');
-      return {catalogId: state.picked};
+      return {catalogId: state.picked, ...(state.serial ? {serial: state.serial} : {})};
     }
     /* v2.9.2: a demand can hold several items; the form lists the items already added */
     function describe(form) {
       if (state.manual) {
         const f = Object.fromEntries(new FormData(form));
-        return [String(f.itemName || '').trim(), [f.itemCode, f.itemSpec].filter(Boolean).join(' · '), String(f.supplierName || '').trim(), String(f.itemPrice || '').trim() && '৳ ' + String(f.itemPrice).trim()].filter(Boolean).join(' · ');
+        return [String(f.itemName || '').trim(), [f.itemCode, f.itemSpec].filter(Boolean).join(' · '), String(f.supplierName || '').trim(), String(f.itemPrice || '').trim() && '৳ ' + String(f.itemPrice).trim(), state.serial && 'SL ' + state.serial].filter(Boolean).join(' · ');
       }
       const r = CAT.rows.find(x => x.id === state.picked);
-      return r ? [label(r), r.spec, r.supplier].filter(Boolean).join(' · ') : '';
+      return r ? [label(r), r.spec, r.supplier, state.serial && 'SL ' + state.serial].filter(Boolean).join(' · ') : '';
     }
     function clear(form) {
-      state.picked = '';
+      state.picked = ''; state.serial = ''; state.fit = -1; paintFitted();
       if (state.manual) for (const n of ['itemName', 'itemCode', 'itemSpec', 'itemPrice']) if (form.elements[n]) form.elements[n].value = '';
       paint();
     }

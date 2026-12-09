@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v2.9.9 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body>
+<main>
+<header>
+<p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.9.8 → 2.9.9 · ৯ ডিসেম্বর ২০২৬</p>
+<h1>এরর কোডের অটো চেক, QMS সিরিয়ালের ডুপ্লিকেট সতর্কতা, Damage Demand-এ লিফটের আসল আইটেম</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function (শুধু ভার্সন নম্বর বদলেছে, তবু Deploy করবেন যাতে System status মেলে), (৩) GitHub। শেষে System status-এ তিনটাই 2.9.9 দেখাবে।</p>
+</header>
+<nav class="small"><a href="#first">জরুরি কথা</a><a href="#auto">অটো চেক</a><a href="#serial">সিরিয়াল সতর্কতা</a><a href="#damage">Damage Demand</a><a href="#steps">ধাপে ধাপে</a><a href="#check">যাচাই</a><a href="#verified">যা যাচাই হয়েছে / হয়নি</a></nav>
+
+<section id="first"><h2>আগে জরুরি কথা</h2>
+<div class="attention"><b>v2.9.8 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V299.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V298.sql first" দেখাবে।</div>
+<div class="note">আগের কোনো রিকুয়েস্ট, চ্যাট, লিফট রেকর্ড বা Damage Demand বদলায় না। অটো চেক শুরু হবে শুধু আপডেটের পরে জমা দেওয়া নতুন রিকুয়েস্টে। নতুন কোনো টিক লাগবে না।</div>
+</section>
+
+<section id="auto"><h2>১. এরর কোডের অটো চেক (Technical Support)</h2>
+<ul>
+<li>কখন চলে: রিকুয়েস্টে Problem Category <b>MOT drive Error</b>, <b>NICE3000+ drive error</b> বা <b>MOTCUBE drive error</b> আর তার Sub-Category (এরর কোড, NICE3000+-এ সাবকোডসহ) বাছলে। অন্য ক্যাটাগরিতে চলে না। এটা Control System আছে এমন সব সেকশনে চলে: Commissioning, After Sales, Production, Factory Maintenance আর QC।</li>
+<li>Submit করার সাথে সাথে চ্যাটে দুটো বার্তা আসে: প্রথমে এররের বর্ণনা, তারপর <b>ধাপ 1</b>। দুটোই বাংলায়। যে অংশের বাংলা পুরোনো হয়ে গেছে (ইংরেজি বদলানোর পর বাংলা আর আপডেট হয়নি), সেখানে Troubleshooting পেজের নিয়মেই ইংরেজি আসে।</li>
+<li>যিনি রিকুয়েস্ট দিয়েছেন তিনি রিকুয়েস্ট খুললে চ্যাট নিজেই খুলে যায়। সেখানে দুটো বোতাম থাকে:
+<ul><li><b>OK, next step</b>: এই ধাপ ঠিক আছে, পরের ধাপ আসবে।</li>
+<li><b>This fixed it</b>: এই ধাপেই সমস্যা মিটেছে।</li></ul></li>
+<li>সব ধাপ শেষেও সমাধান না হলে চ্যাটে লেখা আসে "সব ধাপ চেক করা হয়েছে… R&amp;I ইঞ্জিনিয়ার দেখবেন", আর R&amp;I-কে নোটিফিকেশন যায়। R&amp;I-এর নামে রিকুয়েস্ট রিসিভ করা থাকলে শুধু তিনিই পান, না থাকলে নতুন রিকুয়েস্টের নোটিফিকেশন যাঁরা পান তাঁরা পান।</li>
+<li>"This fixed it" চাপলেও R&amp;I-কে নোটিফিকেশন যায়। রিকুয়েস্ট নিজে থেকে বন্ধ হয় না। R&amp;I রিকুয়েস্ট খুললে Solution ঘরে লেখা আগে থেকেই বসানো থাকে ("Auto check step 2 fixed it: …")। তিনি দেখে নিয়ে Duration আর Hardware Issue দেবেন, তারপর <b>Mark solved</b> চাপবেন।</li>
+<li>রিকুয়েস্ট কার্ড আর বিস্তারিত পাতায় দেখায় অটো চেক কোথায় আছে। যেমন "Auto check: step 2 of 3", "fixed at step 2" বা "not fixed, R&amp;I takes over"।</li>
+<li>R&amp;I বা Super Admin চ্যাটে নিজে কিছু লিখলে অটো চেক থেমে যায়, তারপর কথা চালান R&amp;I। রিকুয়েস্ট Solved, Not Solved, Hold বা Under Observation হলেও আর উত্তর নেওয়া হয় না।</li>
+<li>রিকুয়েস্ট জমা দেওয়ার মুহূর্তে Troubleshooting-এ যে ধাপগুলো থাকে, সেগুলোই নেওয়া হয়। আপনি Troubleshooting-এ সমাধান বদলালে পরের নতুন রিকুয়েস্ট থেকে নতুন ধাপ যাবে। চলমান রিকুয়েস্টের ধাপ বদলায় না।</li>
+<li>ধাপ কীভাবে ভাগ হয়: NICE3000+-এর সাবকোডে সমাধানের প্রতিটা লাইন এক একটা ধাপ। সাবকোড ছাড়া এররে "কারণ | চেক" অনুযায়ী এক একটা ধাপ (যেমন MOT Er17-এ ৪টা ধাপ)।</li>
+<li>অটো চেকের বার্তাও চ্যাটের অংশ। তাই আগের মতোই কোনো রিপোর্টে যায় না, আর মাসিক চ্যাট ব্যাকআপে বাকি চ্যাটের সাথে যায়।</li>
+</ul>
+</section>
+
+<section id="serial"><h2>২. QMS: একই সিরিয়াল নম্বরের সতর্কতা</h2>
+<ul>
+<li><b>Save lift record</b> চাপার সময় কোনো সিরিয়াল নম্বর আগে অন্য লিফটে সংরক্ষিত থাকলে হলুদ বক্স আসে। তাতে দেখায় কোন সিরিয়াল, কোন লিফটে, কোন প্রজেক্টে আছে। চেক করা হয় Motor, Encoder, Drive, UPS, Cartop PCB, COP PCB, COP Display, AVR আর Battery।</li>
+<li><b>Fix the serial</b> চাপলে সেই ঘরে নিয়ে যায়। আর পার্টটা সত্যিই আগের লিফট থেকে খুলে আনা হলে <b>Save anyway</b> চেপে সংরক্ষণ করা যায়।</li>
+<li>Battery ঘরে কয়েকটা সিরিয়াল থাকলে (কমা দিয়ে আলাদা) প্রতিটা আলাদা করে মেলানো হয়।</li>
+<li>যেসব মান তুলনা হয় না: ৪ অক্ষরের কম লেখা, আর N/A, NA, TEST-এর মতো মান। "This is a test entry" টিক দেওয়া লিফটের সাথেও তুলনা হয় না।</li>
+<li>এডিট করার সময় শুধু নতুন বা বদলানো সিরিয়াল চেক হয়। পুরোনো লিফট আবার সেভ করলে বারবার সতর্কবার্তা আসে না।</li>
+<li>Lift ID আগে থেকেই সংরক্ষিত থাকলে আগের মতো "Lift ID already exists" বার্তাই আগে আসে।</li>
+</ul>
+</section>
+
+<section id="damage"><h2>৩. Damage Demand: লিফটের আসল আইটেম থেকে বাছাই</h2>
+<ul>
+<li>R&amp;I রিকুয়েস্টে Hardware Issue = YES চাপলে Damage Demand-এর ফর্ম খোলে। রিকুয়েস্টের Lift ID QMS-এ থাকলে ফর্মের উপরে <b>FITTED IN LIFT … (QMS RECORD)</b> তালিকা আসে। তাতে থাকে মোটর (ব্র্যান্ড, মডেল, ক্যাপাসিটি), কন্ট্রোলার, AVR, COP/LOP-এর মতো পার্টস আর Encoder, UPS, Cartop PCB ইত্যাদি, প্রত্যেকটার সিরিয়ালসহ।</li>
+<li>নষ্ট আইটেমের সারিতে চাপলেই বাছাই হয়ে যায়। Hardware Database-এ থাকা আইটেম সেখান থেকেই নেওয়া হয়। না থাকলে (যেমন মোটর বা Encoder) নাম আর স্পেক ঘরে নিজে বসে যায়। শুধু Supplier name না থাকলে দিতে হবে।</li>
+<li>আইটেমের <b>সিরিয়াল নম্বর Demand-এর সাথে সংরক্ষিত হয়</b>। দেখা যায় Damage Demand, Damage Repair আর Damage Waste-এর আইটেম লাইনে ("SL …"), আর Excel-এর Items শিটে নতুন "Serial no." কলামে।</li>
+<li>Lift ID QMS-এ না থাকলে (যেমন পুরোনো লিফট) তালিকা আসে না, আগের মতোই বাছাই করবেন।</li>
+</ul>
+</section>
+
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol><li>Supabase Dashboard → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>Supabase প্যাকেজের <code>UPDATE_V299.sql</code> পুরোটা কপি করে পেস্ট করুন → <b>Run</b>।</li>
+<li>শেষে একটা সারি আসবে: <code>v299_ready</code> আর <code>auto_check_ready</code> দুটোই <b>true</b>, আর <code>errors_with_steps</code>-এ একটা সংখ্যা (আপনার Troubleshooting-এ তিনটা সিস্টেমের মোট এরর, প্রায় ২০০-এর বেশি)।</li></ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol><li>Supabase Dashboard → <b>Edge Functions</b> → <b>wlf-maintenance</b> → <b>Code</b>।</li>
+<li>Supabase প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর পুরো কোড পেস্ট করে <b>Deploy</b>। Verify JWT আগের মতো বন্ধ (Off) রাখুন।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>GitHub রিপোজিটরি → <b>Add file</b> → <b>Upload files</b>।</li>
+<li><code>WLF-GitHub-v2.9.9-UPLOAD.zip</code> খুলে ভেতরের সব ফোল্ডার ও ফাইল ড্র্যাগ করে আপলোড করুন। নতুন ফাইল: <code>supabase/UPDATE_V299.sql</code>, <code>tests/v299-update.test.cjs</code>, <code>START_HERE_V299_BN.html</code>।</li>
+<li><b>Commit changes</b>। GitHub Actions সবুজ হওয়া পর্যন্ত অপেক্ষা করুন। লাল হলে FAILURE SUMMARY কপি করে পাঠান।</li></ol>
+</section>
+
+<section id="check"><h2>যাচাই</h2>
+<ol>
+<li>অ্যাপ রিফ্রেশ করুন। Storage &amp; Backup → System status-এ App, Database, Edge Function তিনটাই <b>2.9.9</b>।</li>
+<li><b>অটো চেক:</b> একটা টেস্ট অ্যাকাউন্ট (বা নিজের) দিয়ে Commissioning-এ নতুন রিকুয়েস্ট দিন। Problem Category = NICE3000+ drive error, Sub-Category = যেকোনো "ErrXX · Sub YY"। রিকুয়েস্ট খুলে দেখুন চ্যাটে ধাপ 1 আর বোতাম দুটো আছে। OK, next step চাপলে পরের ধাপ আসে কিনা দেখুন। শেষে রিকুয়েস্টটা Test হিসেবে চিহ্নিত করুন বা মুছে দিন।</li>
+<li>একটা এররের বাংলা লেখা ভুল বা অসম্পূর্ণ মনে হলে Troubleshooting-এ সেই এরর ঠিক করুন। পরের নতুন রিকুয়েস্টে ঠিক করা লেখা যাবে।</li>
+<li><b>সিরিয়াল সতর্কতা:</b> QMS Input-এ আগে সংরক্ষিত কোনো লিফটের একটা সিরিয়াল দিয়ে Save lift record চাপুন। হলুদ বক্স আসা উচিত। Fix the serial চেপে বেরিয়ে আসুন।</li>
+<li><b>Damage Demand:</b> QMS-এ আছে এমন Lift ID-র রিকুয়েস্টে R&amp;I হিসেবে Hardware Issue = YES চাপুন। ফর্মের উপরে লিফটের আইটেমের তালিকা দেখা যাবে। পরীক্ষা শেষে Cancel চাপুন।</li>
+</ol>
+</section>
+
+<section id="verified"><h2>যা যাচাই হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b>
+<ul>
+<li>৩২৮টি ইউনিট টেস্ট সব পাস। নতুন ৭টি টেস্টে দেখা হয়েছে:
+<ul>
+<li>NICE3000+ Err20 Sub 14-এ ২টি, MOT Er17-এ ৪টি আর MOTCUBE H17-এ ১টি ধাপ আসে, আর অন্য ক্যাটাগরিতে কিছু আসে না।</li>
+<li>শুধু রিকুয়েস্টকারী উত্তর দিতে পারেন। একই ধাপে দুবার চাপলে ধাপ লাফায় না।</li>
+<li>সব ধাপ শেষে R&amp;I-কে নোটিফিকেশন যায়, আর রিকুয়েস্ট Pending-ই থাকে।</li>
+<li>"This fixed it" চাপলে R&amp;I ধাপের লেখা পান।</li>
+<li>R&amp;I লিখলে অটো চেক থামে, রিকুয়েস্টকারী নিজে লিখলে থামে না, আর বন্ধ রিকুয়েস্টে উত্তর নেওয়া হয় না।</li>
+<li>ইংরেজি বদলালে পুরোনো বাংলার বদলে ইংরেজি যায়। বাংলা পুরোনো কিনা মেলানোর হিসাবটা ব্রাউজারের Troubleshooting পেজের হিসাবের সাথে হুবহু মেলে।</li>
+<li>সিরিয়াল সতর্কতা: অন্য লিফটের সিরিয়ালে থামে, Save anyway-তে সংরক্ষণ হয়, Battery-র প্রতিটা সিরিয়াল আলাদা মেলে, নিজের পুরোনো সিরিয়ালে থামে না, আর ছোট বা N/A মান বাদ যায়।</li>
+<li>Damage Demand: লিফটের আইটেম সিরিয়ালসহ আসে, অ্যাক্সেস ছাড়া কেউ দেখতে পারেন না, QMS-এ না থাকা লিফটে তালিকা আসে না, আর প্রতিটা আইটেমের সিরিয়াল Demand-এ সংরক্ষিত হয়।</li>
+</ul></li>
+<li>পুরো ব্রাউজার টেস্ট (Playwright) পাস:
+<ul>
+<li>রিকুয়েস্টকারীর চ্যাট নিজে খোলে, OK, next step আর This fixed it কাজ করে।</li>
+<li>R&amp;I-এর Solution ঘরে লেখা বসে থাকে।</li>
+<li>QMS-এ হলুদ সতর্কবার্তা আর Save anyway কাজ করে।</li>
+<li>Damage Demand ফর্মে লিফটের আইটেম চেপে বাছাই করা যায়।</li>
+<li>ডেস্কটপ আর ফোন সাইজের (৩৯০px, ডার্ক) স্ক্রিনশট দেখে নেওয়া হয়েছে।</li>
+</ul></li>
+</ul></div>
+<div class="danger"><b>যাচাই হয়নি, বা জেনে রাখুন:</b>
+<ul>
+<li>আসল Supabase-এ SQL চালানো আর আসল GitHub Actions। আমার এখানে টেস্ট চলে Postgres 16-এ, নেটওয়ার্ক বন্ধ।</li>
+<li>আপনার আসল Troubleshooting-এর প্রতিটা এররের ধাপ আলাদা করে দেখা হয়নি। পরীক্ষা হয়েছে প্যাকেজের সাথে আসা লেখা দিয়ে। আপনি যদি লাইভ অ্যাপে কোনো এররের লেখা বদলে থাকেন, সেটাই যাবে। কোনো এররে অদ্ভুত ধাপ এলে Troubleshooting-এ সেই এরর ঠিক করে দিন।</li>
+<li>Google Drive-এর মাসিক Damage Excel ব্যাকআপে (Edge Function) সিরিয়াল কলাম যোগ করা হয়নি। সিরিয়াল আছে অ্যাপের Damage রিপোর্ট Excel-এ।</li>
+<li>রিকুয়েস্টকারী অ্যাপ বন্ধ রাখলে ধাপ আসার কোনো নোটিফিকেশন যায় না। ধাপগুলো রিকুয়েস্ট খুললেই দেখা যায়।</li>
+</ul></div>
+</section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer>
+</main>
+</body>
+</html>

@@ -162,3 +162,17 @@ html[data-theme=dark] .sx-msg{background:#1f2937}html[data-theme=dark] .sx-msg.m
 .user-access-hit ul{margin:6px 0 0;padding-left:18px;columns:2 220px}
 @media (max-width:520px){.sx-photo img{max-width:100%}.sx-msg{max-width:96%}}
 html[data-theme=dark] .sx-del{color:#fca5a5}
+/* v2.9.9: auto check from Troubleshooting */
+.sx-msg.auto{background:rgba(8,145,178,.10);border-color:rgba(8,145,178,.35)}
+.sx-msg.auto p{font-family:"Nirmala UI","Noto Sans Bengali",inherit;white-space:pre-line}
+.sx-autoline{margin:8px 0;padding:8px 12px;border-radius:10px;background:rgba(8,145,178,.10);border-left:4px solid #0891b2;font-size:.92rem}
+.sx-autoline.sx-auto-fixed{background:rgba(22,163,74,.10);border-left-color:#16a34a}
+.sx-autoline.sx-auto-done,.sx-autoline.sx-auto-stopped{background:rgba(100,116,139,.12);border-left-color:#64748b}
+.sx-autobox{margin:8px 0;padding:10px 12px;border:1px dashed #0891b2;border-radius:10px}
+.sx-autobox .sx-auto-next{background:#16a34a}
+.hw-fitted{margin:8px 0 12px}
+.hw-fitted .tbl tr[data-fit]{cursor:pointer}
+.hw-fitted .tbl tr.on td{background:rgba(79,70,229,.10)}
+.qms-dup{border:1px solid #b45309;background:rgba(245,158,11,.10);border-radius:10px;padding:10px 12px;margin-top:8px}
+.qms-dup b.t{color:#b45309}
+html[data-theme=dark] .sx-msg.auto{background:#083344;border:1px solid #155e75}

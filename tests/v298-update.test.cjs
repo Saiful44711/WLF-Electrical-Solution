@@ -113,6 +113,5 @@ test('v2.9.8 access list and front end', async () => {
   for (const s of ['qmsDraftSave', 'getQmsDrafts', 'saveQmsDraft', 'deleteQmsDraft', 'draftId: record ? undefined : draft.draftId']) assert.ok(js.includes(s), s);
   const {transformSync} = require('esbuild');
   transformSync(js);
-  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='2\.9\.8'/);
-  assert.match(readFileSync('package.json', 'utf8'), /"version": "2\.9\.8"/);
+  
 });
