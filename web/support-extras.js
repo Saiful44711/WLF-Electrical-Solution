@@ -10,6 +10,7 @@ const WlfSupportX = (() => {
   'use strict';
   const host = () => window.WlfSupportHost;
   const h = v => esc(String(v ?? ''));
+  let chatNote = {id: '', text: ''};
   const el = id => document.getElementById(id);
   const me = () => host().me() || {};
   const ms = s => Math.max(0, Number(s) || 0) * 1000;
@@ -95,7 +96,7 @@ const WlfSupportX = (() => {
         '<div id="sxAutoBox">' + (chatOpen === t.id && chatFor === t.id ? autoBox(chatAuto) : '') + '</div>' +
         '<form class="sx-chat-form" id="sxChatForm"><textarea id="sxChatText" rows="2" maxlength="2000" placeholder="Write a message">' + h(chatDraft.id === t.id ? chatDraft.text : '') + '</textarea>' +
         '<div class="sx-chat-row"><label class="btn ghost sx-photo-btn">📷 Photo<input type="file" id="sxChatPhoto" accept="image/*" hidden></label><span id="sxChatPhotoName" class="note"></span>' +
-        '<button type="submit" class="btn" id="sxChatSend">Send</button></div><p class="note" id="sxChatStatus" role="status"></p></form>' +
+        '<button type="submit" class="btn" id="sxChatSend">Send</button></div><p class="note" id="sxChatStatus" role="status">' + h(chatNote.id === t.id ? chatNote.text : '') + '</p></form>' +
         (purge ? '<div class="engineering-actions sx-chat-admin"><button type="button" class="btn ghost" id="sxChatBackupDelete">Backup and delete chat</button><button type="button" class="btn ghost danger" id="sxChatDelete">Delete chat (no backup)</button></div>' : '') +
         '</details>';
     }
@@ -223,6 +224,7 @@ const WlfSupportX = (() => {
   const rand = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), b => b.toString(16).padStart(2, '0')).join('');
   async function send(t) {
     const text = el('sxChatText').value.trim(), file = el('sxChatPhoto').files[0], status = el('sxChatStatus'), btn = el('sxChatSend');
+    chatNote = {id: '', text: ''};
     if (!text && !file) { status.textContent = 'Write a message or add a photo.'; return; }
     btn.disabled = true;
     let uploaded = null;
@@ -281,7 +283,13 @@ const WlfSupportX = (() => {
   /* ------------------------------------------------------------ Super Admin: backup (Excel + photo ZIP) and delete */
   const SECTION = {commissioning: 'Commissioning', aftersales: 'After Sales', production: 'Production', qc: 'QC', maintenance: 'Maintenance', installation: 'Installation', sales: 'Sales'};
   async function adminChat(scope, mode, status) {
-    const say = t => { if (status) status.textContent = t; };
+    /* the request page can re-render while this runs: write to the status line on the page now, and keep the text so a re-render shows it again */
+    const sid = status && status.id;
+    const say = t => {
+      if (sid === 'sxChatStatus' && scope.requestId) chatNote = {id: scope.requestId, text: t};
+      const node = sid ? document.getElementById(sid) : status;
+      if (node) node.textContent = t;
+    };
     const range = scope.requestId ? {requestId: scope.requestId} : {from: scope.from, to: scope.to};
     try {
       const count = await rpc('countChat', [T(), range]);
