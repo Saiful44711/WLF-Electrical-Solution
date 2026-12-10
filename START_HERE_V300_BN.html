@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v3.0.0 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body><main>
+<header><p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 2.9.9 → 3.0.0 · ৯ ডিসেম্বর ২০২৬</p>
+<h1>Technical Support: Problem Analysis ড্যাশবোর্ড</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function (শুধু ভার্সন নম্বর বদলেছে, তবু Deploy করবেন যাতে System status মেলে), (৩) GitHub। শেষে System status-এ তিনটাই 3.0.0 দেখাবে।</p></header>
+<nav class="small"><a href="#first">জরুরি কথা</a><a href="#what">কী আছে</a><a href="#access">কে দেখবেন</a><a href="#steps">ধাপে ধাপে</a><a href="#check">যাচাই</a><a href="#verified">যা যাচাই হয়েছে / হয়নি</a></nav>
+<section id="first"><h2>আগে জরুরি কথা</h2>
+<div class="attention"><b>v2.9.9 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V300.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V299.sql first" দেখাবে।</div>
+<div class="note">এই আপডেট শুধু পড়ে, কোনো ডেটা বদলায় না। আগের রিকুয়েস্ট থেকেই হিসাব হয়, তাই আপডেটের পরই আগের মাসগুলোর বিশ্লেষণ দেখা যাবে।</div></section>
+<section id="what"><h2>কী আছে (মেনু: Technical Support-এর নিচে, Lift History-এর পরে "Problem Analysis")</h2>
+<ul>
+<li><b>কোন সেকশন:</b> Control System আছে এমন সেকশন: Commissioning, After Sales, Factory Maintenance, Production আর QC। Installation আর Sales বাদ। Test রিকুয়েস্ট আর মুছে ফেলা রিকুয়েস্ট বাদ।</li>
+<li><b>সময়:</b> 1, 2, 3, 4, 6 বা 12 মাস বোতাম (চলতি মাসসহ), অথবা <b>From – To</b> দিয়ে নিজের তারিখ (সর্বোচ্চ ২ বছর)।</li>
+<li><b>ফিল্টার:</b> Control system (যেমন শুধু NICE3000+) আর Section (যেমন শুধু After Sales)।</li>
+<li><b>উপরের ঘর:</b> মোট কমপ্লেইন, সবচেয়ে বেশি আসা Problem Category, সবচেয়ে বেশি আসা Sub-Category (এরর কোড), রিপিট সমস্যার লিফটের সংখ্যা, আর কোন কন্ট্রোল সিস্টেমে সবচেয়ে বেশি কমপ্লেইন।</li>
+<li><b>Share by control system:</b> প্রতিটা কন্ট্রোল সিস্টেম মোট কমপ্লেইনের কত %। বারে চাপলে শুধু সেই সিস্টেম দেখায়।</li>
+<li><b>Top problem categories:</b> বেশি % থেকে কম % ক্রমে সাজানো। ১, ২, ৩ নম্বর লাল-কমলা রঙে হাইলাইট। প্রতিটা সারিতে % , সংখ্যা, কোন টিম থেকে কতটা (COM = Commissioning, AS = After Sales, FM = Factory Maintenance, PRD = Production, QC), আর "↻ রিপিট লিফট" (একই লিফটে একই সমস্যা ২ বার বা বেশি)।</li>
+<li>ক্যাটাগরিতে চাপলে ভেতরের <b>Sub-Category</b> (যেমন Err20 · Sub 14) র‍্যাংকসহ খোলে: ক্যাটাগরির ভেতরে %, মোটের %, সংখ্যা, টিম, আর রিপিট লিফটের Lift ID। Lift ID চাপলে সেই লিফটের Lift History খোলে।</li>
+<li><b>Problem share in each section:</b> প্রতিটা সেকশনের নিজের মোট কমপ্লেইনের কত % কোন সমস্যা। যেমন After Sales-এর ৩০% NICE3000+ drive error। গাঢ় রং = সেকশনের ভেতরে বড় ভাগ।</li>
+<li><b>Complaints per month:</b> মাসে মাসে কমপ্লেইনের সংখ্যা।</li>
+<li><b>Download Excel report:</b> ৬টা শিট: Summary, Control systems, Problem categories, Problems (সব Sub-Category ও রিপিট Lift ID), Section share, Monthly। যে ফিল্টার বাছা আছে সেটারই রিপোর্ট হয়।</li>
+<li>পুরোনো যে রিকুয়েস্টে Control System বা Sub-Category দেওয়া ছিল না, সেগুলো "Not given" বা "—" নামে গোনা হয়, বাদ যায় না।</li>
+<li>স্কোর কার্ডের Waiting/Working time এখানে কোথাও নেই।</li>
+</ul></section>
+<section id="access"><h2>কে দেখবেন</h2>
+<ul><li><b>Super Admin</b> সবসময় দেখেন।</li>
+<li>অন্য কাউকে দিতে: User Access-এ সেই ইউজার খুলে <b>Technical Support</b> গ্রুপে নতুন টিক <b>"Problem Analysis · See the problem share…"</b> দিন, Save করুন। টিক পাওয়া ইউজার সব টিমের ডেটা দেখবেন (শুধু দেখা আর Excel, কিছু বদলাতে পারবেন না)।</li>
+<li>টিক না থাকলে মেনু দেখা যায় না, আর সার্ভারও ডেটা দেয় না।</li></ul></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol><li>Supabase Dashboard → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>Supabase প্যাকেজের <code>UPDATE_V300.sql</code> পুরোটা কপি করে পেস্ট করুন → <b>Run</b>।</li>
+<li>শেষে একটা সারি আসবে: <code>v300_ready</code> আর <code>analysis_tick_ready</code> দুটোই <b>true</b>।</li></ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol><li>Supabase Dashboard → <b>Edge Functions</b> → <b>wlf-maintenance</b> → <b>Code</b>।</li>
+<li>Supabase প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর পুরো কোড পেস্ট করে <b>Deploy</b>। Verify JWT আগের মতো বন্ধ (Off) রাখুন।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>GitHub রিপোজিটরি → <b>Add file</b> → <b>Upload files</b>।</li>
+<li><code>WLF-GitHub-v3.0.0-UPLOAD.zip</code> খুলে ভেতরের সব ফোল্ডার ও ফাইল ড্র্যাগ করে আপলোড করুন। নতুন ফাইল: <code>web/problem-analysis.js</code>, <code>web/problem-analysis.css</code>, <code>supabase/UPDATE_V300.sql</code>, <code>tests/v300-update.test.cjs</code>, <code>START_HERE_V300_BN.html</code>।</li>
+<li><b>Commit changes</b>। GitHub Actions সবুজ হওয়া পর্যন্ত অপেক্ষা করুন। লাল হলে FAILURE SUMMARY কপি করে পাঠান।</li></ol></section>
+<section id="check"><h2>যাচাই</h2>
+<ol><li>অ্যাপ রিফ্রেশ করুন। Storage &amp; Backup → System status-এ App, Database, Edge Function তিনটাই <b>3.0.0</b>।</li>
+<li>বাম মেনুতে Lift History-এর নিচে <b>Problem Analysis</b> খুলুন। 3 months-এ সংখ্যাগুলো Technical Support-এর সাথে মোটামুটি মেলে কিনা দেখুন (Installation, Sales আর Test রিকুয়েস্ট এখানে নেই)।</li>
+<li>Control system-এ NICE3000+ বাছুন, তারপর এক নম্বর ক্যাটাগরিতে চাপুন। এরর কোডের তালিকা আসবে।</li>
+<li><b>Download Excel report</b> চেপে ফাইল খুলে দেখুন।</li>
+<li>কাউকে টিক দিলে তাঁকে একবার লগআউট-লগইন করে মেনু দেখতে বলুন।</li></ol></section>
+<section id="verified"><h2>যা যাচাই হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b><ul>
+<li>৩৩১টি ইউনিট টেস্ট সব পাস। নতুন টেস্টে দেখা হয়েছে: শতাংশ ঠিক, বড় থেকে ছোট র‍্যাংক, সেকশনের নিজের মোটের %, রিপিট লিফট (বড়-ছোট হাতের অক্ষর আর ফাঁকা জায়গা মিলিয়ে একই লিফট ধরা), Installation আর Test রিকুয়েস্ট বাদ, মাসের হিসাব, কন্ট্রোল সিস্টেম ও সেকশন ফিল্টার, ভুল তারিখে বার্তা, টিক ছাড়া কেউ ডেটা পান না, আর কোনো ডেটা বদলায় না।</li>
+<li>পুরো ব্রাউজার টেস্ট (Playwright) পাস: মেনু, পিরিয়ড বোতাম, ফিল্টার, ক্যাটাগরি খোলা, Excel-এর ৬টা শিট, টিক ছাড়া ইউজারের কাছে মেনু লুকানো। ডেস্কটপ আর ফোন সাইজের (৩৯০px, ডার্ক) স্ক্রিনশট দেখে নেওয়া হয়েছে, পাশে স্ক্রল হয় না।</li></ul></div>
+<div class="danger"><b>যাচাই হয়নি, বা জেনে রাখুন:</b><ul>
+<li>আসল Supabase-এ SQL চালানো আর আসল GitHub Actions। আমার এখানে টেস্ট চলে Postgres 16-এ, নেটওয়ার্ক বন্ধ।</li>
+<li>আপনার আসল ডেটা দিয়ে সংখ্যা মেলানো হয়নি। পরীক্ষা হয়েছে নমুনা রিকুয়েস্ট দিয়ে।</li>
+<li>রিপিট লিফট মেলে শুধু Lift ID লেখা হুবহু (বড়-ছোট অক্ষর বাদে) এক হলে। কেউ Lift ID ভুল বা ভিন্নভাবে লিখলে আলাদা লিফট ধরা হবে।</li>
+<li>Section share টেবিলে সবচেয়ে বড় ১৫টা ক্যাটাগরি দেখায়; Excel-এ সবগুলো থাকে।</li></ul></div></section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer></main></body></html>

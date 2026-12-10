@@ -100,3 +100,6 @@ C) NEW project from a backup (keeps all data): backup-kit/00_START_HERE_BN.html,
 
 D) The Recycle bin keeps deleted document links, folders, sub menus, project tasks
    and announcements as rows of wlf_private.recycle_bin until Super Admin deletes them permanently.
+
+v3.0.0: run supabase/UPDATE_V300.sql after UPDATE_V299.sql (Problem Analysis under Technical Support,
+   new tick "support:analysis"; read only, no data changes). Then redeploy wlf-maintenance (version 3.0.0).

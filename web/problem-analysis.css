@@ -1,0 +1,40 @@
+/* v3.0.0: Problem Analysis */
+.pa-card h3{margin:0 0 6px}
+.pa-period{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.pa-period .chip{flex:0 0 auto;width:auto;min-width:0;padding:7px 14px}
+html .pa-period .chip.on{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.pa-filters{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end}
+.pa-filters label{display:flex;flex-direction:column;gap:4px;min-width:180px;flex:1 1 180px}
+.pa-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pa-metrics .damage-metric b{overflow-wrap:anywhere}
+.pa-metrics .damage-metric small{display:block;color:var(--muted,#64748b);font-size:12px}
+.pa-bars{display:grid;gap:6px}
+.pa-bar-row{display:grid;grid-template-columns:minmax(90px,170px) 1fr 56px 44px;gap:10px;align-items:center;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:4px 2px;cursor:pointer;border-radius:8px}
+.pa-bar-row:hover{background:rgba(79,70,229,.06)}
+.pa-bar{display:block;height:14px;border-radius:7px;background:rgba(100,116,139,.15);overflow:hidden;min-width:60px}
+.pa-bar i{display:block;height:100%;border-radius:7px}
+.pa-bar.small{display:inline-block;width:90px;height:10px;vertical-align:middle}
+.pa-rank{display:grid;gap:4px}
+.pa-item{border:1px solid var(--line,#e2e8f0);border-radius:10px;overflow:hidden}
+.pa-item.open{border-color:var(--indigo,#4f46e5)}
+.pa-row{width:100%;display:grid;grid-template-columns:28px minmax(140px,1.4fr) minmax(80px,1fr) 58px 40px minmax(120px,1.2fr) 86px;gap:10px;align-items:center;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:10px 12px;cursor:pointer}
+.pa-row:hover{background:rgba(79,70,229,.05)}
+.pa-no{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(79,70,229,.12);font-weight:700;font-size:13px}
+.pa-item:nth-child(1) .pa-no{background:#dc2626;color:#fff}.pa-item:nth-child(2) .pa-no{background:#ea580c;color:#fff}.pa-item:nth-child(3) .pa-no{background:#d97706;color:#fff}
+.pa-name{font-weight:600;overflow-wrap:anywhere}
+.pa-pct{text-align:right}.pa-qty{color:var(--muted,#64748b);text-align:right}
+.pa-teams{display:flex;flex-wrap:wrap;gap:4px}
+.pa-team{font-size:11.5px;padding:2px 6px;border-radius:999px;background:rgba(100,116,139,.12);white-space:nowrap}
+.pa-repeat{font-size:12px;color:#b45309;font-weight:600;white-space:nowrap}
+.pa-subs{margin:0 12px 12px}
+.pa-matrix td{white-space:nowrap}.pa-matrix td[style]{color:#111827}.pa-matrix td small{color:#1f2937}.pa-empty{color:var(--muted,#94a3b8)}
+.pa-trend{display:flex;align-items:flex-end;gap:6px;height:180px;padding-top:18px;overflow-x:auto}
+.pa-col{flex:1 0 38px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px}
+.pa-col i{display:block;width:70%;min-height:2px;background:linear-gradient(180deg,#6366f1,#4f46e5);border-radius:6px 6px 0 0}
+.pa-col small{font-size:11px;color:var(--muted,#64748b);white-space:nowrap}.pa-colv{font-size:11px;font-weight:600}
+html[data-theme=dark] .pa-matrix td[style] b,html[data-theme=dark] .pa-matrix td[style] small{color:#111827}
+@media (max-width:760px){
+  .pa-row{grid-template-columns:28px 1fr 52px 34px;grid-template-areas:"no name pct qty" "no bar bar bar" "no teams teams rep"}
+  .pa-row .pa-no{grid-area:no}.pa-row .pa-name{grid-area:name}.pa-row .pa-bar{grid-area:bar}.pa-row .pa-pct{grid-area:pct}.pa-row .pa-qty{grid-area:qty}.pa-row .pa-teams{grid-area:teams}.pa-row .pa-repeat,.pa-row>span:last-child{grid-area:rep;text-align:right}
+  .pa-bar-row{grid-template-columns:90px 1fr 50px 36px}
+}
