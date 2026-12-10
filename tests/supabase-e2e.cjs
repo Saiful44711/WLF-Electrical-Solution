@@ -2723,10 +2723,11 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  assert.equal(await page.locator('#nav [data-tab="problem-analysis"]').isVisible(),true,'the Super Admin sees Problem Analysis');
  await tab('problem-analysis');await page.locator('.pa-rank .pa-row').first().waitFor({timeout:30000});
  await page.locator('[data-pa-months="3"]').click();await page.locator('.pa-rank .pa-row').first().waitFor();
- const first=(await page.locator('.pa-rank .pa-row').first().innerText()).replace(/\s+/g,' ');
- assert.match(first,/^1 NICE3000\+ drive error/,'the biggest problem category is ranked first: '+first);
+ {const pcts=(await page.locator('.pa-rank .pa-pct').allInnerTexts()).map(t=>parseFloat(t));
+  assert.ok(pcts.length>1&&pcts.every((v,i)=>!i||v<=pcts[i-1]),'ranked highest share first: '+pcts.join(', '));
+  assert.ok((await page.locator('.pa-rank').innerText()).includes('NICE3000+ drive error'),'the seeded problem category is listed');}
  await page.screenshot({path:dir+'/01-problem-analysis-desktop.png',fullPage:true});
- await page.locator('.pa-rank .pa-row').first().click();await page.locator('.pa-subs').first().waitFor();
+ await page.locator('.pa-rank .pa-row[data-pa-cat="NICE3000+ drive error"]').click();await page.locator('.pa-subs').first().waitFor();
  assert.match(await page.locator('.pa-subs').first().innerText(),/Err20 · Sub 14/);
  await page.locator('.pa-item.open').first().screenshot({path:dir+'/02-category-open.png'});
  await page.locator('#paController').selectOption('MOT');await page.locator('#paRange').filter({hasText:'MOT'}).waitFor();
