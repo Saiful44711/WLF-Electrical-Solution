@@ -438,6 +438,8 @@ const WlfHardware = (() => {
   /* ---------------------------------------------------------------- QMS */
   const SECTION_NAMES = {control: 'Control system', lop: 'LOP', cop: 'COP', faceplate: 'COP faceplate', transom: 'Transom', cable: 'Travelling cable', other: 'Other components', avr: 'AVR', paid: 'Paid feature'};
   const BRAKE_V = ['110 V DC', '207 V DC', '104 V DC'];
+  /* v3.1.0: for a user who may not see serial numbers, say which fields are saved (names only, never the numbers) */
+  const hiddenHint = (d, k) => (d.serialsSet || []).includes(k) ? 'Saved ✓ (hidden)' : 'Not entered yet';
   const SERIALS = [['motor', 'Motor SL'], ['encoder', 'Encoder SL'], ['drive', 'Drive SL'], ['ups', 'UPS SL'], ['cartop', 'Cartop PCB SL'], ['cop', 'COP PCB SL'], ['copDisplay', 'COP Display SL'], ['avr', 'AVR SL'], ['battery', 'Battery SL']];
   /* NICE controllers use an ARD, not a UPS: the same stored number (key "ups", so old records keep working) is shown as ARD */
   const isNice = system => /NICE/i.test(String(system || ''));
@@ -471,7 +473,7 @@ const WlfHardware = (() => {
   function draftFromRecord(rec) {
     const d = {...newDraft(), id: rec.id, revision: rec.revision, liftId: rec.liftId, project: rec.project, address: rec.address || '', deliveryDate: rec.deliveryDate || '',
       motorType: rec.motorType || '', liftType: rec.liftType || '', system: rec.system, controllerModel: rec.controllerModel,
-      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}, panelBy: rec.panelBy || '', isTest: !!rec.isTest, brakeVoltage: rec.brakeVoltage || '', tune1: rec.tune1 || '', tune2: rec.tune2 || '', customTick: !!rec.selection?.custom};
+      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, serialsSet: rec.serialsSet || [], selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}, panelBy: rec.panelBy || '', isTest: !!rec.isTest, brakeVoltage: rec.brakeVoltage || '', tune1: rec.tune1 || '', tune2: rec.tune2 || '', customTick: !!rec.selection?.custom};
     if (rec.extra?.paidNa) d.pickPaid = ['N/A'];
     return d;
   }
@@ -624,10 +626,10 @@ const WlfHardware = (() => {
         <label>Controller model *<select name="controllerModel" required>${optionList(d.system ? controlModels(d.system) : [], d.controllerModel, 'Select…')}</select></label></div>
         ${controlBlock()}
         <div id="hwAvr">${avrBlock()}</div>
-        ${d.serialsHidden ? '<p class="note">Serial numbers are not shown to your account. Leave a field blank to keep the saved value, or type a new one to replace it.</p>' : ''}
+        ${d.serialsHidden ? '<p class="note">Serial numbers are not shown to your account. <b>Saved ✓ (hidden)</b> means a number is saved; <b>Not entered yet</b> means the field is still empty. Leave a field blank to keep the saved value, or type a new one to replace it.</p>' : ''}
         <div class="hw-grid hw-serials">${serialsOf(d.system).map(([k, t]) => k === 'battery'
-          ? `<label class="hw-battery">${t} <small>(up to 5 batteries, separate them with commas)</small><textarea name="sl-${k}" rows="3" maxlength="200" placeholder="Battery serial numbers">${h(d.serials[k])}</textarea></label>`
-          : `<label>${t}${serialRequired(k) && !d.serialsHidden ? ' *' : ''}<input name="sl-${k}" ${serialRequired(k) && !d.serialsHidden ? 'required' : ''} maxlength="80" value="${h(d.serials[k])}" ${d.serialsHidden ? 'placeholder="Saved (hidden)"' : ''}></label>`).join('')}</div><p class="note overview-status" id="hwSerialWarn" role="status"></p>`)}
+          ? `<label class="hw-battery">${t} <small>(up to 5 batteries, separate them with commas)</small><textarea name="sl-${k}" rows="3" maxlength="200" placeholder="${d.serialsHidden ? hiddenHint(d, k) : 'Battery serial numbers'}">${h(d.serials[k])}</textarea></label>`
+          : `<label>${t}${serialRequired(k) && !d.serialsHidden ? ' *' : ''}<input name="sl-${k}" ${serialRequired(k) && !d.serialsHidden ? 'required' : ''} maxlength="80" value="${h(d.serials[k])}" ${d.serialsHidden ? 'placeholder="' + hiddenHint(d, k) + '"' : ''}></label>`).join('')}</div><p class="note overview-status" id="hwSerialWarn" role="status"></p>`)}
       ${sec('4 · LOP · COP · Transom · Travelling cable', `<div class="hw-grid">
         ${field('lop', 'LOP model', p.lop, 'lop')}${field('cop0', 'COP display', copDisplays, 'cop', 0)}${field('cop1', 'COP button', copButtons, 'cop', 1)}
         ${field('faceplate', 'COP faceplate', p.faceplate, 'faceplate')}${field('transom', 'Transom display', p.transom, 'transom')}${field('cable', 'Travelling cable', p.cable, 'cable')}</div>`)}
@@ -881,12 +883,26 @@ const WlfHardware = (() => {
     button.disabled = true;
     status.textContent = 'Saving draft…';
     try {
-      const {draftId, draftRevision, draftInfo, serialsHidden, ...data} = draft;
+      const {draftId, draftRevision, draftInfo, serialsHidden, serialsSet, ...data} = draft;
       const r = await rpc('saveQmsDraft', [T(), {id: draftId, revision: draftRevision, liftId: draft.liftId, project: draft.project, data}]);
       draft.draftId = r.id; draft.draftRevision = r.revision; draft.draftInfo = r;
       el('qmsDraftBanner')?.remove();
       f.insertAdjacentHTML('afterbegin', `<p class="note hw-draft-open" id="qmsDraftBanner"><b>Draft · Lift ${h(r.liftId)}</b> · started by ${h(r.createdName || '—')} on ${h(when(r.createdAt, true))} · last saved by ${h(r.updatedName || '—')} on ${h(when(r.updatedAt, true))}</p>`);
-      status.textContent = 'Draft saved for Lift ' + r.liftId + '. Open it from Drafts to continue later.';
+      let saidSerials = '';
+      if (draft.serialsHidden) {
+        /* the numbers are kept in the draft on the server; show which fields hold one, then empty the boxes */
+        draft.serialsSet = r.serialsSet || [];
+        draft.serials = {};
+        for (const [k] of SERIALS) {
+          const input = f.elements['sl-' + k];
+          if (!input) continue;
+          input.value = '';
+          input.placeholder = hiddenHint(draft, k);
+        }
+        const names = SERIALS.filter(([k]) => draft.serialsSet.includes(k)).map(([, t]) => t.replace(/ SL$/, ''));
+        saidSerials = names.length ? ' Serial numbers saved: ' + names.join(', ') + ' (hidden from your account).' : ' No serial number is saved yet.';
+      }
+      status.textContent = 'Draft saved for Lift ' + r.liftId + '. Open it from Drafts to continue later.' + saidSerials;
       loadDrafts();
     } catch (err) {
       const m = /DRAFT_EXISTS:([0-9a-f-]{36}):\s*(.*)/i.exec(String(err && err.message || err));
@@ -901,7 +917,7 @@ const WlfHardware = (() => {
     const status = el('qmsLiftStatus') || el('qmsDraftsStatus');
     try {
       const r = await rpc('getQmsDraft', [T(), {id}]);
-      draft = {...newDraft(), ...(r.data || {}), serials: r.serials || {}, serialsHidden: !!r.serialsHidden, draftId: r.id, draftRevision: r.revision, draftInfo: r};
+      draft = {...newDraft(), ...(r.data || {}), serials: r.serials || {}, serialsHidden: !!r.serialsHidden, serialsSet: r.serialsSet || [], draftId: r.id, draftRevision: r.revision, draftInfo: r};
       if (!draft.id) draft.id = crypto.randomUUID();
       el('qmsInputForm').innerHTML = qmsForm(null);
       bindQmsForm(null);
@@ -1211,7 +1227,7 @@ const WlfHardware = (() => {
       <section class="card hw-out"><div class="overview-eyebrow">3 · CONTROL SYSTEM — ${h(rec.system)} · ${h(rec.controllerModel)}</div>${
         tbl(['Group', 'Hardware', 'Spec', 'Item code', 'Item name', 'Brand', 'Price (৳)'], parts(['control']).map(p => [h(p.grp), h(p.hardware), h(p.spec), codeCell(p), h(p.name), h(p.brand), h(money(p.value))]))}</section>
       <section class="card hw-out"><div class="overview-eyebrow">4 · SERIAL NUMBERS</div>${rec.serialsHidden
-        ? '<p class="note">Serial numbers are not shown to your account. The Super Admin gives access in User Management (QMS / See and download the Serial numbers table).</p>'
+        ? '<p class="note">Serial numbers are not shown to your account. The Super Admin gives access in User Management (QMS / See and download the Serial numbers table).</p>' + (rec.serialsSet ? tbl(['Part', 'Serial number'], serialsOf(rec.system).map(([k, t]) => [h(t.replace(/ SL$/, '')), rec.serialsSet.includes(k) ? 'Saved ✓ (hidden)' : '—']), '') : '')
         : tbl(['Part', 'Serial number'], serialsOf(rec.system).map(([k, t]) => [h(t.replace(/ SL$/, '')), k === 'battery' ? '<span class="hw-battery-out">' + (h(rec.serials?.[k]) || '—') + '</span>' : h(rec.serials?.[k]) || '—']), 'No serial numbers were recorded.')}</section>
       <section class="card hw-out"><div class="overview-eyebrow">5 · COP · LOP · TRANSOM · TRAVELLING CABLE</div>${
         tbl(['Part', 'Model', 'Item code', 'Item name', 'Brand', 'Price (৳)'], parts(['lop', 'cop', 'faceplate', 'transom', 'cable']).map(p => [h(SECTION_NAMES[p.section] + (p.grp && p.section === 'cop' ? ' · ' + p.grp.replace('COP ', '') : '')), h(p.hardware), codeCell(p), h(p.name), h(p.brand), h(money(p.value))]))}</section>

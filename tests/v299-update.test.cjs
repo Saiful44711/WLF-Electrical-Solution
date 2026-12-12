@@ -207,5 +207,5 @@ test('v2.9.9 access list and front end', async () => {
   assert.match(readFileSync('web/support-extras.js', 'utf8'), /OK, next step/);
   assert.match(readFileSync('web/hardware.js', 'utf8'), /SERIAL_DUPLICATE/);
   assert.match(readFileSync('web/hardware.js', 'utf8'), /getLiftFittedItems/);
-  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='(2\.9\.9|3\.0\.0)'/);
+  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='(2\.9\.9|3\.[01]\.0)'/);
 });

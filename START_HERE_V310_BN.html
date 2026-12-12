@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v3.1.0 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2c0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body><main>
+<header><p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 3.0.0 → 3.1.0 · ১২ ডিসেম্বর ২০২৬</p>
+<h1>Walton Standard সোলার ক্যালকুলেশন + QMS সিরিয়ালের অবস্থা</h1>
+<p>তিন জায়গায় কাজ: (১) SQL, (২) Edge Function Deploy (শুধু ভার্সন নম্বর বদলেছে), (৩) GitHub। শেষে System status-এ তিনটাই 3.1.0 দেখাবে।</p></header>
+<nav class="small"><a href="#first">জরুরি কথা</a><a href="#solar">সোলার</a><a href="#qms">QMS</a><a href="#steps">ধাপে ধাপে</a><a href="#check">যাচাই</a><a href="#verified">যা যাচাই হয়েছে / হয়নি</a></nav>
+<section id="first"><h2>আগে জরুরি কথা</h2>
+<div class="attention"><b>v3.0.0 চালানো থাকতে হবে।</b> তারপর শুধু <code>UPDATE_V310.sql</code> চালান। না থাকলে SQL নিজেই থেমে "apply UPDATE_V300.sql first" দেখাবে।</div>
+<div class="note">কোনো পুরোনো ডেটা বদলায় না। Engineering সোলার হিসাব আগের মতোই আছে, শুধু আলাদা ট্যাবে গেছে।</div></section>
+<section id="solar"><h2>১. Walton Standard calculation (Calculations → Solar / Battery)</h2>
+<ul>
+<li>Solar / Battery খুললে উপরে দুটো ট্যাব: <b>Walton Standard calculation</b> (প্রথমে খোলে) আর <b>Engineering sizing</b> (আগের হিসাব, কিছুই বদলায়নি)। শেষবার যে ট্যাব খোলা ছিল, পরেরবার সেটাই খোলে।</li>
+<li><b>মোটর বাছাই:</b> Capacity, Speed, Usage type, Roping বাছলে Motor তালিকা ছোট হয়ে আসে। মোটর বাছলেই ফল আসে।</li>
+<li><b>মোটরের তালিকা আসে Components Data থেকে</b>, অর্থাৎ Component Selection-এর একই টেবিল। Components Data-তে নতুন মোটর যোগ করলে বা কোনো মোটরের Motor Rated (A) বদলালে সেটা এখানেও চলে আসে (লাইভ আপডেট)। আলাদা কোনো তালিকা রাখতে হয় না।</li>
+<li><b>Use selected motor:</b> Component Selection-এ মোটর খুলে এসে এই বোতাম চাপলে সেই মোটরের হিসাব আসে।</li>
+<li><b>Enter a motor by hand:</b> তালিকায় নেই এমন মোটরের kW আর Rated current (A) লিখে Calculate চাপুন।</li>
+<li><b>ফলাফল:</b> উপরে তিনটা ঘর (Solar inverter, Batteries, Solar panels)। নিচে স্ট্যান্ডার্ডের প্রতিটা কলাম: Surge current, Inverter model ও সংখ্যা, মোট kW ও A, Surge load, প্রতি ইনভার্টারে লোড, ব্যাটারি, kWh, PV kW, প্যানেল আর Installed array।</li>
+<li><b>হিসাবের নিয়ম</b> হুবহু আপনার দেওয়া ফাইলের মতো: Surge = Rated A × 1.3। ≤ 18.2 A হলে একটা 12 kW ইনভার্টার, বেশি হলে 15 kW প্যারালালে (22.8 A প্রতিটা, সর্বোচ্চ ৬টা)। ব্যাটারি ২/৩/৪-এর নিয়ম। প্যানেল ৩ ঘণ্টায় ব্যাটারি চার্জ, 615 W। ফাইলের ৭৮টা মোটরের প্রতিটা কলাম মিলিয়ে দেখা হয়েছে, একটাও অমিল নেই।</li>
+<li>৬টার বেশি 15 kW লাগলে লাল বার্তা আসে: "Exceeds the standard"। ফাইলে এটা "Exceeds max"।</li>
+<li><b>All motors in Components Data by this standard:</b> এটা খুললে সব মোটরের হিসাব একটা টেবিলে দেখা যায়। <b>Download Excel (all motors)</b> চাপলে আপনার মাস্টার ফাইলের মতো কলামে Excel আসে, সাথে "Standard values" শিট।</li>
+<li><b>Standard values:</b> সবাই দেখতে পান, কিন্তু বদলাতে পারেন শুধু Super Admin। সংশ্লিষ্ট সেকশন নতুন স্ট্যান্ডার্ড দিলে মানগুলো বদলে <b>Save standard values</b> চাপুন, সাথে সাথে সব মোটরের হিসাব নতুন মানে হবে। <b>Put back V1.0 values</b> চাপলে আগের মান ফেরে (তারপর Save দিতে হয়)। প্রতিটা পরিবর্তন Admin log-এ থাকে।</li>
+<li>দেখতে পান যাঁদের "Solar" ক্যালকুলেশনের টিক আছে, আগের মতোই। নতুন কোনো টিক লাগে না।</li>
+</ul></section>
+<section id="qms"><h2>২. QMS: লুকানো সিরিয়ালের অবস্থা</h2>
+<ul>
+<li>যাঁর "QMS / See and download the Serial numbers table" টিক নেই, তিনি আগের মতোই সিরিয়াল নম্বর দেখবেন না।</li>
+<li>তবে এখন প্রতিটা সিরিয়াল ঘরে লেখা থাকে <b>"Saved ✓ (hidden)"</b> (নম্বর সেভ আছে) অথবা <b>"Not entered yet"</b> (এখনো খালি)। আগে সব ঘরে "Saved (hidden)" লেখা থাকত, তাই বোঝা যেত না।</li>
+<li>Save draft চাপলে বার্তায় লেখা আসে কোন কোন সিরিয়াল সেভ হলো, যেমন "Serial numbers saved: Encoder, Drive (hidden from your account)"। তারপর ঘরগুলো খালি হয়ে "Saved ✓ (hidden)" দেখায়।</li>
+<li>QMS Data-তে লিফট রেকর্ড খুললেও এমন ইউজার দেখবেন কোন পার্টের সিরিয়াল আছে (নম্বর ছাড়া)।</li>
+</ul></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol><li>Supabase Dashboard → আপনার প্রজেক্ট → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>Supabase প্যাকেজের <code>UPDATE_V310.sql</code> পুরোটা পেস্ট করে <b>Run</b>।</li>
+<li>শেষে একটা সারি আসবে: <code>v310_ready</code> = true, <code>solar_standard</code> = Walton Standard V1.0, <code>qms_serial_status_ready</code> = true।</li></ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol><li>Supabase Dashboard → <b>Edge Functions</b> → <b>wlf-maintenance</b> → <b>Code</b>।</li>
+<li>প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর পুরো কোড পেস্ট করে <b>Deploy</b>। Verify JWT আগের মতো বন্ধ (Off) রাখুন।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>GitHub রিপোজিটরি → <b>Add file</b> → <b>Upload files</b>।</li>
+<li><code>WLF-GitHub-v3.1.0-UPLOAD.zip</code> খুলে ভেতরের সব ফোল্ডার ও ফাইল ড্র্যাগ করে আপলোড করুন। নতুন ফাইল: <code>web/solar-standard.js</code>, <code>web/solar-standard.css</code>, <code>supabase/UPDATE_V310.sql</code>, <code>tests/v310-update.test.cjs</code>, <code>START_HERE_V310_BN.html</code>।</li>
+<li><b>Commit changes</b>, তারপর Actions সবুজ হওয়ার অপেক্ষা করুন। লাল হলে FAILURE SUMMARY কপি করে পাঠান।</li></ol></section>
+<section id="check"><h2>যাচাই</h2>
+<ol><li>অ্যাপ রিফ্রেশ করুন। System status-এ App, Database, Edge Function তিনটাই <b>3.1.0</b>।</li>
+<li>Calculations → Solar / Battery → Walton Standard calculation-এ যেকোনো মোটর বাছুন। আপনার মাস্টার ফাইলের সেই সারির সাথে ফল মেলান। যেমন Monadrive MCK100-E, 450 kg, 1 m/s, 10 A দিলে আসবে 1 × 12 kW, 2টা ব্যাটারি, 6টা প্যানেল।</li>
+<li>Download Excel (all motors) চেপে ফাইলটা আপনার মাস্টার ফাইলের সাথে মেলান। আপনার Components Data-র মোটরগুলোর হিসাবই আসবে।</li>
+<li>QC ইঞ্জিনিয়ারকে (টিক ছাড়া) একটা ড্রাফট খুলে Save draft করে দেখতে বলুন: ঘরে "Saved ✓ (hidden)" আর বার্তায় সেভ হওয়া সিরিয়ালের নাম আসছে কিনা।</li></ol></section>
+<section id="verified"><h2>যা যাচাই হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b><ul>
+<li>৩৩৬টি ইউনিট টেস্ট সব পাস।</li>
+<li>আপনার দেওয়া ফাইলের ৭৮টা মোটরের ১৩টা ফলাফল-কলাম অ্যাপের হিসাবের সাথে মিলিয়ে দেখা হয়েছে, কোনো অমিল নেই।</li>
+<li>স্ট্যান্ডার্ড মান বদলানো শুধু Super Admin পারেন। ভুল মান (যেমন efficiency 1.5) দিলে সেভ হয় না। পরিবর্তন লগে থাকে। SQL আবার চালালেও সেভ করা মান মুছে যায় না।</li>
+<li>টিক ছাড়া ইউজারের কাছে সিরিয়াল নম্বর কখনো যায় না, শুধু কোন ঘর ভরা সেটা যায়।</li>
+<li>পুরো ব্রাউজার টেস্ট (Playwright) পাস: মোটর বাছাই, হাতে লেখা মোটর, Exceeds, All motors, Excel, মান বদলে আবার আগের মান ফেরত, Engineering ট্যাব, QMS ড্রাফটে "Saved ✓ (hidden)" / "Not entered yet"। ডেস্কটপ আর ফোনের (৩৯০px, ডার্ক) স্ক্রিনশট দেখা হয়েছে, পাশে স্ক্রল হয় না।</li></ul></div>
+<div class="danger"><b>যাচাই হয়নি, বা জেনে রাখুন:</b><ul>
+<li>আসল Supabase আর GitHub Actions-এ চালানো হয়নি।</li>
+<li>হিসাব হয় Components Data-র <b>Motor Rated (A)</b> দিয়ে। কোনো মোটরে সেটা খালি থাকলে "No rated current" দেখায়। Components Data-তে মানটা দিলেই ঠিক হয়ে যাবে।</li>
+<li>স্ট্যান্ডার্ডের নিজের দুর্বলতা (efficiency 1.0, ছোট ইনভার্টারে ২টা ব্যাটারির কারেন্ট) আগের মতোই আছে, কারণ আপনি স্ট্যান্ডার্ড হুবহু মানতে বলেছেন। সেকশন মান বদলালে Standard values থেকে বদলাতে পারবেন।</li></ul></div></section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer></main></body></html>

@@ -88,5 +88,5 @@ test('v3.0.0 front end', async () => {
   assert.match(readFileSync('web/index.html', 'utf8'), /problem-analysis\.js/);
   assert.match(readFileSync('scripts/build-pwa.mjs', 'utf8'), /'problem-analysis\.js'/);
   assert.match(readFileSync('web/live-workspace.js', 'utf8'), /support:analysis/);
-  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.0\.0'/);
+  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.(0|1)\.0'/);
 });

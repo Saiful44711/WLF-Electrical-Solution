@@ -33,14 +33,14 @@ await h.db.exec(fs.readFileSync('supabase/UPDATE_SUPPORT_FORMS_20261107.sql','ut
 await h.db.exec(fs.readFileSync('supabase/UPDATE_DAMAGE_DEMAND_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_WORKSPACE_20261107.sql','utf8'));
 await h.db.exec(fs.readFileSync('supabase/UPDATE_SECTIONS_V230.sql','utf8'));
-await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V277.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V278.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V280.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V281.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V282.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V283.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V284.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V285.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V286.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V287.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V288.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V289.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V290.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V291.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V292.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V293.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V294.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V295.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V296.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V297.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V298.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V299.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V300.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
+await h.db.exec(fs.readFileSync('supabase/UPDATE_V240.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V250.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V251.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V252.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V253.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V254.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V255.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V256.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V257.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V258.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V259.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V260.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V261.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V262.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V263.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V264.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V265.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V266.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V267.sql','utf8')); await h.db.exec(fs.readFileSync('supabase/UPDATE_V268.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V270.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V271.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V272.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V273.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V274.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V275.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V276.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V277.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V278.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V280.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V281.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V282.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V283.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V284.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V285.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V286.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V287.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V288.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V289.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V290.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V291.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V292.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V293.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V294.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V295.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V296.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V297.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V298.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V299.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V300.sql','utf8'));await h.db.exec(fs.readFileSync('supabase/UPDATE_V310.sql','utf8'));await h.db.exec("update wlf_private.usage_housekeeping set last_run=now()+interval '30 days'");
 await h.db.exec('alter table public.wlf_profiles disable trigger wlf_deletion_guard');
 for(const [name,emp,section] of [['sa','SA-1','R&I Electrical'],['admin','AD-2','Sales'],['rni','RN-3','R&I Electrical'],['rni2','RN-4','R&I Mechanical'],['user','US-5','Commissioning'],['other','OT-6','After Sales'],['pending','PD-7','QM']])await h.db.query('update public.wlf_profiles set employee_id=$2,section=$3 where id=$1',[IDS[name],emp,section]);
 await h.db.query("update public.wlf_profiles set permissions=array['selection','calc:power','calc:speed','calc:travel','calc:motor','calc:traffic','calc:energy','calc:solar','tb:MOT:error','tb:NICE3000+:error','support:commissioning:request','support:aftersales:request','dashboard'] where id=$1",[IDS.admin]);
 await h.db.exec('alter table public.wlf_profiles enable trigger wlf_deletion_guard');
 await h.rpc('other','logAction',['Component Selection','Linked history fixture']);
 const {excelMaintenance,archiveMaintenance}=await import('../supabase/functions/_shared/wlf-excel-edge.mjs');const {reportMaintenance,buildMonthlyWorkbook}=await import('../supabase/functions/_shared/wlf-report.mjs');const {chatMonthly}=await import('../supabase/functions/_shared/wlf-chat-backup.mjs');await h.db.query("update public.wlf_profiles set status='Rejected'where id=$1",[IDS.other]);fs.mkdirSync('test-results',{recursive:true});server=http.createServer((req,res)=>{const url=new URL(req.url,'http://localhost');let rel=url.pathname.replace(/^\/wlf\//,'');if(url.pathname==='/wlf/')rel='index.html';if(!url.pathname.startsWith('/wlf/')||rel.includes('..')){res.writeHead(404);res.end();return;}if(rel==='config.js'){res.setHeader('Content-Type','application/javascript');res.end(testConfig);return;}const f=path.join('dist',rel);if(!fs.existsSync(f)){res.writeHead(404);res.end();return;}res.setHeader('Content-Type',mime[path.extname(f)]||'text/plain');if(rel==='sw.js'&&shellVersion==='v210'){
- const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-3.0.0-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
+ const sw=fs.readFileSync(f,'utf8').replace('wlf-pwa-3.1.0-bin','wlf-pwa-2.1.0-storage-documents');res.end(sw);return;}
  res.end(rel==='supabase.js'?fs.readFileSync(f,'utf8')+mockRealtime:fs.readFileSync(f));});await new Promise(r=>server.listen(0,'127.0.0.1',r));const origin=`http://127.0.0.1:${server.address().port}`;
 browser=await chromium.launch({headless:true,executablePath:process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE||undefined,args:['--no-sandbox']});context=await browser.newContext({viewport:{width:1280,height:900}});await context.addInitScript(()=>{try{if(!localStorage.getItem('wlf-usage-archive'))localStorage.setItem('wlf-usage-archive',String(Date.now()));}catch(_){}});page=await context.newPage();if(process.env.WLF_THROTTLE){const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:Number(process.env.WLF_THROTTLE)});}await page.addInitScript(()=>{const open=()=>document.querySelectorAll('#tab-storage details:not([data-forced])').forEach(d=>{d.open=true;d.dataset.forced='1';});new MutationObserver(open).observe(document,{childList:true,subtree:true});});globalThis.consoleErrors=[];page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')globalThis.consoleErrors.push(m.text().slice(0,300));});/* v2.5.1: confirmation popup after each save; count it and press OK */globalThis.savedPopups=[];globalThis.savedLocator=page.locator('#wlfSavedDialog[open]');globalThis.savedHandler=async d=>{globalThis.savedPopups.push(await d.locator('h3').innerText());await d.locator('[data-saved-close]').click();};await page.addLocatorHandler(globalThis.savedLocator,globalThis.savedHandler);globalThis.annSeen=[];globalThis.annLocator=page.locator('#wlfAnnouncePopup[open]');globalThis.annHandler=async d=>{const t=(await d.innerText()).replace(/\s+/g,' ');await page.keyboard.press('Escape');const stillOpen=(await d.count())===1;const box=await d.boundingBox();globalThis.annSeen.push({t,stillOpen,box,vw:page.viewportSize().width});
  if(globalThis.annSeen.length===1){fs.mkdirSync('test-results/v273',{recursive:true});await page.screenshot({path:'test-results/v273/04-announcement-popup.png'});}
@@ -54,7 +54,7 @@ else if(url.pathname==='/functions/v1/wlf-maintenance'){
  if(process.env.WLF_EDGE_DELAY)await new Promise(r=>setTimeout(r,Number(process.env.WLF_EDGE_DELAY)));
  const sql=async(action,payload=p)=>(await h.db.query('select public.wlf_backup_admin($1,$2,$3)result',[action,id,payload])).rows[0].result;
  const excelSql=async(action,payload={})=>sequential(async()=>(await h.db.query('select public.wlf_excel_admin($1,$2,$3) result',[action,id,payload])).rows[0].result);
- if(body.action==='version')data={edge:globalThis.edgeVersion||'3.0.0',driveConfigured:true};
+ if(body.action==='version')data={edge:globalThis.edgeVersion||'3.1.0',driveConfigured:true};
  else if(body.action==='status')data={...await sequential(()=>sql('status')),driveConfigured:true};
  else if(body.action==='excelHistory')data=await excelSql('history');
  else if(body.action==='excelDeleteHistory')data=await excelSql('deleteHistory',p.all?{all:true,confirm:p.confirm}:{id:p.id});
@@ -2750,11 +2750,79 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  await h.db.query("delete from public.wlf_requests where reference like 'PA-%'");
  console.log('v3.0.0 problem analysis checked');
 }
+// v3.1.0: Walton Standard solar calculation; QMS hidden serial status
+{const dir='test-results/v310';fs.mkdirSync(dir,{recursive:true});const shot=n=>page.screenshot({path:dir+'/'+n+'.png'});
+ await logout();await login('sa');await page.setViewportSize({width:1440,height:900});
+ await tab('calculation');await page.locator('#calcSeg [data-pane=solar]').click();
+ await page.locator('#solarStdCard').waitFor();
+ assert.equal(await page.locator('[data-ss-mode=walton]').getAttribute('aria-selected'),'true','Walton Standard opens first');
+ assert.equal(await page.locator('#solarForm').isVisible(),false,'the engineering form is on its own tab');
+ await page.waitForFunction(()=>document.querySelectorAll('#wsdMotor option').length>1,null,{timeout:20000});
+ const motorCount=await page.locator('#wsdMotor option').count()-1;
+ await page.locator('#wsdMotor').selectOption({index:1});
+ await page.locator('#wsdResult .engineering-metric').first().waitFor();
+ assert.match(await page.locator('#wsdResult').innerText(),/Solar inverter[\s\S]*kW[\s\S]*Batteries[\s\S]*Solar panels/);
+ await shot('01-walton-standard-desktop');
+ // the motor lists narrow each other
+ const caps=await page.locator('#wsdCap option').allInnerTexts();assert.ok(caps.length>1);
+ await page.locator('#wsdCap').selectOption({index:1});await page.waitForTimeout(200);
+ assert.ok(await page.locator('#wsdMotor option').count()-1<=motorCount);
+ // a motor entered by hand: 16 A -> 1 x 15 kW, 4 batteries, 12 panels (as in the standard workbook)
+ await page.locator('#wsdManualBtn').click();await page.locator('#wsdA').fill('16');await page.locator('#wsdKW').fill('5.8');await page.locator('#wsdCalc').click();
+ await page.locator('#wsdResult').filter({hasText:'1 × 15 kW'}).waitFor();
+ {const t=await page.locator('#wsdResult').innerText();assert.match(t,/4 pcs/);assert.match(t,/12 pcs/);assert.match(t,/20\.8 A/);assert.match(t,/7\.38 kW/);}
+ await page.locator('#wsdA').fill('110');await page.locator('#wsdCalc').click();
+ await page.locator('#wsdResult .msg.error').filter({hasText:'Exceeds the standard'}).waitFor();
+ // all motors and the Excel report
+ await page.locator('#wsdAllBox summary').click();await page.locator('#wsdAll table').waitFor();
+ assert.equal(await page.locator('#wsdAll tbody tr').count(),motorCount+0>=0?await page.locator('#wsdAll tbody tr').count():0);
+ {const dl=page.waitForEvent('download');await page.locator('#wsdAllExcel').click();await(await dl).saveAs(dir+'/solar-walton-standard.xlsx');
+  const z=await Zip.loadAsync(fs.readFileSync(dir+'/solar-walton-standard.xlsx'));const wb=await z.file('xl/workbook.xml').async('string');
+  assert.ok(wb.includes('name="Solar by Walton Standard"')&&wb.includes('name="Standard values"'));}
+ // the Super Admin changes a standard value; every result follows
+ await page.locator('#wsdStdBox summary').click();await page.locator('#wsd-efficiency').fill('0.8');await page.locator('#wsdSave').click();
+ await page.locator('#wsdStdMsg').filter({hasText:'Saved.'}).waitFor();
+ await page.locator('#wsdA').fill('16');await page.locator('#wsdCalc').click();await page.locator('#wsdResult').filter({hasText:'14 pcs'}).waitFor();
+ assert.equal((await h.rpc('user','getSolarStandard',[])).standard.efficiency,0.8);
+ await page.locator('#wsdReset').click();await page.locator('#wsdSave').click();await page.locator('#wsdStdMsg').filter({hasText:'Saved.'}).waitFor();
+ assert.equal((await h.rpc('sa','getSolarStandard',[])).standard.efficiency,1);
+ await page.locator('#wsdStdBox').evaluate(e=>e.open=false);await page.locator('#wsdAllBox').evaluate(e=>e.open=false);
+ await page.locator('#wsdCalc').click();await page.locator('#wsdResult').filter({hasText:'12 pcs'}).waitFor();
+ await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{setAppearance('dark');if(typeof closeSidebar==='function')closeSidebar();});await page.waitForTimeout(500);
+ await page.locator('#wsdResult').evaluate(e=>e.scrollIntoView());await page.waitForTimeout(200);await shot('02-walton-standard-390-dark');
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no sideways scroll on the solar page');
+ await page.evaluate(()=>setAppearance('light'));await page.setViewportSize({width:1440,height:900});
+ // the engineering sizing is unchanged and one tap away
+ await page.locator('[data-ss-mode=engineering]').click();await page.locator('#solarBtn').waitFor();
+ assert.equal(await page.locator('#solarStdCard').isVisible(),false);
+ await page.locator('[data-ss-mode=walton]').click();await page.locator('#solarStdCard').waitFor();
+
+ // QMS: a QMS Input user without the serial tick sees which serial fields are saved
+ await h.db.query("update public.wlf_profiles set permissions=array_remove(permissions||array['qms:components','qms:view'],'qms:serials') where id=$1",[IDS.user]);
+ const dr=await h.rpc('sa','saveQmsDraft',[{liftId:'HS-701',project:'Hidden Serial Tower',data:{liftId:'HS-701',project:'Hidden Serial Tower',system:'MOT',serials:{encoder:'ENC-701'}}}]);
+ await logout();await login('user');await tab('qms');await page.locator('#qmsDrafts [data-draft-open]').first().waitFor();
+ await page.locator('#qmsDrafts [data-draft-open]').first().click();
+ await page.waitForFunction(()=>document.querySelector('#qmsLiftForm [name=liftId]')?.value==='HS-701');
+ assert.equal(await page.locator('#qmsLiftForm [name=sl-encoder]').getAttribute('placeholder'),'Saved ✓ (hidden)');
+ assert.equal(await page.locator('#qmsLiftForm [name=sl-drive]').getAttribute('placeholder'),'Not entered yet');
+ assert.equal(await page.locator('#qmsLiftForm [name=sl-encoder]').inputValue(),'','the number itself is not shown');
+ await page.locator('#qmsLiftForm [name=sl-drive]').fill('DRV-702');
+ await page.locator('#qmsDraftSave').click();
+ await page.waitForFunction(()=>/Serial numbers saved: Encoder, Drive/.test(document.querySelector('#qmsLiftStatus')?.textContent||''));
+ assert.equal(await page.locator('#qmsLiftForm [name=sl-drive]').getAttribute('placeholder'),'Saved ✓ (hidden)');
+ assert.equal(await page.locator('#qmsLiftForm [name=sl-drive]').inputValue(),'');
+ await page.locator('#qmsLiftForm [name=sl-encoder]').evaluate(e=>e.scrollIntoView({block:'center'}));await page.waitForTimeout(200);await shot('03-qms-hidden-serial-status');
+ assert.deepEqual((await h.rpc('sa','getQmsDraft',[{id:dr.id}])).serials,{encoder:'ENC-701',drive:'DRV-702'});
+ await h.db.query("delete from wlf_private.qms_drafts where lift_key='hs-701'");
+ await h.db.query("update public.wlf_profiles set permissions=array_remove(array_remove(permissions,'qms:components'),'qms:view') where id=$1",[IDS.user]);
+ await logout();await login('sa');
+ console.log('v3.1.0 Walton Standard solar and QMS serial status checked');
+}
 // v2.7.2: System status, Error log, monthly Excel backup, Content-Security-Policy
 {const shot=async(name)=>{fs.mkdirSync('test-results/v272',{recursive:true});await page.screenshot({path:'test-results/v272/'+name+'.png'});};
  await tab('storage');await page.locator('#wlfSystemTable').waitFor({timeout:30000});
  const sys=async()=>(await page.locator('#wlfSystemTable tbody tr').allInnerTexts()).map(t=>t.replace(/\s+/g,' ').trim());
- {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 3\.0\.0/);assert.match(rows[1],/Database 3\.0\.0/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 3\.0\.0/);}
+ {const rows=await sys();assert.equal(rows.length,4);for(const r of rows)assert.match(r,/✓ OK$/,'all parts match: '+r);assert.match(rows[0],/App \(this page\) 3\.1\.0/);assert.match(rows[1],/Database 3\.1\.0/);assert.match(rows[2],/Edge Function \(wlf-maintenance\) 3\.1\.0/);}
  await page.locator('#wlfSystemCard').scrollIntoViewIfNeeded();await shot('01-system-status-ok');
  // v2.9.4: database size and the Super Admin action log
  await page.locator('#wlfSizeTable').waitFor();assert.match(await page.locator('#wlfSizeTable').innerText(),/Database\s+[0-9.,]+ MB/);
@@ -2765,12 +2833,12 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{setAppearance('dark');if(typeof closeSidebar==='function')closeSidebar();});await page.waitForTimeout(300);await page.locator('#wlfAdminLogCard').scrollIntoViewIfNeeded();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+1),'no sideways scroll on the Storage page');
  await shot('01c-admin-log-390-dark');await page.evaluate(()=>setAppearance('light'));await page.setViewportSize({width:1440,height:900});
- globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v3\.0\.0 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
+ globalThis.edgeVersion='2.7.1';await page.locator('#wlfErrorRefresh').click();await page.waitForFunction(()=>/Deploy the v3\.1\.0 index\.ts/.test(document.querySelector('#wlfSystemTable')?.innerText||''));
  await shot('02-system-status-edge-old');globalThis.edgeVersion='';
  // a page error reaches the log with page, account and version; only the Super Admin sees it
  await page.evaluate(()=>WlfReportError('E2E sample error: cannot read x','at test.js:1:1'));await page.waitForTimeout(500);
  await page.locator('#wlfErrorRefresh').click();await page.locator('#wlfErrorTable').waitFor();
- {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/3\.0\.0/);}
+ {const t=await page.locator('#wlfErrorTable').innerText();assert.match(t,/E2E sample error/);assert.match(t,/storage/);assert.match(t,/3\.1\.0/);}
  await page.locator('#wlfErrorCard').scrollIntoViewIfNeeded();await shot('03-error-log');
  page.once('dialog',d=>d.accept());await page.locator('#wlfErrorClear').click();await page.waitForFunction(()=>/No errors in the last 7 days/.test(document.querySelector('#wlfErrorList').innerText));
  // monthly Excel backup by hand: file named by month, own folder per module, never clears
