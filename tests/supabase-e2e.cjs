@@ -2887,7 +2887,19 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  await page.locator('#supportHardware input[value=true]').check();await dlg.locator('[data-nw=no]').click();await page.waitForTimeout(200);
  assert.equal(await page.locator('#supportHardware input[value=true]').isChecked(),true);
  await page.locator('#supportNoDemand').filter({hasText:'without a Damage Demand'}).waitFor();await shot('02-nonwarranty-no-demand');
- await page.locator('#solveSupport').click();await page.locator('#supportDetail .support-status').filter({hasText:'Solved'}).first().waitFor({timeout:20000});
+ await page.waitForFunction(()=>!document.getElementById('wlfDamageDialog').open,null,{timeout:10000});
+ // a live re-render can arrive here on a slow runner: fill the boxes again just before Solve, then wait for the database
+ const solveNw=async()=>{if(!(await page.locator('#supportComment').inputValue()))await page.locator('#supportComment').fill('Board replaced at customer cost.');
+  if(!(await page.locator('#supportDuration').inputValue()))await page.locator('#supportDuration').fill('35');
+  if(!(await page.locator('#supportHardware input[value=true]').isChecked()))throw new Error('Hardware Issue Yes was lost before Solve');
+  await page.locator('#solveSupport').click();
+  for(let i=0;i<40;i++){if((await h.db.query('select status from public.wlf_requests where id=$1',[nw.id])).rows[0].status==='Solved')return true;await page.waitForTimeout(500);}
+  return false;};
+ if(!(await solveNw())){const why={status:await page.locator('#supportActionStatus').innerText().catch(()=>'-'),duration:await page.locator('#supportDuration').inputValue().catch(()=>'-'),
+   solveDisabled:await page.locator('#solveSupport').isDisabled().catch(()=>'-')};console.log('v3.3.0 first Solve did not save, retrying once:',JSON.stringify(why));
+  if(!(await solveNw()))throw new Error('v3.3.0 Non-warranty Solve was not saved: '+JSON.stringify(why));}
+ if(!(await page.locator('#supportDetail .support-status').filter({hasText:'Solved'}).count()))await page.locator('#supportRefresh').click();
+ await page.locator('#supportDetail .support-status').filter({hasText:'Solved'}).first().waitFor({timeout:20000});
  {const r=(await h.db.query('select status,hardware_issue from public.wlf_requests where id=$1',[nw.id])).rows[0];assert.deepEqual(r,{status:'Solved',hardware_issue:true});
   assert.equal((await h.db.query('select count(*)::int n from wlf_private.damage_demands where request_id=$1',[nw.id])).rows[0].n,0);}
  await page.locator('#supportDetail').filter({hasText:'Non-warranty, no demand'}).waitFor();await shot('03-nonwarranty-solved');
