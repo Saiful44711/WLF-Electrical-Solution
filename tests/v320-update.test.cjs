@@ -104,5 +104,5 @@ test('v3.2.0 front end', () => {
   const ui = readFileSync('web/troubleshooting.js', 'utf8');
   assert.match(ui, /NICE900 Door Inverter/);
   assert.match(ui, /NBSL G220 Door Inverter/);
-  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.2\.0'/);
+  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.[23]\.0'/);
 });

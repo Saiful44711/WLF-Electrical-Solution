@@ -473,7 +473,7 @@ const WlfHardware = (() => {
   function draftFromRecord(rec) {
     const d = {...newDraft(), id: rec.id, revision: rec.revision, liftId: rec.liftId, project: rec.project, address: rec.address || '', deliveryDate: rec.deliveryDate || '',
       motorType: rec.motorType || '', liftType: rec.liftType || '', system: rec.system, controllerModel: rec.controllerModel,
-      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, serialsSet: rec.serialsSet || [], selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}, panelBy: rec.panelBy || '', isTest: !!rec.isTest, brakeVoltage: rec.brakeVoltage || '', tune1: rec.tune1 || '', tune2: rec.tune2 || '', customTick: !!rec.selection?.custom};
+      serials: rec.serials || {}, serialsHidden: !!rec.serialsHidden, serialsSet: rec.serialsSet || [], selection: rec.selection || null, parts: rec.parts || [], pick: rec.extra?.avrNa ? {avrModel: 'N/A'} : {}, specialNote: rec.specialNote || '', extra: {...(rec.extra?.fields || {})}, panelBy: rec.panelBy || '', isTest: !!rec.isTest, brakeVoltage: rec.brakeVoltage || '', tune1: rec.tune1 || '', tune2: rec.tune2 || '', customTick: !!rec.selection?.custom, rear: {...(rec.rear || rec.extra?.rear || {})}};
     if (rec.extra?.paidNa) d.pickPaid = ['N/A'];
     return d;
   }
@@ -602,6 +602,9 @@ const WlfHardware = (() => {
     const pickOf = (section, nth) => (d.parts.filter(x => x.section === section)[nth || 0] || {}).catalogueId || '';
     const field = (name, text, rows, section, nth) => { const need = rows.length > 0 || !!(d.pick[name] ?? pickOf(section, nth)); return `<label>${text}${need ? ' *' : ''}${selectHtml(name, rows, d.pick[name] ?? pickOf(section, nth), need)}</label>`; };
     const copRows = p.cop;
+    /* v3.3.0: optional rear-side acknowledgement for LOP, COP and Transom (same model as the front) */
+    const rear = d.rear || {};
+    const rearWrap = (html, key, text) => `<div class="hw-rear-wrap">${html}<label class="hw-rear"><input type="checkbox" name="rear-${key}" ${rear[key] ? 'checked' : ''}> ${text} on rear side too <small>(optional)</small></label></div>`;
     const copDisplays = copRows.filter(r => r.grp === 'COP Display'), copButtons = copRows.filter(r => r.grp === 'COP Button');
     const otherChecked = new Set(d.pickOther ?? d.parts.filter(x => x.section === 'other').map(x => x.catalogueId));
     const di = !record && d.draftInfo;
@@ -631,8 +634,9 @@ const WlfHardware = (() => {
           ? `<label class="hw-battery">${t} <small>(up to 5 batteries, separate them with commas)</small><textarea name="sl-${k}" rows="3" maxlength="200" placeholder="${d.serialsHidden ? hiddenHint(d, k) : 'Battery serial numbers'}">${h(d.serials[k])}</textarea></label>`
           : `<label>${t}${serialRequired(k) && !d.serialsHidden ? ' *' : ''}<input name="sl-${k}" ${serialRequired(k) && !d.serialsHidden ? 'required' : ''} maxlength="80" value="${h(d.serials[k])}" ${d.serialsHidden ? 'placeholder="' + hiddenHint(d, k) + '"' : ''}></label>`).join('')}</div><p class="note overview-status" id="hwSerialWarn" role="status"></p>`)}
       ${sec('4 · LOP · COP · Transom · Travelling cable', `<div class="hw-grid">
-        ${field('lop', 'LOP model', p.lop, 'lop')}${field('cop0', 'COP display', copDisplays, 'cop', 0)}${field('cop1', 'COP button', copButtons, 'cop', 1)}
-        ${field('faceplate', 'COP faceplate', p.faceplate, 'faceplate')}${field('transom', 'Transom display', p.transom, 'transom')}${field('cable', 'Travelling cable', p.cable, 'cable')}</div>`)}
+        ${rearWrap(field('lop', 'LOP model', p.lop, 'lop'), 'lop', 'LOP')}${rearWrap(field('cop0', 'COP display', copDisplays, 'cop', 0), 'cop', 'COP')}${field('cop1', 'COP button', copButtons, 'cop', 1)}
+        ${field('faceplate', 'COP faceplate', p.faceplate, 'faceplate')}${rearWrap(field('transom', 'Transom display', p.transom, 'transom'), 'transom', 'Transom')}${field('cable', 'Travelling cable', p.cable, 'cable')}</div>
+        <p class="note">Rear side: tick only when this project also has one on the rear side. The model is the same as the front; it is recorded as an acknowledgement.</p>`)}
       ${sec('5 · Other components', `
         ${p.other.length ? '<div class="hw-toolbar hw-selectall"><button class="btn ghost" type="button" data-other-all>Select all</button><button class="btn ghost" type="button" data-other-none>Clear all</button></div>' : ''}
         <div class="hw-checks">${p.other.map(r => `<label class="hw-check"><input type="checkbox" name="other" value="${h(r.id)}" ${otherChecked.has(r.id) ? 'checked' : ''}> ${h(optionLabel(r))}${r.supplier ? ' <small>' + h(r.supplier) + '</small>' : ''}</label>`).join('') || '<p class="note">No other components for this control system.</p>'}</div>`)}
@@ -746,6 +750,7 @@ const WlfHardware = (() => {
     }
     f.querySelectorAll('select[name^="control:"]').forEach(s => { draft.pick[s.name] = s.value; });
     for (const k of ['lop', 'cop0', 'cop1', 'faceplate', 'transom', 'cable']) if (f.elements[k]) draft.pick[k] = f.elements[k].value;
+    if (f.elements['rear-lop']) draft.rear = {lop: f.elements['rear-lop'].checked, cop: f.elements['rear-cop'].checked, transom: f.elements['rear-transom'].checked};
     draft.pick.avrModel = f.elements.avrModel ? f.elements.avrModel.value : draft.pick.avrModel;
     draft.pickOther = [...f.querySelectorAll('input[name=other]:checked')].map(x => x.value);
     if (f.elements.specialNote) draft.specialNote = f.elements.specialNote.value.trim();
@@ -850,7 +855,7 @@ const WlfHardware = (() => {
         const saved = await rpc('saveQmsLift', [T(), {id: draft.id, revision: draft.revision, draftId: record ? undefined : draft.draftId, allowDuplicateSerial: !!draft.allowDup, liftId: draft.liftId, project: draft.project, address: draft.address,
           deliveryDate: draft.deliveryDate, motorType: draft.motorType, liftType: draft.liftType, system: draft.system, controllerModel: draft.controllerModel,
           serials: draft.serials, selection: draft.selection, specialNote: draft.specialNote, items,
-          extra: {fields: customValues(f), panelBy: draft.panelBy, isTest: !!draft.isTest, brakeVoltage: draft.brakeVoltage, tune1: draft.tune1, tune2: draft.tune2, avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A')}}]);
+          extra: {fields: customValues(f), panelBy: draft.panelBy, isTest: !!draft.isTest, brakeVoltage: draft.brakeVoltage, tune1: draft.tune1, tune2: draft.tune2, avrNa: draft.pick.avrModel === 'N/A', paidNa: (draft.pickPaid ?? savedPaidGroups(draft.parts)).includes('N/A'), rear: draft.rear || {}}}]);
         savedPopup(record ? 'Lift record updated' : 'Lift record saved', saved);
         if (record) { showLift(saved, 'Changes saved.'); return; }
         openInput('Lift ' + saved.liftId + ' saved' + (draft.draftId ? ' and its draft removed' : '') + '.' + (el('qmsTabData') ? ' Find it under QMS Data.' : ''));
@@ -1230,7 +1235,7 @@ const WlfHardware = (() => {
         ? '<p class="note">Serial numbers are not shown to your account. The Super Admin gives access in User Management (QMS / See and download the Serial numbers table).</p>' + (rec.serialsSet ? tbl(['Part', 'Serial number'], serialsOf(rec.system).map(([k, t]) => [h(t.replace(/ SL$/, '')), rec.serialsSet.includes(k) ? 'Saved ✓ (hidden)' : '—']), '') : '')
         : tbl(['Part', 'Serial number'], serialsOf(rec.system).map(([k, t]) => [h(t.replace(/ SL$/, '')), k === 'battery' ? '<span class="hw-battery-out">' + (h(rec.serials?.[k]) || '—') + '</span>' : h(rec.serials?.[k]) || '—']), 'No serial numbers were recorded.')}</section>
       <section class="card hw-out"><div class="overview-eyebrow">5 · COP · LOP · TRANSOM · TRAVELLING CABLE</div>${
-        tbl(['Part', 'Model', 'Item code', 'Item name', 'Brand', 'Price (৳)'], parts(['lop', 'cop', 'faceplate', 'transom', 'cable']).map(p => [h(SECTION_NAMES[p.section] + (p.grp && p.section === 'cop' ? ' · ' + p.grp.replace('COP ', '') : '')), h(p.hardware), codeCell(p), h(p.name), h(p.brand), h(money(p.value))]))}</section>
+        tbl(['Part', 'Model', 'Item code', 'Item name', 'Brand', 'Price (৳)'], parts(['lop', 'cop', 'faceplate', 'transom', 'cable']).map(p => [h(SECTION_NAMES[p.section] + (p.grp && p.section === 'cop' ? ' · ' + p.grp.replace('COP ', '') : '')) + (rearOf(rec, p) ? ' <span class="hw-rear-badge">Rear side also</span>' : ''), h(p.hardware), codeCell(p), h(p.name), h(p.brand), h(money(p.value))]))}${rearLine(rec)}</section>
       <section class="card hw-out" id="hwOutAvr"><div class="overview-eyebrow">6 · AVR${parts(['avr'])[0] ? ' — ' + h(parts(['avr'])[0].model) : rec.extra?.avrNa ? ' — N/A' : ''}</div>${
         tbl(['Category', 'Hardware', 'Spec', 'Item code', 'Brand', 'Supplier', 'Price (৳)'], parts(['avr']).map(p => [h(p.grp), h([p.hardware, p.name].filter(Boolean).join(' · ') || p.model), h(p.spec), codeCell(p), h(p.brand), h(p.supplier), h(money(p.value))]), 'No AVR was selected.')}</section>
       <section class="card hw-out"><div class="overview-eyebrow">7 · OTHER COMPONENTS</div>${
@@ -1244,6 +1249,12 @@ const WlfHardware = (() => {
         (rec.extra?.rows || []).length ? `<section class="card hw-out"><div class="overview-eyebrow">10 · ADDITIONAL INFORMATION</div>${tbl(['Field', 'Value'], rec.extra.rows.map(x => [h(x.label), h(x.value) || '—']))}</section>` : ''}`;
   }
 
+  /* v3.3.0: rear-side acknowledgement on the lift record and its PDF (not in the QR code) */
+  const rearOf = (rec, p) => { const r = rec.rear || rec.extra?.rear || {}; return p.section === 'lop' ? !!r.lop : p.section === 'transom' ? !!r.transom : p.section === 'cop' && /display/i.test(p.grp || '') ? !!r.cop : false; };
+  function rearLine(rec) {
+    const r = rec.rear || rec.extra?.rear || {}, list = [r.cop && 'COP', r.lop && 'LOP', r.transom && 'Transom display'].filter(Boolean);
+    return list.length ? `<p class="hw-rear-ack">Rear side: this project also has ${h(list.join(', '))} on the rear side (same model as the front).</p>` : '';
+  }
   /* ---- QR label (v2.6.8; v2.6.9: no link). The code holds plain text that any scanner can read without sign-in. Serial numbers are never put in it. */
   const dash = v => (v === undefined || v === null || String(v).trim() === '' ? '—' : String(v).trim());
   function qrFacts(rec) {
@@ -1272,7 +1283,7 @@ const WlfHardware = (() => {
       <div class="hw-qr"><div class="hw-qr-img" id="hwQrImg">${svg}<div class="hw-qr-brand"><img src="company-logo.png" alt="" width="28"><b>Walton Lift</b></div></div>
         <div><table class="tbl hw-table"><tbody>${qrFacts(rec).map(([k, v]) => `<tr><td class="hw-k">${h(k)}</td><td>${h(dash(v))}</td></tr>`).join('')}</tbody></table>
           <p class="note">Scan with any phone camera, Google Lens or a QR scanner app to read these details (plain text, no sign-in needed). Component serial numbers (Motor SL, Drive SL and others) are not in the QR code.</p>
-          <div class="hw-toolbar"><button class="btn" type="button" id="qrSave">Save QR (PNG)</button><button class="btn ghost" type="button" id="qrPrint">Print label</button></div>
+          <div class="hw-toolbar"><button class="btn" type="button" id="qrSave">Save QR (PNG)</button><label class="hw-qr-size">Label size<select id="qrSize"><option value="60">60 mm</option><option value="45">45 mm</option><option value="35">35 mm (scan close)</option></select></label><button class="btn ghost" type="button" id="qrPrint">Print label</button></div>
           <p class="note overview-status" id="qrStatus" role="status"></p></div></div></section>`;
   }
   const loadLogo = () => new Promise(resolve => { const img = new Image(); img.onload = () => resolve(img); img.onerror = () => resolve(null); img.src = 'company-logo.png'; });
@@ -1288,10 +1299,17 @@ const WlfHardware = (() => {
         status.textContent = 'QR saved as ' + file + '.';
       } catch (err) { status.textContent = cleanError(err); }
     };
+    /* v3.3.0: printed QR size; 45 mm by default (scans from 15 to 20 cm), remembered on this device */
+    const size = el('qrSize');
+    let mm = 45;
+    try { mm = Number(localStorage.getItem('wlf-qr-mm')) || 45; } catch (e) {}
+    if (![60, 45, 35].includes(mm)) mm = 45;
+    size.value = String(mm);
+    size.onchange = () => { mm = Number(size.value); try { localStorage.setItem('wlf-qr-mm', String(mm)); } catch (e) {} };
     el('qrPrint').onclick = () => {
       const win = window.open('', '_blank');
       if (!win) { status.textContent = 'Allow pop-ups to print the label, or use Save QR (PNG) and print the picture.'; return; }
-      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>QR ' + h(rec.liftId) + '</title><style>@page{size:auto;margin:0}body{font:14px system-ui,Arial;text-align:center;margin:0;padding:8mm}.l{display:inline-block;padding:6mm;border:1px solid #000;margin:4mm}.l svg{width:60mm;height:60mm;display:block}.b{display:flex;align-items:center;justify-content:center;gap:2mm;margin-top:2mm}.b img{height:7mm}.b b{font-size:12px}</style></head><body><div class="l">'
+      win.document.write('<!doctype html><html><head><meta charset="utf-8"><title>QR ' + h(rec.liftId) + '</title><style>@page{size:auto;margin:0}body{font:14px system-ui,Arial;text-align:center;margin:0;padding:8mm}.l{display:inline-block;padding:' + (mm < 45 ? 3 : mm < 60 ? 4 : 6) + 'mm;border:1px solid #000;margin:4mm}.l svg{width:' + mm + 'mm;height:' + mm + 'mm;display:block}.b{display:flex;align-items:center;justify-content:center;gap:2mm;margin-top:2mm}.b img{height:' + (mm < 45 ? 5 : 7) + 'mm}.b b{font-size:' + (mm < 45 ? 10 : 12) + 'px}</style></head><body><div class="l">'
         + WlfQr.svg(qrText(rec)) + '<div class="b"><img src="' + h(new URL('company-logo.png', location.href).href) + '" alt=""><b>Walton Lift</b></div></div><script>onload=function(){setTimeout(function(){print()},400)}<\/script></body></html>');
       win.document.close();
     };

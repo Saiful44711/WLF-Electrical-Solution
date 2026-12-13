@@ -101,3 +101,8 @@ html[data-theme=dark] .damage-flow.flow-wasted{background:#881337;color:#fecdd3}
 .damage-items .damage-item-actions .btn{white-space:normal;max-width:100%}
 @media(max-width:650px){.tbl.damage-items td,.tbl.damage-items th{padding:8px 6px}}
 .damage-quality td.nowrap{white-space:nowrap}
+/* v3.3.0: Non-warranty demand question */
+.damage-nw-list { margin: 8px 0 14px; padding-left: 20px; }
+.damage-nw-list li { margin: 4px 0; }
+.damage-nodemand { margin: 6px 0 0; color: #92400e; font-weight: 600; }
+html[data-theme=dark] .damage-nodemand { color: #fcd34d; }

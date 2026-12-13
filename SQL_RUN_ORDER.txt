@@ -112,3 +112,6 @@ v3.1.1: run supabase/UPDATE_V311.sql after UPDATE_V310.sql (battery for a backup
 
 v3.2.0: run supabase/UPDATE_V320.sql after UPDATE_V311.sql (Troubleshooting sections NICE900 Door Inverter and
    NBSL G220 Door Inverter, English + Bangla; auto check for the two door drive categories). Then redeploy wlf-maintenance (3.2.0).
+
+v3.3.0: run supabase/UPDATE_V330.sql after UPDATE_V320.sql (Non-warranty: Hardware Issue Yes without a Damage Demand;
+   QMS rear-side ticks for LOP, COP display and Transom display). Then redeploy wlf-maintenance (3.3.0).

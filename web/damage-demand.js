@@ -76,7 +76,7 @@ const WlfDamage = (() => {
     const demand = ticket.damageDemand;
     const details = readOnly ? [
       ticket.durationMinutes != null ? `Duration (Min) ${h(ticket.durationMinutes)}` : '',
-      ticket.hardwareIssue != null && ticket.category !== 'sales' ? `Hardware Issue ${ticket.hardwareIssue ? 'Yes' : 'No'}` : ''
+      ticket.hardwareIssue != null && ticket.category !== 'sales' ? `Hardware Issue ${ticket.hardwareIssue ? 'Yes' : 'No'}${ticket.hardwareIssue && !demand && warrantyOf(ticket) === 'Non-warranty' ? ' · Non-warranty, no demand' : ''}` : ''
     ].filter(Boolean) : [];
     if (!demand && !details.length) return '';
     return `<div class="damage-ticket-summary">${details.map(detail => `<span>${detail}</span>`).join('')}
@@ -100,8 +100,18 @@ const WlfDamage = (() => {
         <label><input type="radio" name="support-hardware" value="false" ${issue === false ? 'checked' : ''}> No</label>
         <label><input type="radio" name="support-hardware" value="true" ${issue === true ? 'checked' : ''}> Yes</label>
       </fieldset>
+      ${issue === true && !ticket.damageDemand && teams.includes(ticket.category) && warrantyOf(ticket) === 'Non-warranty' ? '<p class="note damage-nodemand" id="supportNoDemand">Non-warranty: Hardware Issue is Yes without a Damage Demand.</p>' : ''}
       ${!teams.includes(ticket.category) ? '<p class="note">Hardware issues are recorded with the support response for this team.</p>' : ''}
     </div>`;
+  }
+
+  function noDemandNote(show) {
+    const box = el('supportHardware');
+    if (!box) return;
+    let n = el('supportNoDemand');
+    if (!show) { if (n) n.remove(); return; }
+    if (!n) { n = document.createElement('p'); n.id = 'supportNoDemand'; n.className = 'note damage-nodemand'; box.after(n); }
+    n.textContent = 'Non-warranty: Hardware Issue is Yes without a Damage Demand.';
   }
 
   function readReview() {
@@ -120,6 +130,43 @@ const WlfDamage = (() => {
     return node;
   }
 
+  /* v3.3.0: Warranty / Non-warranty read from the request form (same rule as the server's damage_warranty) */
+  function warrantyOf(ticket) {
+    const v = ticket && ticket.values;
+    if (!v || typeof v !== 'object') return '';
+    const keys = Object.keys(v).sort((a, b) => (a === 'warranty_status' ? 0 : a === 'project_status' ? 1 : 2) - (b === 'warranty_status' ? 0 : b === 'project_status' ? 1 : 2) || (a < b ? -1 : a > b ? 1 : 0));
+    for (const k of keys) {
+      const x = v[k], t = (Array.isArray(x) ? x.join(' ') : typeof x === 'string' ? x : '').trim().toLowerCase();
+      if (!t) continue;
+      if (k === 'warranty_status' || k === 'project_status') {
+        if (/non[ _-]?warrant|out of warrant|expired/.test(t)) return 'Non-warranty';
+        if (/warrant/.test(t)) return 'Warranty';
+      } else {
+        if (['non-warranty', 'non warranty', 'nonwarranty', 'out of warranty'].includes(t)) return 'Non-warranty';
+        if (['warranty', 'in warranty', 'under warranty'].includes(t)) return 'Warranty';
+      }
+    }
+    return '';
+  }
+
+  /* v3.3.0: Non-warranty + Hardware Issue Yes asks first; resolves 'yes', 'no' or 'cancel' */
+  function askNonWarranty() {
+    return new Promise(resolve => {
+      let done = false;
+      const node = dialog('Raise a Damage Demand?', `
+        <p>This request is <b>Non-warranty</b>. Do you want to raise a Damage Demand for it?</p>
+        <ul class="note damage-nw-list"><li><b>Yes</b> — the Damage Demand form opens and must be submitted.</li>
+        <li><b>No</b> — Hardware Issue stays <b>Yes</b> and no demand is raised.</li></ul>
+        <div class="engineering-actions"><button type="button" class="btn" data-nw="yes">Yes, raise demand</button>
+        <button type="button" class="btn ghost" data-nw="no">No demand</button>
+        <button type="button" class="btn ghost" data-damage-close data-nw="cancel">Cancel</button></div>`);
+      const finish = answer => { if (done) return; done = true; node.removeEventListener('close', onClose); resolve(answer); };
+      const onClose = () => finish('cancel');
+      node.addEventListener('close', onClose);
+      node.querySelectorAll('[data-nw]').forEach(b => { b.onclick = () => { const a = b.dataset.nw; finish(a); if (a !== 'yes') node.close(); }; });
+    });
+  }
+
   function bindSupport(ticket, isCurrent, onSaved) {
     const hardware = el('supportHardware');
     if (!hardware || hardware.disabled || !teams.includes(ticket.category)) return;
@@ -127,7 +174,16 @@ const WlfDamage = (() => {
     hardware.onchange = async event => {
       if (event.target.value === 'false') {
         previous = false;
+        noDemandNote(false);
         return;
+      }
+      if (warrantyOf(ticket) === 'Non-warranty') {
+        const answer = await askNonWarranty();
+        if (answer === 'no') { previous = true; noDemandNote(true); return; }
+        if (answer !== 'yes') {
+          for (const choice of hardware.querySelectorAll('input')) choice.checked = previous != null && choice.value === String(previous);
+          return;
+        }
       }
       let picker;
       try {
@@ -790,5 +846,5 @@ const WlfDamage = (() => {
   window.addEventListener('wlf-logout', reset);
   window.addEventListener('wlf-ready', reset);
   const showDetail = d => renderDetail(d);
-  return {open, showDetail, openDetail: (id, onError) => openDetail(id, true, onError), supportSummary, supportInputs, readReview, bindSupport, stageText, stageBadge, itemSteps};
+  return {open, showDetail, openDetail: (id, onError) => openDetail(id, true, onError), supportSummary, supportInputs, readReview, bindSupport, stageText, stageBadge, itemSteps, warrantyOf};
 })();

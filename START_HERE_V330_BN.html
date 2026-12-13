@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v3.3.0 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3.3.0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body><main>
+<header><p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 3.0.0 → 3.3.0 · ১৩ ডিসেম্বর ২০২৬</p>
+<h1>নন-ওয়ারেন্টি ড্যামেজ ডিমান্ড প্রশ্ন, QMS রিয়ার সাইড, ছোট QR লেবেল</h1>
+<p>এই প্যাকেজে 3.1.0, 3.1.1, 3.2.0 আর নতুন 3.3.0 সবই আছে। 3.2.0 প্যাকেজ আগে চালিয়ে থাকলে শুধু <code>UPDATE_V330.sql</code> চালাবেন। না চালিয়ে থাকলে চারটা SQL ক্রমানুসারে চালাবেন। Edge Function একবার Deploy করবেন, GitHub-এ একবার আপলোড করবেন।</p></header>
+<nav class="small"><a href="#first">জরুরি কথা</a><a href="#what">কী আছে</a><a href="#steps">ধাপে ধাপে</a><a href="#check">যাচাই</a><a href="#verified">যা যাচাই হয়েছে / হয়নি</a></nav>
+<section id="first"><h2>আগে জরুরি কথা</h2>
+<div class="attention"><b>SQL-এর ক্রম:</b> ১) <code>UPDATE_V310.sql</code> → ২) <code>UPDATE_V311.sql</code> → ৩) <code>UPDATE_V320.sql</code> → ৪) <code>UPDATE_V330.sql</code>।<br>
+3.2.0 আগেই চালিয়ে থাকলে (System status-এ ডেটাবেস 3.2.0 দেখায়) শুধু ৪ নম্বরটা চালান। কোনটা চালিয়েছেন মনে না থাকলে চারটাই ক্রমানুসারে চালান। আবার চালানো নিরাপদ।</div>
+<div class="note">আগেরটা না চালালে <code>UPDATE_V330.sql</code> নিজেই থেমে বার্তা দেখাবে, কিছু নষ্ট হবে না।</div></section>
+<section id="what"><h2>কী আছে (3.3.0)</h2>
+<h3>১. Technical Support: নন-ওয়ারেন্টিতে Hardware Issue = Yes</h3>
+<ul><li>After Sales, Factory Maintenance ইত্যাদি রিকুয়েস্টে Warranty / Non-warranty বাছাই করা থাকে। <b>Non-warranty</b> রিকুয়েস্টে R&I Hardware Issue-তে <b>Yes</b> দিলে আগে একটা প্রশ্ন আসে: <b>"Raise a Damage Demand?"</b></li>
+<li><b>Yes, raise demand</b>: আগের মতো Damage Demand ফর্ম খোলে, সাবমিট করতে হয়।</li>
+<li><b>No demand</b>: ফর্ম খোলে না, কিছু সাবমিট করতে হয় না। Hardware Issue <b>Yes</b> থাকে, নিচে লেখা দেখায় "Non-warranty: Hardware Issue is Yes without a Damage Demand."। Solve করা যায়।</li>
+<li><b>Cancel</b>: Yes বাছাই বাতিল হয়।</li>
+<li>সমাধান হওয়া রিকুয়েস্টের সারাংশে দেখায় "Hardware Issue Yes · Non-warranty, no demand"।</li>
+<li><b>Warranty</b> রিকুয়েস্ট, আর যে ফর্মে Warranty প্রশ্ন নেই (যেমন Commissioning), সেগুলো আগের মতোই: Yes দিলে ডিমান্ড দিতেই হবে। সার্ভারেও এই নিয়ম চেক হয়।</li></ul>
+<h3>২. QMS Input: রিয়ার সাইডের টিক</h3>
+<ul><li>সেকশন ৪-এ তিনটা ঐচ্ছিক টিক: <b>LOP on rear side too</b>, <b>COP on rear side too</b> (COP display), <b>Transom on rear side too</b>। মডেল সামনের মতোই, এটা শুধু স্বীকৃতি।</li>
+<li>লিফট রেকর্ডের "5 · COP · LOP · TRANSOM" টেবিলে সংশ্লিষ্ট সারিতে <b>"Rear side also"</b> ব্যাজ, আর টেবিলের নিচে লাইন: "Rear side: this project also has COP, LOP on the rear side (same model as the front)."</li>
+<li>এটা <b>QMS PDF-এ আছে</b>, <b>QR কোডে নেই</b>। ড্রাফটেও সেভ থাকে।</li></ul>
+<h3>৩. QR লেবেলের মাপ</h3>
+<ul><li>QR প্যানেলে <b>Label size</b>: 60 mm, 45 mm, 35 mm। ডিফল্ট <b>45 mm</b>। যেটা বাছবেন, ওই ডিভাইসে মনে থাকে।</li>
+<li>35 mm-এ QR-এর প্রতিটা ঘর খুব ছোট (প্রায় ০.৪ mm)। ভালো প্রিন্টারে প্রিন্ট করে ফোন কাছে ধরে (১০–১৫ সেমি) স্ক্যান করতে হবে। প্রথমবার একটা প্রিন্ট করে স্ক্যান পরীক্ষা করে নিন।</li></ul>
+<h3>আগের প্যাকেজের অংশ (3.1.0–3.2.0, আগে না চালিয়ে থাকলে)</h3>
+<ul><li>Walton Standard সোলার হিসাব আর ব্যাকআপ-ব্যাটারি, QMS লুকানো সিরিয়ালের স্ট্যাটাস, NICE900 আর NBSL G220 ডোর ইনভার্টার Troubleshooting।</li></ul></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol><li>Supabase → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li>3.2.0 না চালিয়ে থাকলে আগে <code>UPDATE_V310.sql</code>, <code>UPDATE_V311.sql</code>, <code>UPDATE_V320.sql</code> একটা একটা করে আলাদা New query-তে পেস্ট করে <b>Run</b>।</li>
+<li>New query → <code>UPDATE_V330.sql</code> পেস্ট → <b>Run</b>। শেষ সারি: <code>v330_ready</code> = true, <code>qms_rear_ready</code> = true।</li></ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol><li>Supabase → <b>Edge Functions</b> → <b>wlf-maintenance</b> → <b>Code</b>।</li>
+<li>প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর পুরো কোড পেস্ট করে <b>Deploy</b>। Verify JWT Off রাখুন।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>রিপোজিটরি → <b>Add file</b> → <b>Upload files</b>।</li>
+<li><code>WLF-GitHub-v3.3.0-UPLOAD.zip</code> খুলে ভেতরের সব ফোল্ডার ও ফাইল ড্র্যাগ করে আপলোড করুন। এতে 3.0.0-এর পর থেকে বদলানো সব ফাইল আছে, তাই 3.2.0 আপলোড করে থাকলেও এটা দিলেই হবে।</li>
+<li><b>Commit changes</b>, তারপর Actions সবুজ হওয়ার অপেক্ষা করুন। লাল হলে FAILURE SUMMARY কপি করে পাঠান।</li></ol></section>
+<section id="check"><h2>যাচাই</h2>
+<ol><li>অ্যাপ রিফ্রেশ করুন। System status-এ তিনটাই <b>3.3.0</b>।</li>
+<li>একটা টেস্ট Factory Maintenance রিকুয়েস্ট দিন, Warranty / Non-warranty-তে <b>Non-warranty</b>। R&I হিসেবে Receive করে Hardware Issue-তে Yes দিন: প্রশ্ন আসবে। <b>No demand</b> দিয়ে Mark solved করুন।</li>
+<li>Warranty দিয়ে আরেকটা টেস্ট রিকুয়েস্টে Yes দিন: প্রশ্ন ছাড়াই আগের মতো ডিমান্ড ফর্ম খুলবে।</li>
+<li>QMS Input-এ একটা টেস্ট লিফটে COP আর LOP-এর রিয়ার টিক দিয়ে সেভ করুন। QMS Data-তে রেকর্ডে ব্যাজ আর নিচের লাইন, <b>Download PDF</b>-এও একই লাইন, QR-এর লেখায় নেই।</li>
+<li>QR প্যানেলে Label size 45 mm দেখাবে। Print label দিয়ে প্রিন্ট করে ফোনে স্ক্যান করুন।</li></ol>
+<p class="small">টেস্ট রিকুয়েস্ট আর টেস্ট লিফট পরে মুছে দিন বা টেস্ট হিসেবে চিহ্নিত রাখুন।</p></section>
+<section id="verified"><h2>যা যাচাই হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b><ul><li>৩৪৭টি ইউনিট টেস্ট সব পাস। নতুন টেস্টে দেখা হয়েছে:
+<ul><li>Non-warranty-তে ডিমান্ড ছাড়া Yes সেভ হয়।</li>
+<li>Warranty-তে আর Warranty প্রশ্ন ছাড়া ফর্মে আগের মতো ডিমান্ড লাগে।</li>
+<li>রিয়ার টিক সেভ, বদল আর পরিষ্কার হয়। অজানা কিছু পাঠালে বাদ যায়।</li>
+<li>QR-এর লেখায় রিয়ার সাইড নেই।</li></ul></li>
+<li>পুরো ব্রাউজার টেস্ট (Playwright) পাস। নতুন অংশে যা চালানো হয়েছে:
+<ul><li>প্রশ্নের Yes, No আর Cancel তিনটাই।</li>
+<li>রেকর্ড আর PDF-এ রিয়ার লাইন।</li>
+<li>45 mm আর 35 mm লেবেল প্রিন্ট উইন্ডো।</li>
+<li>মোবাইল ডার্ক মোড। স্ক্রিনশট দেখা হয়েছে।</li></ul></li></ul></div>
+<div class="danger"><b>জেনে রাখুন:</b><ul><li>আসল Supabase আর GitHub Actions-এ চালানো হয়নি।</li>
+<li>35 mm লেবেল আসল প্রিন্টারে প্রিন্ট করে স্ক্যান পরীক্ষা করা হয়নি। প্রথমে একটা পরীক্ষা করে নিন।</li>
+<li>শুধু রিয়ার টিক বদলালে লিফটের Change history-তে আলাদা লাইন আসে না। রেকর্ডে নতুন অবস্থা ঠিকই দেখায়।</li></ul></div></section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer></main></body></html>

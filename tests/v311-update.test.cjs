@@ -48,5 +48,5 @@ test('v3.1.1 battery for a backup time', () => {
   assert.throws(() => S.backup(S.compute(110), 38, {}), /No standard result/);
   const css = readFileSync('web/solar-standard.css', 'utf8');
   assert.match(css, /ss-bk-say/);
-  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.(1\.1|2\.0)'/);
+  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.(1\.1|2\.0|3\.0)'/);
 });
