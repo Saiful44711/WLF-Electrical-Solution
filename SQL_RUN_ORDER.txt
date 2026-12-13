@@ -106,3 +106,9 @@ v3.0.0: run supabase/UPDATE_V300.sql after UPDATE_V299.sql (Problem Analysis und
 
 v3.1.0: run supabase/UPDATE_V310.sql after UPDATE_V300.sql (Walton Standard solar calculation with its values in
    wlf_settings 'solar_standard'; QMS hidden serial status). Then redeploy wlf-maintenance (version 3.1.0).
+
+v3.1.1: run supabase/UPDATE_V311.sql after UPDATE_V310.sql (battery for a backup time in the Walton Standard solar
+   calculation; adds the backup defaults to wlf_settings 'solar_standard'). Then redeploy wlf-maintenance (3.1.1).
+
+v3.2.0: run supabase/UPDATE_V320.sql after UPDATE_V311.sql (Troubleshooting sections NICE900 Door Inverter and
+   NBSL G220 Door Inverter, English + Bangla; auto check for the two door drive categories). Then redeploy wlf-maintenance (3.2.0).

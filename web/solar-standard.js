@@ -13,7 +13,8 @@ const WlfSolarStd = (() => {
   'use strict';
   const DEFAULTS = {name: 'Walton Standard V1.0', surgeFactor: 1.3, inv1KW: 12, inv1A: 18.2, inv2KW: 15, inv2A: 22.8, inv2Max: 6,
     inv1Threshold: 10, inv2Threshold: 12, inv1BattLow: 2, inv1BattHigh: 3, inv2BattLow: 3, inv2BattHigh: 4,
-    batteryV: 51.2, batteryAh: 100, sunHours: 3, panelW: 615, efficiency: 1};
+    batteryV: 51.2, batteryAh: 100, sunHours: 3, panelW: 615, efficiency: 1,
+    backupHours: 4, backupDuty: 15, auxW: 500, dod: 80, inverterEff: 92, motorEff: 90, driveEff: 95};
   const FIELDS = [
     ['surgeFactor', 'Surge factor (× rated current)'], ['inv1KW', 'Inverter 1 rating (kW)'], ['inv1A', 'Inverter 1 rated current (A)'],
     ['inv2KW', 'Inverter 2 rating (kW)'], ['inv2A', 'Inverter 2 rated current (A) each'], ['inv2Max', 'Max Inverter 2 in parallel (pcs)'],
@@ -21,7 +22,9 @@ const WlfSolarStd = (() => {
     ['inv1BattLow', 'Inverter 1: batteries if load ≤ threshold'], ['inv1BattHigh', 'Inverter 1: batteries if load > threshold'],
     ['inv2BattLow', 'Inverter 2: batteries if load < threshold'], ['inv2BattHigh', 'Inverter 2: batteries if load ≥ threshold'],
     ['batteryV', 'Battery voltage (V)'], ['batteryAh', 'Battery capacity (Ah)'], ['sunHours', 'Sun peak hours (h)'],
-    ['panelW', 'Solar panel rating (W)'], ['efficiency', 'System efficiency, PV to battery (0.1 – 1)']];
+    ['panelW', 'Solar panel rating (W)'], ['efficiency', 'System efficiency, PV to battery (0.1 – 1)'],
+    ['backupHours', 'Backup: default backup time (h)'], ['backupDuty', 'Backup: motor running time (%)'], ['auxW', 'Backup: lights, fan, controller, brake (W)'],
+    ['dod', 'Backup: usable depth of discharge (%)'], ['inverterEff', 'Backup: inverter efficiency (%)'], ['motorEff', 'Backup: motor efficiency (%)'], ['driveEff', 'Backup: drive efficiency (%)']];
   const ceil = x => Math.ceil(x - 1e-9);
   const round1 = x => Math.round(x * 10 + 1e-7) / 10;
   const r2 = x => Math.round(x * 100) / 100;
@@ -49,12 +52,35 @@ const WlfSolarStd = (() => {
       batteryKWh: r2(energy), pvKW: r2(pv), panels, panelW: s.panelW, arrayKW: r2(panels * s.panelW / 1000), standard: s};
   }
 
-  if (typeof document === 'undefined') return {compute, DEFAULTS};
+  /* v3.1.1: battery for a backup time (an addition to the standard). The standard's inverter stays; only the batteries
+     grow when a longer backup is needed, equal per inverter and never fewer than the standard's. The panels follow the
+     new battery count by the standard's own rule (recharge in sun hours). */
+  function backup(r, motorKW, o, s) {
+    s = {...DEFAULTS, ...(s || {})};
+    o = {hours: s.backupHours, duty: s.backupDuty, auxW: s.auxW, dod: s.dod, inverterEff: s.inverterEff, ...(o || {})};
+    const kw = num(motorKW), hours = num(o.hours), duty = num(o.duty), aux = num(o.auxW), dod = num(o.dod), ie = num(o.inverterEff);
+    if (!r || r.exceeds) throw new Error('No standard result to add a backup time to.');
+    if (!(kw > 0)) throw new Error('The motor has no power (kW). Add it in Components Data or enter it by hand.');
+    if (!(hours > 0 && hours <= 72)) throw new Error('Enter a backup time from 0.5 to 72 hours.');
+    if (!(duty > 0 && duty <= 100)) throw new Error('Enter the motor running time from 1 to 100 %.');
+    if (!(aux >= 0 && aux <= 20000)) throw new Error('Enter the other load from 0 to 20000 W.');
+    if (!(dod >= 10 && dod <= 100)) throw new Error('Enter the depth of discharge from 10 to 100 %.');
+    if (!(ie >= 50 && ie <= 100)) throw new Error('Enter the inverter efficiency from 50 to 100 %.');
+    const avgKW = kw / (s.motorEff / 100 * s.driveEff / 100) * duty / 100 + aux / 1000;
+    const energy = avgKW * hours, perBattery = s.batteryV * s.batteryAh / 1000 * dod / 100 * ie / 100;
+    const needed = ceil(energy / perBattery), per = Math.max(r.batteriesPer, ceil(needed / r.inverters)), batteries = per * r.inverters;
+    const bankKWh = batteries * s.batteryV * s.batteryAh / 1000, pv = bankKWh / (s.sunHours * s.efficiency), panels = ceil(pv * 1000 / s.panelW);
+    return {hours, duty, auxW: aux, dod, inverterEff: ie, avgKW: r2(avgKW), energyKWh: r2(energy), ahNeeded: Math.round(energy / (dod / 100 * ie / 100) / s.batteryV * 1000),
+      usablePerBattery: r2(perBattery), byEnergy: needed, batteriesPer: per, batteries, extra: batteries - r.batteries, standardHours: Math.round(r.batteries * perBattery / avgKW * 10) / 10,
+      backupHoursGot: Math.round(batteries * perBattery / avgKW * 10) / 10, batteryKWh: r2(bankKWh), pvKW: r2(pv), panels, arrayKW: r2(panels * s.panelW / 1000)};
+  }
+
+  if (typeof document === 'undefined') return {compute, backup, DEFAULTS};
 
   /* ---------------------------------------------------------------- page */
   const el = id => document.getElementById(id);
   const h = v => esc(String(v ?? ''));
-  let std = {...DEFAULTS}, canEdit = false, loaded = false, mode = 'walton', manual = false;
+  let std = {...DEFAULTS}, canEdit = false, loaded = false, mode = 'walton', manual = false, current = null, bk = null;
   try { mode = localStorage.getItem('wlf-solar-mode') === 'engineering' ? 'engineering' : 'walton'; } catch (e) {}
 
   function motors() {
@@ -169,6 +195,8 @@ const WlfSolarStd = (() => {
   function show(m) {
     const out = el('wsdResult');
     let r;
+    current = null;
+    if (!bk) bk = {hours: std.backupHours, duty: std.backupDuty, auxW: std.auxW, dod: std.dod, inverterEff: std.inverterEff};
     try { r = compute(m.amps, std); } catch (err) { out.innerHTML = `<div class="msg error">${h(err.message)}</div>`; return; }
     const who = [m.brand, m.model].filter(Boolean).join(' · ') + (m.capacity ? ' · ' + m.capacity + ' kg · ' + m.speed + ' m/s · ' + (m.usage || '') + ' · ' + (m.roping || '') : '');
     if (r.exceeds) {
@@ -193,7 +221,40 @@ const WlfSolarStd = (() => {
         <tr><td>Total battery energy</td><td>${h(r.batteryKWh)} kWh</td></tr>
         <tr><td>Required PV for charging (${h(std.sunHours)} h, efficiency ${h(std.efficiency)})</td><td>${h(r.pvKW)} kW</td></tr>
         <tr><td>No. of ${h(r.panelW)} W panels</td><td>${h(r.panels)}</td></tr>
-        <tr><td>Installed solar array</td><td>${h(r.arrayKW)} kW</td></tr></tbody></table></div>`;
+        <tr><td>Installed solar array</td><td>${h(r.arrayKW)} kW</td></tr></tbody></table></div>
+      <section class="ss-backup" aria-label="Battery for a backup time"><h4>Battery for a backup time</h4>
+        <p class="note">An addition to the standard: the inverter stays the same; only the batteries grow when a longer backup is needed (equal per inverter, never fewer than the standard).</p>
+        <div class="ss-bk-in">
+          <label>Backup time needed (h)<input type="number" id="wsdBkH" min="0.5" max="72" step="0.5" value="${h(bk.hours)}"></label>
+          <label>Motor running time during backup (%)<input type="number" id="wsdBkDuty" min="1" max="100" step="1" value="${h(bk.duty)}"></label>
+          <label>Lights, fan, controller, brake (W)<input type="number" id="wsdBkAux" min="0" max="20000" step="50" value="${h(bk.auxW)}"></label>
+          <label>Usable depth of discharge (%)<input type="number" id="wsdBkDod" min="10" max="100" step="5" value="${h(bk.dod)}"></label>
+          <label>Inverter efficiency (%)<input type="number" id="wsdBkEff" min="50" max="100" step="1" value="${h(bk.inverterEff)}"></label></div>
+        <div id="wsdBkOut" aria-live="polite"></div></section>`;
+    current = {m, r};
+    ['wsdBkH', 'wsdBkDuty', 'wsdBkAux', 'wsdBkDod', 'wsdBkEff'].forEach(id => { el(id).oninput = () => { bk = {hours: el('wsdBkH').value, duty: el('wsdBkDuty').value, auxW: el('wsdBkAux').value, dod: el('wsdBkDod').value, inverterEff: el('wsdBkEff').value}; paintBackup(); }; });
+    paintBackup();
+  }
+  function paintBackup() {
+    const out = el('wsdBkOut');
+    if (!out || !current) return;
+    let b;
+    try { b = backup(current.r, current.m.kw, bk, std); } catch (err) { out.innerHTML = `<p class="error-text">${h(err.message)}</p>`; return; }
+    const r = current.r;
+    out.innerHTML = `<div class="engineering-metrics">${metric('Standard batteries', r.batteries + ' pcs', 'about ' + b.standardHours + ' h backup at this use')}
+        ${metric('For ' + b.hours + ' h backup', b.batteries + ' pcs', b.batteriesPer + ' per inverter · about ' + b.backupHoursGot + ' h')}
+        ${metric('Solar panels to charge', b.panels + ' pcs', std.panelW + ' W · ' + b.arrayKW + ' kW')}</div>
+      <p class="ss-bk-say ${b.extra > 0 ? 'more' : 'ok'}">${b.extra > 0 ? 'Add ' + b.extra + ' batteries: the standard\'s ' + r.batteries + ' give about ' + b.standardHours + ' h; ' + b.hours + ' h needs ' + b.batteries + '.'
+        : 'The standard is enough: its ' + r.batteries + ' batteries give about ' + b.standardHours + ' h, at least ' + b.hours + ' h. The standard count is kept.'}</p>
+      <div class="tbl-wrap" tabindex="0"><table class="tbl ss-steps"><tbody>
+        <tr><td>Average power during backup = ${h(current.m.kw)} kW ÷ (${h(std.motorEff)}% × ${h(std.driveEff)}%) × ${h(b.duty)}% + ${h(b.auxW)} W</td><td>${h(b.avgKW)} kW</td></tr>
+        <tr><td>Energy for ${h(b.hours)} h</td><td>${h(b.energyKWh)} kWh</td></tr>
+        <tr><td>Battery needed at ${h(std.batteryV)} V (÷ DoD ${h(b.dod)}% ÷ inverter ${h(b.inverterEff)}%)</td><td>${h(b.ahNeeded)} Ah</td></tr>
+        <tr><td>One ${h(std.batteryV)} V ${h(std.batteryAh)} Ah battery gives (usable)</td><td>${h(b.usablePerBattery)} kWh</td></tr>
+        <tr><td>Batteries by energy</td><td>${h(b.byEnergy)} pcs</td></tr>
+        <tr><td>Per inverter, never fewer than the standard's ${h(r.batteriesPer)}</td><td>${h(b.batteriesPer)} × ${h(r.inverters)} = ${h(b.batteries)} pcs</td></tr>
+        <tr><td>Battery energy</td><td>${h(b.batteryKWh)} kWh</td></tr>
+        <tr><td>PV to recharge in ${h(std.sunHours)} h (standard rule)</td><td>${h(b.pvKW)} kW → ${h(b.panels)} panels</td></tr></tbody></table></div>`;
   }
 
   function paintStd() {
@@ -211,6 +272,7 @@ const WlfSolarStd = (() => {
       try {
         const r = await rpc('saveSolarStandard', [T(), {standard: next}]);
         std = {...DEFAULTS, ...r.standard};
+        bk = null;
         paintStd(); fill(); if (el('wsdAllBox').open) paintAll();
         el('wsdStdMsg').textContent = 'Saved. Every motor is now calculated with these values.';
       } catch (err) { el('wsdStdMsg').textContent = cleanError(err); }
@@ -239,17 +301,22 @@ const WlfSolarStd = (() => {
     const head = ['SL.N', 'Capacity (KG)', 'Speed (m/s)', 'Usage Type', 'Roping', 'Motor brand', 'Motor Model', 'Motor Type', 'Motor Power (KW)', 'Motor Rated (A)',
       'Surge Current (A) (' + std.surgeFactor + ' x Rated)', 'Suggested Inverter Model', 'No. of Inverters (parallel)', 'Total Inverter Capacity (kW)', 'Total Inverter Rated Current (A)',
       'Surge Load (kW)', 'Surge Load per Inverter (kW)', 'Batteries per Inverter (' + std.batteryV + 'V ' + std.batteryAh + 'Ah)', 'Total Batteries (pcs)', 'Total Battery Energy (kWh)',
-      'Required PV for Charging (kW)', 'No. of ' + std.panelW + ' W Panels', 'Installed Solar Array (kW)'];
+      'Required PV for Charging (kW)', 'No. of ' + std.panelW + ' W Panels', 'Installed Solar Array (kW)',
+      'Standard batteries give (h)', 'Batteries for ' + std.backupHours + ' h backup (pcs)', 'Extra batteries (pcs)', 'Panels for ' + std.backupHours + ' h batteries (pcs)'];
     const data = rows.map(({m, r, err, n}) => {
       const base = [n, m.capacity, m.speed, m.usage, m.roping, m.brand, m.model, m.type, isFinite(m.kw) ? m.kw : '', isFinite(m.amps) ? m.amps : ''];
       if (err) return [...base, '', err];
       if (r.exceeds) return [...base, r.surgeA, 'Exceeds max', 'N/A'];
-      return [...base, r.surgeA, r.inverterModel, r.inverters, r.totalKW, r.totalA, r.surgeKW, r.perInverterKW, r.batteriesPer, r.batteries, r.batteryKWh, r.pvKW, r.panels, r.arrayKW];
+      let b = null;
+      try { b = backup(r, m.kw, null, std); } catch (e) { b = null; }
+      return [...base, r.surgeA, r.inverterModel, r.inverters, r.totalKW, r.totalA, r.surgeKW, r.perInverterKW, r.batteriesPer, r.batteries, r.batteryKWh, r.pvKW, r.panels, r.arrayKW,
+        ...(b ? [b.standardHours, b.batteries, b.extra, b.panels] : ['No motor kW', '', '', ''])];
     });
     await WlfExports.excel([
       {name: 'Solar by Walton Standard', headers: head, rows: data},
       {name: 'Standard values', headers: ['Item', 'Value'], rows: [['Standard', std.name], ...FIELDS.map(([k, t]) => [t, std[k]]), ['Energy per battery (kWh)', r2(std.batteryV * std.batteryAh / 1000)],
-        ['Note', 'Motors from Components Data. Calculated by the motor rated current (A).']]}
+        ['Note', 'Motors from Components Data. Calculated by the motor rated current (A).'],
+        ['Backup columns', 'An addition to the standard: average power = motor kW ÷ (motor × drive efficiency) × running time + other load; batteries equal per inverter and never fewer than the standard.']]}
     ], 'WLF-Solar-Walton-Standard');
   }
 
@@ -258,7 +325,7 @@ const WlfSolarStd = (() => {
   function refreshSoon() { setTimeout(() => { if (el('solarStdCard') && mode === 'walton' && loaded) { fill(); if (el('wsdAllBox').open) paintAll(); } }, 0); }
   if (typeof setIndex === 'function') { const orig = setIndex; window.setIndex = function () { const out = orig.apply(this, arguments); refreshSoon(); return out; }; }
   if (typeof openCalcPane === 'function') { const orig = openCalcPane; window.openCalcPane = function (name) { const out = orig.apply(this, arguments); if (name === 'solar' && mode === 'walton') open(); return out; }; }
-  window.addEventListener('wlf-logout', () => { loaded = false; canEdit = false; std = {...DEFAULTS}; const o = el('wsdResult'); if (o) o.innerHTML = ''; });
-  return {compute, DEFAULTS, open};
+  window.addEventListener('wlf-logout', () => { loaded = false; canEdit = false; std = {...DEFAULTS}; bk = null; current = null; const o = el('wsdResult'); if (o) o.innerHTML = ''; });
+  return {compute, backup, DEFAULTS, open};
 })();
 if (typeof module !== 'undefined') module.exports = WlfSolarStd;

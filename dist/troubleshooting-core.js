@@ -6,10 +6,13 @@ function can(role,a){return allowed(a)&&(a==='getTroubleshooting'?['Super Admin'
 function text(v,max){var s=String(v==null?'':v).trim();if(s.length>max)throw Error('Text is too long (maximum '+max+' characters).');return s;}
 function list(v,max){if(!Array.isArray(v)||v.length>max)throw Error('Too many fields or invalid list.');return v;}
 function norm(v){return String(v||'').toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]/g,'');}
-function errorCode(controller,value){var m=text(value,32).match(/^(?:err?|e|h)?\s*0*(\d+)$/i);if(!m)throw Error('Enter a numeric error code, e.g. Er07, Err38 or H12.');if(controller==='MOTCUBE')return 'H'+String(Number(m[1]));return (controller==='MOT'?'Er':'Err')+String(Number(m[1])).padStart(2,'0');}
+function errorCode(controller,value){
+ /* v3.2.0: door controllers. NICE900 codes look like Er07; NBSL-G220 codes have a subcode digit, e.g. E02.1 */
+ if(controller==='NBSL-G220'){var g=text(value,32).match(/^e?\s*0*(\d{1,2})(?:\s*\.\s*(\d))?$/i);if(!g)throw Error('Enter a G220 error code, e.g. E02.1 or E18.0.');return 'E'+String(Number(g[1])).padStart(2,'0')+'.'+(g[2]||'0');}
+ var m=text(value,32).match(/^(?:err?|e|h)?\s*0*(\d+)$/i);if(!m)throw Error('Enter a numeric error code, e.g. Er07, Err38 or H12.');if(controller==='MOTCUBE')return 'H'+String(Number(m[1]));return (controller==='MOT'||controller==='NICE900'?'Er':'Err')+String(Number(m[1])).padStart(2,'0');}
 function stepList(v){return list(v||[],80).map(function(s){return text(s,4000);}).filter(Boolean);}
 function validate(raw){
- if(!raw||['MOT','NICE3000+','MOTCUBE','GENERAL'].indexOf(raw.controller)<0)throw Error('Select a valid troubleshooting section.');
+ if(!raw||['MOT','NICE3000+','MOTCUBE','NICE900','NBSL-G220','GENERAL'].indexOf(raw.controller)<0)throw Error('Select a valid troubleshooting section.');
  var e={id:text(raw.id,100),controller:raw.controller,kind:raw.kind==='procedure'?'procedure':'error',code:'',description:text(raw.description,2000),conditions:text(raw.conditions,6000),solution:stepList(raw.solution),subcodes:[],fields:[],category:text(raw.category,180),revision:Number(raw.revision||0)};
  if(!/^[-a-zA-Z0-9]{6,100}$/.test(e.id))throw Error('Invalid entry ID.');if(!Number.isSafeInteger(e.revision)||e.revision<0)throw Error('Invalid entry revision.');
  if(e.controller==='GENERAL'||e.kind==='procedure'){if(!e.category)throw Error('Enter a subcategory name.');e.fields=list(raw.fields||[],80).map(function(f){return {label:text(f.label,180),text:text(f.text,6000)};});if((e.controller==='GENERAL'&&!e.fields.length)||e.fields.some(function(f){return !f.label||!f.text;}))throw Error('Each procedure field needs a label and text.');}
@@ -39,6 +42,10 @@ function sameKey(a,b){return a.controller===b.controller&&isProcedure(a)===isPro
 function index(entries){return entries.map(function(e){return {entry:e,hay:norm([e.code,e.description,e.conditions,e.category].concat(e.parameters||[],e.solution||[],(e.fields||[]).map(function(f){return f.label+' '+f.text;}),(e.subcodes||[]).map(function(s){return s.code+' '+s.description+' '+(s.solution||[]).join(' ');}),bnText(e.bn)).join(' '))};});}
 function bnText(b){if(!b)return [];return [b.description||'',b.conditions||''].concat(b.solution||[],(b.subcodes||[]).map(function(s){return s.description+' '+(s.solution||[]).join(' ');}));}
 function search(indexed,controller,query,subquery){
+ if(controller==='NBSL-G220'){var gq=String(query||'').trim(),gm=gq.match(/^e?0*(\d{1,2})(?:\.(\d))?(?:\s+(.*))?$/i);
+  if(gm){var pre='E'+String(Number(gm[1])).padStart(2,'0')+'.',full=gm[2]!=null?pre+gm[2]:'',rest=String(gm[3]||'').toLowerCase().split(/[\s,/:]+/).filter(Boolean).map(norm);
+   return indexed.filter(function(row){var c=row.entry.code||'';return row.entry.controller===controller&&(full?c===full:c.indexOf(pre)===0)&&rest.every(function(t){return row.hay.indexOf(t)>=0;});}).map(function(r){return r.entry;});}
+ }
  var rawTokens=String(query||'').trim().toLowerCase().split(/[-.\s,/:]+/).filter(Boolean),tokens=rawTokens.map(norm),sub=norm(subquery),target=null;if(controller!=='GENERAL'&&rawTokens[0]&&/^(?:err?|e|h)?0*\d+$/i.test(rawTokens[0]))target=errorCode(controller,rawTokens[0]);
  return indexed.filter(function(row){if(row.entry.controller!==controller||target&&row.entry.code!==target)return false;if(!tokens.every(function(t,i){if(target&&i===0)return true;if(target&&i>0&&/^\d+$/.test(t))return (row.entry.subcodes||[]).some(function(s){return s.code===String(Number(t));});return row.hay.indexOf(t)>=0||norm(row.entry.code).replace(/^(?:err?|h)/,'').replace(/^0+/,'')===t.replace(/^0+/,'');}))return false;return !sub||(row.entry.subcodes||[]).some(function(s){return norm(s.code)===sub.replace(/^0+/,'')||norm(s.code)===sub;});}).map(function(r){return r.entry;});
 }

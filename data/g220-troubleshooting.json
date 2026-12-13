@@ -1,0 +1,949 @@
+{
+ "controller": "NBSL-G220",
+ "model": "NSFC01-G220",
+ "source": {
+  "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+  "version": "V1.2 (Oct 2021)",
+  "file": "NSFC01-G220.pdf"
+ },
+ "note": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them.",
+ "entries": [
+  {
+   "id": "g220-e01-0",
+   "controller": "NBSL-G220",
+   "code": "E01.0",
+   "description": "IPM module overcurrent fault",
+   "conditions": "",
+   "solution": [
+    "Check the motor cables U, V, W (CN7) for a short or earth fault; disconnect the controller and test the insulation.",
+    "Check motor data F101–F107 against the nameplate and the encoder pulses F211.",
+    "Repeat the magnetic pole learning: F001 = 3, F005 = 3 (with load, recommended).",
+    "Check that nothing jams the door.",
+    "If it comes back with the motor disconnected, the IPM module may be damaged: contact the supplier through R&I."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29,
+     47
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "IPM মডিউল ওভারকারেন্ট",
+    "solution": [
+     "মোটরের তার U, V, W (CN7) শর্ট বা আর্থ হয়েছে কিনা দেখুন। কন্ট্রোলার খুলে রেখে মোটর ও তারের ইনসুলেশন মাপুন।",
+     "মোটরের নেমপ্লেট অনুযায়ী F101–F107 আর এনকোডার পালস F211 ঠিক আছে কিনা দেখুন।",
+     "ম্যাগনেটিক পোল পজিশন লার্নিং আবার করুন: F001 = 3, তারপর F005 = 3 (লোডসহ, সুপারিশকৃত)। শেষে F001 আগের মানে ফেরত দিন।",
+     "দরজা কোথাও আটকে যাচ্ছে কিনা দেখুন।",
+     "মোটর খুলে রাখার পরও এলে IPM মডিউল নষ্ট হতে পারে। R&I-কে জানান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e02-0",
+   "controller": "NBSL-G220",
+   "code": "E02.0",
+   "description": "Overvoltage during acceleration",
+   "conditions": "",
+   "solution": [
+    "Measure the single-phase 220 V input (L, N) and check the MCB and terminals.",
+    "Watch the bus voltage in FA07 while the door runs.",
+    "Lengthen the S-curve acceleration times (open F304–F306, close F404–F406)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29,
+     39,
+     42
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "ত্বরণের সময় ওভারভোল্টেজ",
+    "solution": [
+     "ইনপুট ভোল্টেজ (L–N, সিঙ্গেল ফেজ 220 V) মাপুন; MCB আর CN1 টার্মিনাল ঢিলা কিনা দেখুন।",
+     "দরজা চলার সময় FA07-এ বাস ভোল্টেজ দেখুন, ওঠানামা করছে কিনা।",
+     "S-কার্ভ ত্বরণের সময় একটু বাড়ান: খোলা F304–F306, বন্ধ F404–F406।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e02-1",
+   "controller": "NBSL-G220",
+   "code": "E02.1",
+   "description": "Overvoltage during deceleration",
+   "conditions": "",
+   "solution": [
+    "Measure the single-phase 220 V input (L, N) and check the MCB and terminals.",
+    "Watch the bus voltage in FA07 while the door runs.",
+    "Lengthen the deceleration times (open F309–F311, close F409–F411) and check F606 is not too short.",
+    "For a heavy door, lower the top speed (F307, F407) so that ½·m·v² stays within 10 J, as the manual says."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29,
+     40,
+     42,
+     45
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "গতি কমানোর সময় ওভারভোল্টেজ",
+    "solution": [
+     "ইনপুট ভোল্টেজ (L–N, সিঙ্গেল ফেজ 220 V) মাপুন; MCB আর CN1 টার্মিনাল ঢিলা কিনা দেখুন।",
+     "দরজা চলার সময় FA07-এ বাস ভোল্টেজ দেখুন, ওঠানামা করছে কিনা।",
+     "গতি কমানোর সময় বাড়ান: খোলা F309–F311, বন্ধ F409–F411। F606 (abnormal deceleration) খুব কম কিনা দেখুন।",
+     "ভারী দরজায় সর্বোচ্চ গতি (F307, F407) একটু কমান; ম্যানুয়ালের নিয়ম ½·m·v² ≤ 10 J।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e02-2",
+   "controller": "NBSL-G220",
+   "code": "E02.2",
+   "description": "Overvoltage at constant speed",
+   "conditions": "",
+   "solution": [
+    "Measure the single-phase 220 V input (L, N) and check the MCB and terminals.",
+    "Watch the bus voltage in FA07 while the door runs.",
+    "Check whether heavy loads on the same supply cause voltage spikes."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "স্থির গতিতে ওভারভোল্টেজ",
+    "solution": [
+     "ইনপুট ভোল্টেজ (L–N, সিঙ্গেল ফেজ 220 V) মাপুন; MCB আর CN1 টার্মিনাল ঢিলা কিনা দেখুন।",
+     "দরজা চলার সময় FA07-এ বাস ভোল্টেজ দেখুন, ওঠানামা করছে কিনা।",
+     "একই লাইনে ভারী লোড চালু-বন্ধে ভোল্টেজ লাফাচ্ছে কিনা দেখুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e03-0",
+   "controller": "NBSL-G220",
+   "code": "E03.0",
+   "description": "Undervoltage fault",
+   "conditions": "",
+   "solution": [
+    "Measure the single-phase 220 V input (L, N) and check the MCB and terminals.",
+    "Watch the bus voltage in FA07 while the door runs.",
+    "Look for short power cuts or a weak supply; fix the supply."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "আন্ডারভোল্টেজ",
+    "solution": [
+     "ইনপুট ভোল্টেজ (L–N, সিঙ্গেল ফেজ 220 V) মাপুন; MCB আর CN1 টার্মিনাল ঢিলা কিনা দেখুন।",
+     "দরজা চলার সময় FA07-এ বাস ভোল্টেজ দেখুন, ওঠানামা করছে কিনা।",
+     "মুহূর্তের জন্য বিদ্যুৎ চলে যাচ্ছে বা ভোল্টেজ কম কিনা দেখুন; সাপ্লাই ঠিক করুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e04-0",
+   "controller": "NBSL-G220",
+   "code": "E04.0",
+   "description": "Overcurrent during acceleration",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Check the motor cables U, V, W (CN7) for a short or earth fault; disconnect the controller and test the insulation.",
+    "Check motor data F101–F107 against the nameplate and the encoder pulses F211.",
+    "Repeat the magnetic pole learning: F001 = 3, F005 = 3 (with load, recommended).",
+    "Lengthen the acceleration times (F301, F304–F306 / F401, F404–F406); check the opening start torque F303 is not too high."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29,
+     39
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "ত্বরণের সময় ওভারকারেন্ট",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "মোটরের তার U, V, W (CN7) শর্ট বা আর্থ হয়েছে কিনা দেখুন। কন্ট্রোলার খুলে রেখে মোটর ও তারের ইনসুলেশন মাপুন।",
+     "মোটরের নেমপ্লেট অনুযায়ী F101–F107 আর এনকোডার পালস F211 ঠিক আছে কিনা দেখুন।",
+     "ম্যাগনেটিক পোল পজিশন লার্নিং আবার করুন: F001 = 3, তারপর F005 = 3 (লোডসহ, সুপারিশকৃত)। শেষে F001 আগের মানে ফেরত দিন।",
+     "ত্বরণের সময় বাড়ান (F301, F304–F306 / F401, F404–F406)। খোলার শুরুর টর্ক F303 বেশি কিনা দেখুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e04-1",
+   "controller": "NBSL-G220",
+   "code": "E04.1",
+   "description": "Overcurrent during deceleration",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Check the motor cables U, V, W (CN7) for a short or earth fault; disconnect the controller and test the insulation.",
+    "Repeat the magnetic pole learning: F001 = 3, F005 = 3 (with load, recommended).",
+    "Lengthen the deceleration times (F309–F311 / F409–F411)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29,
+     40
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "গতি কমানোর সময় ওভারকারেন্ট",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "মোটরের তার U, V, W (CN7) শর্ট বা আর্থ হয়েছে কিনা দেখুন। কন্ট্রোলার খুলে রেখে মোটর ও তারের ইনসুলেশন মাপুন।",
+     "ম্যাগনেটিক পোল পজিশন লার্নিং আবার করুন: F001 = 3, তারপর F005 = 3 (লোডসহ, সুপারিশকৃত)। শেষে F001 আগের মানে ফেরত দিন।",
+     "গতি কমানোর সময় বাড়ান (F309–F311 / F409–F411)।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e04-2",
+   "controller": "NBSL-G220",
+   "code": "E04.2",
+   "description": "Overcurrent at constant speed",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Check the motor cables U, V, W (CN7) for a short or earth fault; disconnect the controller and test the insulation.",
+    "Check the encoder wiring at CN4 (+24V, GND, PG-A, PG-B, PG-Z) and the shield.",
+    "Repeat the magnetic pole learning: F001 = 3, F005 = 3 (with load, recommended)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     29
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "স্থির গতিতে ওভারকারেন্ট",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "মোটরের তার U, V, W (CN7) শর্ট বা আর্থ হয়েছে কিনা দেখুন। কন্ট্রোলার খুলে রেখে মোটর ও তারের ইনসুলেশন মাপুন।",
+     "এনকোডারের তার CN4-এ (+24V, GND, PG-A, PG-B, PG-Z) ঠিকমতো লাগানো কিনা আর শিল্ড ঠিক আছে কিনা দেখুন।",
+     "ম্যাগনেটিক পোল পজিশন লার্নিং আবার করুন: F001 = 3, তারপর F005 = 3 (লোডসহ, সুপারিশকৃত)। শেষে F001 আগের মানে ফেরত দিন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e05-0",
+   "controller": "NBSL-G220",
+   "code": "E05.0",
+   "description": "Motor overheating fault",
+   "conditions": "",
+   "solution": [
+    "Compare the motor temperature FA12 with the limit F114 (default 100 °C).",
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Lower the holding torques F317 and F417 and their times F322 and F420 (999.9 s means held all the time).",
+    "Check the motor temperature sensor wire (TMPD at CN4) and any input set to function 15."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     22,
+     29,
+     49
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মোটর অতিরিক্ত গরম",
+    "solution": [
+     "মোটরের তাপমাত্রা FA12 দেখুন, সীমা F114 (ডিফল্ট 100 °C) ছুঁয়েছে কিনা।",
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "দরজা খোলা ও বন্ধ অবস্থায় ধরে রাখার টর্ক F317, F417 আর সময় F322, F420 কমান (999.9 s মানে সারাক্ষণ টর্ক থাকে)।",
+     "মোটরের তাপমাত্রা সেন্সরের তার (CN4-এর TMPD) আর ইনপুট ফাংশন 15 সেট করা থাকলে সেটা দেখুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e06-0",
+   "controller": "NBSL-G220",
+   "code": "E06.0",
+   "description": "Module overheat fault",
+   "conditions": "",
+   "solution": [
+    "Keep the ambient temperature within −10 to 45 °C with room for air; remove dust.",
+    "Lower the holding torques F317 and F417 if they are high for a long time.",
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     6,
+     29
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মডিউল অতিরিক্ত গরম",
+    "solution": [
+     "কন্ট্রোলারের আশপাশের তাপমাত্রা −10 থেকে 45 °C রাখুন, বাতাস চলাচলের জায়গা রাখুন, ধুলা পরিষ্কার করুন।",
+     "ধরে রাখার টর্ক F317, F417 বেশি সময় ধরে বেশি থাকলে কমান।",
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e07-0",
+   "controller": "NBSL-G220",
+   "code": "E07.0",
+   "description": "Motor overload fault",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Check the motor rated current F103 matches the nameplate.",
+    "Lower the holding torques F317 and F417."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     21,
+     29
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মোটর ওভারলোড",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "মোটরের রেটেড কারেন্ট F103 নেমপ্লেটের সাথে মেলে কিনা দেখুন।",
+     "ধরে রাখার টর্ক F317, F417 কমান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e08-0",
+   "controller": "NBSL-G220",
+   "code": "E08.0",
+   "description": "Reserved",
+   "conditions": "",
+   "solution": [
+    "The manual marks E08.0 as reserved. Note the values in F916–F921 and contact the supplier through R&I."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     30,
+     48
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "সংরক্ষিত কোড",
+    "solution": [
+     "ম্যানুয়ালে E08.0 সংরক্ষিত (ব্যবহার হয় না)। দেখালে F916–F921-এর মান লিখে R&I-কে জানান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e09-0",
+   "controller": "NBSL-G220",
+   "code": "E09.0",
+   "description": "Motor overspeed fault",
+   "conditions": "",
+   "solution": [
+    "Open FA16 and pull the door slowly towards open: it must show OPEN; if it shows CLOSE, change F212 (0↔1).",
+    "Check the encoder pulses per revolution F211.",
+    "Repeat the magnetic pole learning: F001 = 3, F005 = 3 (with load, recommended).",
+    "Put the speed loop settings F200–F203 back to the defaults if they were changed."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     30,
+     13
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মোটর ওভারস্পিড",
+    "solution": [
+     "FA16 খুলে দরজা হাতে ধীরে খোলার দিকে টানুন: OPEN দেখাতে হবে। CLOSE দেখালে F212 বদলান (0 থাকলে 1, 1 থাকলে 0)।",
+     "এনকোডারের পালস প্রতি ঘূর্ণন F211 ঠিক আছে কিনা দেখুন।",
+     "ম্যাগনেটিক পোল পজিশন লার্নিং আবার করুন: F001 = 3, তারপর F005 = 3 (লোডসহ, সুপারিশকৃত)। শেষে F001 আগের মানে ফেরত দিন।",
+     "স্পিড লুপ সেটিং F200–F203 বদলানো থাকলে ডিফল্টে ফিরিয়ে দিন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e10-0",
+   "controller": "NBSL-G220",
+   "code": "E10.0",
+   "description": "Excessive speed deviation fault",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Lengthen the acceleration and deceleration times.",
+    "Open FA16 and pull the door slowly towards open: it must show OPEN; if it shows CLOSE, change F212 (0↔1).",
+    "Repeat the magnetic pole learning: F001 = 3, F005 = 3 (with load, recommended)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     30
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "স্পিডের অতিরিক্ত বিচ্যুতি",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "ত্বরণ ও গতি কমানোর সময় বাড়ান।",
+     "FA16 খুলে দরজা হাতে ধীরে খোলার দিকে টানুন: OPEN দেখাতে হবে। CLOSE দেখালে F212 বদলান (0 থাকলে 1, 1 থাকলে 0)।",
+     "ম্যাগনেটিক পোল পজিশন লার্নিং আবার করুন: F001 = 3, তারপর F005 = 3 (লোডসহ, সুপারিশকৃত)। শেষে F001 আগের মানে ফেরত দিন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e11-0",
+   "controller": "NBSL-G220",
+   "code": "E11.0",
+   "description": "Parameter memory failure",
+   "conditions": "",
+   "solution": [
+    "Switch off, wait 5 minutes and switch on again.",
+    "If it stays, note the settings, restore factory values (F613 = 169), enter the motor data again and repeat the pole and door width learning.",
+    "If it comes back, contact the supplier (NBSL) through R&I."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     31,
+     30
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "প্যারামিটার মেমরি ফল্ট",
+    "solution": [
+     "বন্ধ করে ৫ মিনিট পর আবার চালু করুন।",
+     "থেকে গেলে আগে সেটিংগুলো লিখে রাখুন, তারপর F613 = 169 দিয়ে ফ্যাক্টরি মান ফেরত আনুন, মোটরের মান আবার দিন, পোল লার্নিং আর ডোর উইডথ লার্নিং আবার করুন।",
+     "আবার এলে R&I-কে জানান; সরবরাহকারীর (NBSL) সাথে যোগাযোগ করতে হবে।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e12-0",
+   "controller": "NBSL-G220",
+   "code": "E12.0",
+   "description": "Current sampling fault",
+   "conditions": "",
+   "solution": [
+    "Switch off, wait 5 minutes and switch on again.",
+    "Check the motor cables U, V, W (CN7) for a short or earth fault; disconnect the controller and test the insulation.",
+    "If it stays, the control board is faulty: contact the supplier through R&I."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     30
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "কারেন্ট স্যাম্পলিং ফল্ট",
+    "solution": [
+     "বন্ধ করে ৫ মিনিট পর আবার চালু করুন।",
+     "মোটরের তার U, V, W (CN7) শর্ট বা আর্থ হয়েছে কিনা দেখুন। কন্ট্রোলার খুলে রেখে মোটর ও তারের ইনসুলেশন মাপুন।",
+     "থেকে গেলে কন্ট্রোল বোর্ডের সমস্যা; R&I-কে জানান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e13-0",
+   "controller": "NBSL-G220",
+   "code": "E13.0",
+   "description": "Blocked door opening protection",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Check the door knife picks up the landing door rollers and the landing door lock releases.",
+    "Check the blocking torque F318 (default 130 %) and time F319 (4 s)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     48,
+     41
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "দরজা খোলায় বাধা",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "গাড়ির দরজার ডোর নাইফ ল্যান্ডিং দরজার রোলার ঠিকমতো ধরছে কিনা আর ল্যান্ডিং দরজার লক খুলছে কিনা দেখুন।",
+     "খোলার বাধার টর্ক F318 (ডিফল্ট 130%) আর সময় F319 (4 s) ঠিক আছে কিনা দেখুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e14-0",
+   "controller": "NBSL-G220",
+   "code": "E14.0",
+   "description": "Closed door protection (blocked closing)",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Check the light curtain and safety edge inputs are not stuck active (F7 functions 05, 12, 10, 11).",
+    "Check the closing blocking torque F418 and time F419, and the 150 N settings F427–F429."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     48,
+     43,
+     44
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "দরজা বন্ধে বাধা",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "লাইট কার্টেন আর সেফটি এজ সিগন্যাল আটকে আছে কিনা দেখুন (F7-এ ফাংশন 05, 12, 10, 11)।",
+     "বন্ধের বাধার টর্ক F418, সময় F419, আর 150 N সেটিং F427–F429 দেখুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e15-0",
+   "controller": "NBSL-G220",
+   "code": "E15.0",
+   "description": "Door-in-place switch failure",
+   "conditions": "",
+   "solution": [
+    "Check the limit switch wiring and its F7 setting (03/04 normally closed, 07/08 normally open; IN6 = 8 by default). If no switch is fitted, set that input to 0.",
+    "Watch FA26 (OPL) and FA27 (CLL) while the door reaches open and closed.",
+    "If the switch was moved, repeat the door width learning."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     48,
+     14,
+     46,
+     50
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "দরজার লিমিট সুইচ ফল্ট",
+    "solution": [
+     "লিমিট সুইচের তার আর F7-এ তার সেটিং দেখুন (03/04 NC, 07/08 NO; ডিফল্টে IN6 = 8)। সুইচ না থাকলে সেই ইনপুট 0 করুন।",
+     "দরজা পুরো খোলা ও বন্ধ হওয়ার সময় FA26-এ OPL আর FA27-এ CLL আসে কিনা দেখুন।",
+     "সুইচ সরানো হলে ডোর উইডথ লার্নিং আবার করুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e16-0",
+   "controller": "NBSL-G220",
+   "code": "E16.0",
+   "description": "Door width learning failure",
+   "conditions": "",
+   "solution": [
+    "Pull the door by hand: it must move freely; clean the sill and guide rail and check the hanger rollers.",
+    "Open FA16 and pull the door slowly towards open: it must show OPEN; if it shows CLOSE, change F212 (0↔1).",
+    "Check the learning torque F602 (default 120 %) and speed F600, and the limit input setting in F7.",
+    "Repeat the learning: F001 = 4, then F003 = 1 and ENTER. Afterwards set F001 back to 0 (terminal control)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     14,
+     33,
+     45
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "ডোর উইডথ লার্নিং ফল্ট",
+    "solution": [
+     "হাতে দরজা টেনে দেখুন সহজে চলে কিনা। সিল ও গাইড রেল পরিষ্কার করুন, হ্যাঙ্গার রোলার দেখুন।",
+     "FA16 খুলে দরজা হাতে ধীরে খোলার দিকে টানুন: OPEN দেখাতে হবে। CLOSE দেখালে F212 বদলান (0 থাকলে 1, 1 থাকলে 0)।",
+     "লার্নিংয়ের টর্ক F602 (ডিফল্ট 120%), গতি F600 আর F7-এ লিমিট ইনপুট সেটিং দেখুন।",
+     "লার্নিং আবার করুন: F001 = 4, তারপর F003 = 1 দিয়ে ENTER। শেষে F001 = 0 (টার্মিনাল কন্ট্রোল) করুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e17-0",
+   "controller": "NBSL-G220",
+   "code": "E17.0",
+   "description": "Output phase failure",
+   "conditions": "",
+   "solution": [
+    "Tighten the motor cables U, V, W at CN7 and at the motor.",
+    "Measure the three motor winding resistances; they must be equal."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     30
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "আউটপুট ফেজ ফল্ট",
+    "solution": [
+     "মোটরের তার U, V, W (CN7 আর মোটরের দিকে) শক্ত করে লাগান।",
+     "মোটরের তিন ফেজের রেজিস্ট্যান্স মাপুন; তিনটা সমান হতে হবে।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e18-0",
+   "controller": "NBSL-G220",
+   "code": "E18.0",
+   "description": "Encoder failure",
+   "conditions": "",
+   "solution": [
+    "Check the encoder wiring at CN4 (+24V, GND, PG-A, PG-B, PG-Z) and the shield.",
+    "Check the encoder pulses F211; pull the door by hand and see FA08 count up and down.",
+    "Open FA16 and pull the door slowly towards open: it must show OPEN; if it shows CLOSE, change F212 (0↔1)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     30,
+     13,
+     49
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "এনকোডার ফল্ট",
+    "solution": [
+     "এনকোডারের তার CN4-এ (+24V, GND, PG-A, PG-B, PG-Z) ঠিকমতো লাগানো কিনা আর শিল্ড ঠিক আছে কিনা দেখুন।",
+     "এনকোডার পালস F211 দেখুন। হাতে দরজা টানলে FA08-এর সংখ্যা বাড়ে-কমে কিনা দেখুন।",
+     "FA16 খুলে দরজা হাতে ধীরে খোলার দিকে টানুন: OPEN দেখাতে হবে। CLOSE দেখালে F212 বদলান (0 থাকলে 1, 1 থাকলে 0)।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e19-0",
+   "controller": "NBSL-G220",
+   "code": "E19.0",
+   "description": "Static pole position learning fault",
+   "conditions": "",
+   "solution": [
+    "Check motor data F101–F107 against the nameplate and the encoder pulses F211.",
+    "Check the motor cables U, V, W and their order (F001 = 3, F005 = 1: the motor must turn towards open).",
+    "Check the encoder wiring at CN4 (+24V, GND, PG-A, PG-B, PG-Z) and the shield.",
+    "Repeat the magnetic pole learning: F001 = 3, F005 = 3 (with load, recommended)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     13,
+     34
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "স্থির অবস্থায় পোল লার্নিং ফল্ট",
+    "solution": [
+     "মোটরের নেমপ্লেট অনুযায়ী F101–F107 আর এনকোডার পালস F211 ঠিক আছে কিনা দেখুন।",
+     "মোটরের তার আর ক্রম দেখুন: F001 = 3, F005 = 1 দিলে মোটর খোলার দিকে ঘুরতে হবে; না ঘুরলে যেকোনো দুটো ফেজ বদলান।",
+     "এনকোডারের তার CN4-এ (+24V, GND, PG-A, PG-B, PG-Z) ঠিকমতো লাগানো কিনা আর শিল্ড ঠিক আছে কিনা দেখুন।",
+     "ম্যাগনেটিক পোল পজিশন লার্নিং আবার করুন: F001 = 3, তারপর F005 = 3 (লোডসহ, সুপারিশকৃত)। শেষে F001 আগের মানে ফেরত দিন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e19-1",
+   "controller": "NBSL-G220",
+   "code": "E19.1",
+   "description": "Rotating pole position learning fault",
+   "conditions": "",
+   "solution": [
+    "For no-load learning (F005 = 2) lift the door knife arm so it does not push the car door.",
+    "Check the encoder Z signal: FA09 must count up as the motor turns.",
+    "Check the encoder wiring at CN4 (+24V, GND, PG-A, PG-B, PG-Z) and the shield.",
+    "Repeat the learning; with software 1.40 (FA31) only F005 = 2 is supported."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     14,
+     34,
+     49
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "ঘূর্ণন অবস্থায় পোল লার্নিং ফল্ট",
+    "solution": [
+     "লোড ছাড়া লার্নিংয়ে (F005 = 2) ডোর নাইফের আর্ম তুলে রাখুন যাতে গাড়ির দরজায় চাপ না পড়ে।",
+     "এনকোডারের Z সিগন্যাল দেখুন: মোটর ঘুরলে FA09 বাড়তে হবে।",
+     "এনকোডারের তার CN4-এ (+24V, GND, PG-A, PG-B, PG-Z) ঠিকমতো লাগানো কিনা আর শিল্ড ঠিক আছে কিনা দেখুন।",
+     "লার্নিং আবার করুন। সফটওয়্যার 1.40 (FA31) হলে শুধু F005 = 2 চলে।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e20-0",
+   "controller": "NBSL-G220",
+   "code": "E20.0",
+   "description": "Motor parameter learning failure",
+   "conditions": "",
+   "solution": [
+    "Check motor data F101–F107 against the nameplate and the encoder pulses F211.",
+    "Check the motor cables U, V, W (CN7) for a short or earth fault; disconnect the controller and test the insulation.",
+    "Repeat the learning; if it fails again, contact the supplier through R&I."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     30
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মোটর প্যারামিটার লার্নিং ফল্ট",
+    "solution": [
+     "মোটরের নেমপ্লেট অনুযায়ী F101–F107 আর এনকোডার পালস F211 ঠিক আছে কিনা দেখুন।",
+     "মোটরের তার U, V, W (CN7) শর্ট বা আর্থ হয়েছে কিনা দেখুন। কন্ট্রোলার খুলে রেখে মোটর ও তারের ইনসুলেশন মাপুন।",
+     "লার্নিং আবার করুন; আবার ব্যর্থ হলে R&I-কে জানান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  },
+  {
+   "id": "g220-e21-0",
+   "controller": "NBSL-G220",
+   "code": "E21.0",
+   "description": "485 communication failure",
+   "conditions": "",
+   "solution": [
+    "Only when 485 is in use (F007 = 1). If not used, set F007 = 0 and F001 = 0.",
+    "Check CN5 wiring (MOD+, MOD−, GND) with a shielded twisted pair, shield grounded.",
+    "Check the baud rate F010/F011 and front/rear door F008 match the car top board; switch off and on after a change.",
+    "FA30 must keep counting up while communication works."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NSFC01-G220 Door Controller Manual for Permanent Magnet Motor",
+    "version": "V1.2 (Oct 2021)",
+    "file": "NSFC01-G220.pdf",
+    "pages": [
+     15,
+     34,
+     35,
+     51
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "485 কমিউনিকেশন ফল্ট",
+    "solution": [
+     "শুধু 485 ব্যবহার করলে (F007 = 1) প্রযোজ্য। ব্যবহার না করলে F007 = 0 আর F001 = 0 দিন।",
+     "CN5-এর তার (MOD+, MOD−, GND) শিল্ডেড টুইস্টেড পেয়ার দিয়ে, শিল্ড আর্থ করা কিনা দেখুন।",
+     "বড রেট F010/F011 আর সামনের/পেছনের দরজা F008 কার-টপ বোর্ডের সাথে মেলে কিনা দেখুন; বদলের পর বন্ধ করে আবার চালু করুন।",
+     "কমিউনিকেশন চললে FA30 বাড়তে থাকবে; না বাড়লে সংযোগ নেই।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": "The manual lists the fault names only (F9 group, pages 29–30 and 47–48) and has no troubleshooting table. These checks were prepared from its commissioning and parameter chapters; R&I should confirm them."
+  }
+ ]
+}

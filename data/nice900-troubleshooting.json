@@ -1,0 +1,824 @@
+{
+ "controller": "NICE900",
+ "model": "NICE900 (NICE-D-A)",
+ "source": {
+  "manual": "NICE900 Integrated Door Machine Controller User Manual",
+  "version": "V0.0 · Data code 19010269",
+  "file": "Nice_900_door_inverter_new.pdf"
+ },
+ "entries": [
+  {
+   "id": "nice900-er02",
+   "controller": "NICE900",
+   "code": "Er02",
+   "description": "Overcurrent during acceleration",
+   "conditions": "",
+   "solution": [
+    "Cause: The main circuit output is grounded or short-circuited.",
+    "Cause: Motor auto-tuning is performed improperly.",
+    "Cause: The load is too heavy.",
+    "Action: Eliminate external faults such as wiring error.",
+    "Action: Perform motor auto-tuning again.",
+    "Action: Reduce the burst load."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     92
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "ত্বরণের সময় ওভারকারেন্ট",
+    "solution": [
+     "মোটরের আউটপুট তার (U, V, W) আর্থ বা শর্ট হয়েছে কিনা মাপুন। তারের ভুল সংযোগ বা কাটা তার ঠিক করুন।",
+     "মোটরের নেমপ্লেট অনুযায়ী F1-00 থেকে F1-05 আর এনকোডার PPR (F2-14) ঠিক আছে কিনা দেখে মোটর অটো-টিউনিং (F1-16) আবার করুন।",
+     "দরজা ভারী বা আটকে চলছে কিনা দেখুন: গাইড রেল, হ্যাঙ্গার রোলার, সিল। হঠাৎ ভারী লোড কমান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er03",
+   "controller": "NICE900",
+   "code": "Er03",
+   "description": "Overcurrent during deceleration",
+   "conditions": "",
+   "solution": [
+    "Cause: The main circuit output is grounded or short-circuited.",
+    "Cause: Motor auto-tuning is performed improperly.",
+    "Cause: The load is too heavy.",
+    "Cause: The deceleration rate is too short.",
+    "Action: Eliminate external problems such as wiring error.",
+    "Action: Perform motor auto-tuning again.",
+    "Action: Reduce the burst load.",
+    "Action: Modify the related parameters."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     92
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "গতি কমানোর সময় ওভারকারেন্ট",
+    "solution": [
+     "মোটরের আউটপুট তার (U, V, W) আর্থ বা শর্ট হয়েছে কিনা মাপুন। তারের ভুল সংযোগ বা কাটা তার ঠিক করুন।",
+     "মোটরের নেমপ্লেট অনুযায়ী F1-00 থেকে F1-05 আর এনকোডার PPR (F2-14) ঠিক আছে কিনা দেখে মোটর অটো-টিউনিং (F1-16) আবার করুন।",
+     "দরজা ভারী বা আটকে চলছে কিনা দেখুন: গাইড রেল, হ্যাঙ্গার রোলার, সিল। হঠাৎ ভারী লোড কমান।",
+     "গতি কমানোর সময় খুব কম কিনা দেখুন। দরজা খোলার ডিসিলারেশন (F3-06) আর বন্ধের ডিসিলারেশন (F4-06) সময় একটু বাড়ান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er04",
+   "controller": "NICE900",
+   "code": "Er04",
+   "description": "Overcurrent at constant speed",
+   "conditions": "",
+   "solution": [
+    "Cause: The main circuit output is grounded or short-circuited.",
+    "Cause: Motor auto-tuning is performed improperly.",
+    "Cause: The load is too heavy.",
+    "Cause: Strong interference exists on the encoder.",
+    "Action: Eliminate external problems such as wiring error.",
+    "Action: Perform motor auto-tuning again.",
+    "Action: Reduce the burst load.",
+    "Action: Choose a proper encoder and use a shielded cable for the encoder."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     92
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "স্থির গতিতে ওভারকারেন্ট",
+    "solution": [
+     "মোটরের আউটপুট তার (U, V, W) আর্থ বা শর্ট হয়েছে কিনা মাপুন। তারের ভুল সংযোগ বা কাটা তার ঠিক করুন।",
+     "মোটরের নেমপ্লেট অনুযায়ী F1-00 থেকে F1-05 আর এনকোডার PPR (F2-14) ঠিক আছে কিনা দেখে মোটর অটো-টিউনিং (F1-16) আবার করুন।",
+     "দরজা ভারী বা আটকে চলছে কিনা দেখুন: গাইড রেল, হ্যাঙ্গার রোলার, সিল। হঠাৎ ভারী লোড কমান।",
+     "এনকোডারের তারে ইন্টারফেয়ারেন্স আছে কিনা দেখুন: শিল্ডেড ক্যাবল ব্যবহার করুন, শিল্ড শুধু কন্ট্রোলারের দিকে আর্থ করুন, পাওয়ার তার থেকে আলাদা ডাক্টে রাখুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er05",
+   "controller": "NICE900",
+   "code": "Er05",
+   "description": "Overvoltage during acceleration",
+   "conditions": "",
+   "solution": [
+    "Cause: The input voltage is too high.",
+    "Cause: The braking resistance is too large.",
+    "Cause: The acceleration rate is too short.",
+    "Action: Reduce the input voltage.",
+    "Action: Choose a proper brake resistor.",
+    "Action: Modify the related parameters."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     92
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "ত্বরণের সময় ওভারভোল্টেজ",
+    "solution": [
+     "ইনপুট ভোল্টেজ মাপুন (L–N, সিঙ্গেল ফেজ 220 V, অনুমোদিত −15% থেকে +20%)। বেশি হলে ভোল্টেজ কমানোর ব্যবস্থা করুন।",
+     "রিজেন রেজিস্টর (P, PB) লাগানো আছে কিনা আর মান ঠিক কিনা দেখুন (0.2 kW: ≥250 Ω, 0.4 kW: ≥200 Ω, 0.75 kW: ≥150 Ω, 80 W)। মান বেশি বা ঢিলা সংযোগ হলে ঠিক রেজিস্টর লাগান।",
+     "ত্বরণের সময় খুব কম কিনা দেখুন। খোলার (F3-01, F3-04) আর বন্ধের (F4-01, F4-04) অ্যাক্সেলারেশন সময় একটু বাড়ান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er06",
+   "controller": "NICE900",
+   "code": "Er06",
+   "description": "Overvoltage during deceleration",
+   "conditions": "",
+   "solution": [
+    "Cause: The input voltage is too high.",
+    "Cause: The braking resistance is too large.",
+    "Cause: The deceleration rate is too short.",
+    "Action: Reduce the input voltage.",
+    "Action: Choose a proper brake resistor.",
+    "Action: Modify the related parameters."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     92,
+     61
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "গতি কমানোর সময় ওভারভোল্টেজ",
+    "solution": [
+     "ইনপুট ভোল্টেজ মাপুন (L–N, সিঙ্গেল ফেজ 220 V, অনুমোদিত −15% থেকে +20%)। বেশি হলে ভোল্টেজ কমানোর ব্যবস্থা করুন।",
+     "রিজেন রেজিস্টর (P, PB) লাগানো আছে কিনা আর মান ঠিক কিনা দেখুন (0.2 kW: ≥250 Ω, 0.4 kW: ≥200 Ω, 0.75 kW: ≥150 Ω, 80 W)। মান বেশি বা ঢিলা সংযোগ হলে ঠিক রেজিস্টর লাগান।",
+     "গতি কমানোর সময় খুব কম কিনা দেখুন। F3-06 আর F4-06 সময় একটু বাড়ান। ভারী দরজায় Over-excitation gain (F2-11) একটু বাড়ানো যায়।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er07",
+   "controller": "NICE900",
+   "code": "Er07",
+   "description": "Overvoltage at constant speed",
+   "conditions": "",
+   "solution": [
+    "Cause: The input voltage is too high.",
+    "Cause: The braking resistance is too large.",
+    "Action: Reduce the input voltage.",
+    "Action: Choose a proper brake resistor."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     92
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "স্থির গতিতে ওভারভোল্টেজ",
+    "solution": [
+     "ইনপুট ভোল্টেজ মাপুন (L–N, সিঙ্গেল ফেজ 220 V, অনুমোদিত −15% থেকে +20%)। বেশি হলে ভোল্টেজ কমানোর ব্যবস্থা করুন।",
+     "রিজেন রেজিস্টর (P, PB) লাগানো আছে কিনা আর মান ঠিক কিনা দেখুন (0.2 kW: ≥250 Ω, 0.4 kW: ≥200 Ω, 0.75 kW: ≥150 Ω, 80 W)। মান বেশি বা ঢিলা সংযোগ হলে ঠিক রেজিস্টর লাগান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er09",
+   "controller": "NICE900",
+   "code": "Er09",
+   "description": "Undervoltage protection",
+   "conditions": "The controller resets automatically after the voltage becomes normal.",
+   "solution": [
+    "Cause: Instantaneous power failure occurs on the input power supply.",
+    "Cause: The input voltage is too low.",
+    "Cause: The control board is abnormal.",
+    "Action: Eliminate external power supply problems.",
+    "Action: Contact the agent or the vendor."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     92
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "আন্ডারভোল্টেজ সুরক্ষা",
+    "solution": [
+     "ইনপুট পাওয়ারে মুহূর্তের জন্য বিদ্যুৎ চলে যাচ্ছে কিনা দেখুন: MCB, টার্মিনাল (L, N) ঢিলা কিনা।",
+     "ইনপুট ভোল্টেজ মাপুন। কম হলে বাইরের পাওয়ার সমস্যা ঠিক করুন।",
+     "ভোল্টেজ ঠিক থাকার পরও এলে কন্ট্রোল বোর্ডে সমস্যা। R&I-কে জানান, সরবরাহকারীর সাথে যোগাযোগ করতে হবে।"
+    ],
+    "conditions": "ভোল্টেজ স্বাভাবিক হলে কন্ট্রোলার নিজে রিসেট হয়।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er10",
+   "controller": "NICE900",
+   "code": "Er10",
+   "description": "System overloaded",
+   "conditions": "",
+   "solution": [
+    "Cause: The guide rail of the elevator door is blocked by stuff.",
+    "Cause: The load is too heavy.",
+    "Action: Check the guide rail of the elevator door.",
+    "Action: Reduce the load."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "সিস্টেম ওভারলোড",
+    "solution": [
+     "দরজার গাইড রেল ও সিলে কিছু আটকে আছে কিনা দেখুন, পরিষ্কার করুন। হাতে দরজা টেনে দেখুন সহজে চলে কিনা।",
+     "দরজা ভারী বা আটকে চলছে কিনা দেখুন: গাইড রেল, হ্যাঙ্গার রোলার, সিল। হঠাৎ ভারী লোড কমান।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er11",
+   "controller": "NICE900",
+   "code": "Er11",
+   "description": "Motor overload",
+   "conditions": "A large setting of F8-14 may cause motor overheat. Use the default value.",
+   "solution": [
+    "Cause: The guide rail of the elevator door is blocked by stuff.",
+    "Cause: The load is too heavy.",
+    "Cause: The value of F8-14 is too small.",
+    "Action: Check the guide rail of the elevator door.",
+    "Action: Reduce the load.",
+    "Action: Set F8-14 to a proper value."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93,
+     79
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মোটর ওভারলোড",
+    "solution": [
+     "দরজার গাইড রেল ও সিলে কিছু আটকে আছে কিনা দেখুন, পরিষ্কার করুন। হাতে দরজা টেনে দেখুন সহজে চলে কিনা।",
+     "দরজা ভারী বা আটকে চলছে কিনা দেখুন: গাইড রেল, হ্যাঙ্গার রোলার, সিল। হঠাৎ ভারী লোড কমান।"
+    ],
+    "conditions": "F8-14 (Overload coefficient) খুব কম কিনা দেখুন। ডিফল্ট 2.00 রাখুন; বেশি দিলে মোটর গরম হতে পারে।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er13",
+   "controller": "NICE900",
+   "code": "Er13",
+   "description": "Power output phase loss",
+   "conditions": "The controller decelerates and stops.",
+   "solution": [
+    "Cause: The wiring of the main circuit is loose on the output side.",
+    "Cause: The motor is damaged.",
+    "Action: Check the wiring.",
+    "Action: Rectify faults of the motor."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "আউটপুট ফেজ লস",
+    "solution": [
+     "কন্ট্রোলারের আউটপুট (U, V, W) আর মোটরের তার ঢিলা বা কাটা কিনা দেখুন, শক্ত করে লাগান।",
+     "মোটরের তিন ফেজের রেজিস্ট্যান্স মেপে দেখুন সমান কিনা। মোটর নষ্ট হলে ঠিক করুন বা বদলান।"
+    ],
+    "conditions": "কন্ট্রোলার গতি কমিয়ে থেমে যায়।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er14",
+   "controller": "NICE900",
+   "code": "Er14",
+   "description": "Module overheat",
+   "conditions": "The controller decelerates and stops, and resets automatically after the temperature becomes normal.",
+   "solution": [
+    "Cause: The ambient temperature is too high.",
+    "Cause: The fan is damaged.",
+    "Cause: The air filter is blocked.",
+    "Action: Reduce the ambient temperature.",
+    "Action: Replace the fan.",
+    "Action: Clear the air filter."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মডিউল অতিরিক্ত গরম",
+    "solution": [
+     "কন্ট্রোলারের আশপাশের তাপমাত্রা বেশি কিনা দেখুন (−10 থেকে 40°C), বাতাস চলাচলের জায়গা রাখুন।",
+     "কুলিং ফ্যান ঘুরছে কিনা দেখুন; নষ্ট হলে বদলান।",
+     "এয়ার ফিল্টার ও হিটসিঙ্কে ধুলা জমে থাকলে পরিষ্কার করুন।"
+    ],
+    "conditions": "তাপমাত্রা স্বাভাবিক হলে কন্ট্রোলার নিজে রিসেট হয়।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er16",
+   "controller": "NICE900",
+   "code": "Er16",
+   "description": "EEPROM fault",
+   "conditions": "",
+   "solution": [
+    "Cause: An EEPROM reading or writing abnormality occurs.",
+    "Action: Contact the agent or vendor."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "EEPROM ফল্ট",
+    "solution": [
+     "কন্ট্রোলার বন্ধ করে ১০ মিনিট পর আবার চালু করে দেখুন। আবার এলে কন্ট্রোল বোর্ডের সমস্যা; R&I-কে জানান, সরবরাহকারীর সাথে যোগাযোগ করতে হবে।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er18",
+   "controller": "NICE900",
+   "code": "Er18",
+   "description": "Current detection fault",
+   "conditions": "",
+   "solution": [
+    "Cause: The control board is abnormal.",
+    "Action: Contact the agent or vendor."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "কারেন্ট ডিটেকশন ফল্ট",
+    "solution": [
+     "কন্ট্রোল বোর্ডের সমস্যা। R&I-কে জানান, সরবরাহকারীর সাথে যোগাযোগ করতে হবে।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er19",
+   "controller": "NICE900",
+   "code": "Er19",
+   "description": "Motor auto-tuning timeout",
+   "conditions": "Not reset automatically.",
+   "solution": [
+    "Cause: The motor parameters are incorrectly set.",
+    "Cause: Parameter identification times out.",
+    "Cause: The encoder for the PMSM is abnormal.",
+    "Action: Enter the motor parameters correctly.",
+    "Action: Check the lead wire of the motor.",
+    "Action: Check wiring of the encoder and ensure the PPR is set correctly."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93,
+     31
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "মোটর অটো-টিউনিং টাইমআউট",
+    "solution": [
+     "মোটরের নেমপ্লেট অনুযায়ী F1-00 থেকে F1-05 ঠিক করে দিন।",
+     "মোটরের লিড তার (U, V, W) ঠিকমতো লাগানো আছে কিনা দেখুন।",
+     "এনকোডারের তার (+24V, COM, PGA, PGB, PGZ) আর PPR (F2-14) ঠিক আছে কিনা দেখে আবার অটো-টিউনিং করুন।"
+    ],
+    "conditions": "এই ফল্ট নিজে রিসেট হয় না।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er20",
+   "controller": "NICE900",
+   "code": "Er20",
+   "description": "Encoder fault",
+   "conditions": "",
+   "solution": [
+    "Cause: The encoder model is improper.",
+    "Cause: Wiring of the encoder is incorrect.",
+    "Action: Use an open-collector ABZ phase encoder.",
+    "Action: Eliminate wiring problems. If Er20 is reported during auto-tuning, exchange two of the UVW phases (or encoder phases A and B) and auto-tune again."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     93,
+     30,
+     59
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "এনকোডার ফল্ট",
+    "solution": [
+     "এনকোডারের ধরন ঠিক কিনা দেখুন: open-collector বা push-pull ABZ এনকোডার লাগে।",
+     "এনকোডারের তার ঠিক করুন। শিল্ড শুধু কন্ট্রোলারের দিকে আর্থ করুন।",
+     "অটো-টিউনিংয়ের সময় Er20 এলে মোটরের যেকোনো দুটো ফেজ (U, V, W) অথবা এনকোডারের A ও B বদলে আবার অটো-টিউনিং করুন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er26",
+   "controller": "NICE900",
+   "code": "Er26",
+   "description": "Parameter setting incorrect",
+   "conditions": "Only a prompt, not recorded as a fault.",
+   "solution": [
+    "Cause: F5-01 (Door open time limit) is smaller than the total door open time.",
+    "Cause: F5-02 (Door close time limit) is smaller than the total door close time.",
+    "Cause: During door width auto-tuning, F0-02 is not set to 2 or F0-01 is not set to 1.",
+    "Cause: F0-00 is set to 0 (SVC) when the controller drives a PMSM.",
+    "Action: Set F5-01 larger than the total door open time.",
+    "Action: Set F5-02 larger than the total door close time.",
+    "Action: Set F0-02 to 2 and F0-01 to 1 during door width auto-tuning.",
+    "Action: When F1-00 = 1 (PMSM), set F0-00 = 1 (CLVC)."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     94,
+     70
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "প্যারামিটার সেটিং ভুল",
+    "solution": [
+     "F5-01 (Door open time limit) দরজা খুলতে মোট যত সময় লাগে তার চেয়ে বড় দিন।",
+     "F5-02 (Door close time limit) দরজা বন্ধ হতে মোট যত সময় লাগে তার চেয়ে বড় দিন।",
+     "ডোর উইডথ অটো-টিউনিংয়ের সময় F0-02 = 2 আর F0-01 = 1 রাখুন।",
+     "PMSM মোটর হলে (F1-00 = 1) F0-00 = 1 (CLVC) দিন।",
+     "F5-03 (Low speed running time limit) ব্যবহার করলে সেটা দরজা খোলা আর বন্ধের মোট সময়ের সমান বা বেশি দিন।"
+    ],
+    "conditions": "এটা শুধু সতর্কবার্তা, ফল্ট রেকর্ডে থাকে না।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er27",
+   "controller": "NICE900",
+   "code": "Er27",
+   "description": "Door width auto-tuning fault",
+   "conditions": "Not reset automatically.",
+   "solution": [
+    "Cause: The door width obtained through door width auto-tuning is smaller than 20 pulses.",
+    "Cause: Distance control running is performed before door width auto-tuning.",
+    "Action: Check wiring of the encoder and related parameters.",
+    "Action: Check the mechanical system of the door machine.",
+    "Action: Perform door width auto-tuning before starting distance control running."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     94,
+     35
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "ডোর উইডথ অটো-টিউনিং ফল্ট",
+    "solution": [
+     "এনকোডারের তার আর প্যারামিটার (F2-14) দেখুন: অটো-টিউনিংয়ে পাওয়া দরজার প্রস্থ ২০ পালসের কম এসেছে।",
+     "দরজার মেকানিক্যাল অংশ দেখুন: বেল্ট, পুলি, রেলে বাধা আছে কিনা।",
+     "Distance control চালানোর আগে ডোর উইডথ অটো-টিউনিং করুন: F0-02 = 2, F6-00 = 1, তারপর OPEN বা CLOSE চাপুন।"
+    ],
+    "conditions": "এই ফল্ট নিজে রিসেট হয় না।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er28",
+   "controller": "NICE900",
+   "code": "Er28",
+   "description": "Door open timeout",
+   "conditions": "The controller can reset automatically.",
+   "solution": [
+    "Cause: The door open limit signal is abnormal or incorrectly set.",
+    "Cause: The wire to the pulse encoder is broken.",
+    "Action: Check the door open limit signal.",
+    "Action: Check wiring of the encoder."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     94,
+     69
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "দরজা খোলার সময় শেষ",
+    "solution": [
+     "দরজা খোলার লিমিট সুইচ ও সিগন্যাল (F9-এ সেটিং, NO/NC) ঠিক আছে কিনা দেখুন।",
+     "এনকোডারের তার ছেঁড়া বা ঢিলা কিনা দেখুন।",
+     "দরজা খোলার সময়সীমা F5-01 (ডিফল্ট 30 s) দরজার আসল খোলার সময়ের চেয়ে বড় কিনা দেখুন।"
+    ],
+    "conditions": "কন্ট্রোলার নিজে রিসেট হতে পারে।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er30",
+   "controller": "NICE900",
+   "code": "Er30",
+   "description": "Low speed door open/close timeout",
+   "conditions": "The controller can reset automatically.",
+   "solution": [
+    "Cause: The door open/close limit signal is abnormal or incorrectly set.",
+    "Cause: The wire of the pulse encoder is broken.",
+    "Action: Check the door close limit signal.",
+    "Action: Check wiring of the encoder."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     94,
+     70
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "কম গতিতে খোলা/বন্ধের সময় শেষ",
+    "solution": [
+     "দরজা খোলা ও বন্ধের লিমিট সুইচ আর সিগন্যাল ঠিক আছে কিনা দেখুন।",
+     "এনকোডারের তার ছেঁড়া বা ঢিলা কিনা দেখুন।",
+     "F5-03 (Low speed running time limit) দরজার আসল খোলা-বন্ধের সময়ের চেয়ে বড় কিনা দেখুন।"
+    ],
+    "conditions": "কন্ট্রোলার নিজে রিসেট হতে পারে।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er31",
+   "controller": "NICE900",
+   "code": "Er31",
+   "description": "Door open hindered protection",
+   "conditions": "The controller can reset automatically.",
+   "solution": [
+    "Cause: The guide rail of the elevator door is blocked by stuff.",
+    "Cause: The door open hindering parameters are incorrectly set.",
+    "Action: Clear the stuff in the guide rail.",
+    "Action: Set the upper limit of door open torque to a proper value.",
+    "Action: Set F3-11 (Door open hindered judging time) to a proper value."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     94,
+     64
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "দরজা খোলায় বাধা",
+    "solution": [
+     "দরজার গাইড রেল ও সিলে কিছু আটকে আছে কিনা দেখুন, পরিষ্কার করুন। হাতে দরজা টেনে দেখুন সহজে চলে কিনা।",
+     "দরজা খোলার বাধার টর্ক F3-09 (ডিফল্ট 80%) ঠিক মান দিন।",
+     "F3-11 (Door open hindered judging time) ঠিক মান দিন।"
+    ],
+    "conditions": "কন্ট্রোলার নিজে রিসেট হতে পারে।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er32",
+   "controller": "NICE900",
+   "code": "Er32",
+   "description": "Speed deviation protection",
+   "conditions": "",
+   "solution": [
+    "Cause: Acceleration or deceleration is too abrupt.",
+    "Cause: The motor angle obtained through auto-tuning is incorrect, causing runaway.",
+    "Cause: The speed deviation setting and time are too small.",
+    "Action: Increase the acceleration or deceleration time.",
+    "Action: Perform angle auto-tuning again.",
+    "Action: Change the value of F5-16 and F5-17."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     95,
+     72
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "স্পিড ডেভিয়েশন সুরক্ষা",
+    "solution": [
+     "ত্বরণ বা গতি কমানো খুব হঠাৎ কিনা দেখুন: F3-01, F3-04, F3-06, F4-01, F4-04, F4-06 সময় বাড়ান।",
+     "অটো-টিউনিংয়ে পাওয়া মোটর অ্যাঙ্গেল (F1-14) ভুল হতে পারে: মোটর অটো-টিউনিং আবার করুন, সম্ভব হলে no-load।",
+     "F5-16 (Speed deviation threshold) আর F5-17 (সময়) খুব কম কিনা দেখে ঠিক মান দিন।"
+    ]
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  },
+  {
+   "id": "nice900-er33",
+   "controller": "NICE900",
+   "code": "Er33",
+   "description": "Door close limit switch abnormal",
+   "conditions": "The controller can run based on the encoder signals and resets automatically when the switch becomes normal.",
+   "solution": [
+    "Cause: The signal is not detected during door close when the limit switch is used in distance control mode.",
+    "Action: Check whether the switch is installed. If not, cancel the input signal setting.",
+    "Action: Check whether wiring of the switch is correct.",
+    "Action: Check whether the switch is damaged."
+   ],
+   "subcodes": [],
+   "source": {
+    "manual": "NICE900 Integrated Door Machine Controller User Manual",
+    "version": "V0.0 · Data code 19010269",
+    "file": "Nice_900_door_inverter_new.pdf",
+    "pages": [
+     95
+    ]
+   },
+   "revision": 1,
+   "bn": {
+    "description": "দরজা বন্ধের লিমিট সুইচ অস্বাভাবিক",
+    "solution": [
+     "দরজা বন্ধের লিমিট সুইচ লাগানো আছে কিনা দেখুন। না থাকলে F9-এ সেই ইনপুট সেটিং (13/113) বাতিল করুন।",
+     "সুইচের তার ঠিক আছে কিনা দেখুন।",
+     "সুইচ নষ্ট কিনা দেখুন; নষ্ট হলে বদলান।"
+    ],
+    "conditions": "কন্ট্রোলার এনকোডার দিয়ে চলতে পারে; সুইচ ঠিক হলে নিজে রিসেট হয়।"
+   },
+   "kind": "error",
+   "fields": [],
+   "category": "",
+   "sourceNote": ""
+  }
+ ]
+}
