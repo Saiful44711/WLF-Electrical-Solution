@@ -331,3 +331,9 @@ html[data-theme=dark] .test-tag{background:#78350f;color:#fde68a}
 .lh-items{margin:0;padding-left:18px}
 .lh-items li small{display:inline;margin-left:4px;opacity:.75}
 .lift-line{margin:4px 0 8px}
+/* v3.4.0: login page lists every module (15) in three columns on wide screens */
+.hero-calculations .calculation-directory{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:1200px){.hero-calculations .calculation-directory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.auth-hero>*{flex-shrink:0}
+.auth-hero .feat{gap:10px}
+.auth-hero .credit{margin-top:18px}

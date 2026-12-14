@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF সফটওয়্যার অন্য অ্যাকাউন্টে সরানোর নির্দেশিকা</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2b0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body><main>
+<header><p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 3.4.0 · ১৪ ডিসেম্বর ২০২৬</p>
+<h1>নতুন Supabase ও GitHub অ্যাকাউন্টে সফটওয়্যার সরানো</h1>
+<p>নতুন Gmail দিয়ে বানানো নতুন Supabase প্রজেক্ট আর নতুন GitHub রিপোজিটরিতে পুরো সফটওয়্যার চালু করার ধাপ। দুটো পথ আছে; আগে ঠিক করুন কোনটা লাগবে।</p></header>
+<nav class="small"><a href="#choose">কোন পথ</a><a href="#need">যা লাগবে</a><a href="#gh">১. GitHub</a><a href="#sb">২. Supabase</a><a href="#db">৩. ডেটাবেস</a><a href="#fn">৪. Edge Function</a><a href="#cfg">৫. জোড়া লাগানো</a><a href="#admin">৬. Super Admin</a><a href="#after">৭. শেষ কাজ</a><a href="#problems">সমস্যা হলে</a></nav>
+
+<section id="choose"><h2>কোন পথ বেছে নেবেন</h2>
+<div class="scroll"><table>
+<tr><th></th><th>পথ ক: ফাঁকা কপি</th><th>পথ খ: পুরো স্থানান্তর</th></tr>
+<tr><td>কখন</td><td>স্ট্যান্ডবাই কপি, অনুশীলন, বা নতুন করে শুরু</td><td>লাইভ সফটওয়্যার পুরোপুরি নতুন অ্যাকাউন্টে নেওয়া</td></tr>
+<tr><td>ডেটা</td><td>কোনো রিকুয়েস্ট, QMS, ইউজার নেই</td><td>সব ডেটা, ইউজার ও তাদের অ্যাক্সেস, পাসওয়ার্ডসহ</td></tr>
+<tr><td>সেটিং ও রেফারেন্স</td><td>চাইলে Full backup ফাইল থেকে ফেরানো যায় (ধাপ ৭)</td><td>ডেটার সাথেই আসে</td></tr>
+<tr><td>ডেটাবেস বানানো</td><td>৪ ভাগের SQL (ধাপ ৩ক)</td><td>backup-kit দিয়ে কাঠামো + ডেটা (ধাপ ৩খ)</td></tr>
+<tr><td>সময়</td><td>প্রায় ১ ঘণ্টা</td><td>প্রায় ২ ঘণ্টা, আর ৩০ মিনিট সবাইকে অ্যাপ ব্যবহার বন্ধ রাখতে বলা</td></tr>
+</table></div>
+<div class="attention">দুই পথেই <b>পুরোনো প্রজেক্ট মুছবেন না</b>। নতুনটা পুরো যাচাই হওয়ার পরও অন্তত ২ সপ্তাহ রেখে দিন।</div></section>
+
+<section id="need"><h2>যা হাতে রাখবেন</h2>
+<ul><li><code>WLF-Full-Source-v3.4.0.zip</code> খুলে রাখুন। ভেতরে <code>github/</code> (রিপোজিটরির সব ফাইল) আর <code>supabase/</code> (Edge Function, SQL, backup-kit)।</li>
+<li>একটা নতুন Gmail। Google Drive, GitHub আর Supabase তিনটাই এই Gmail দিয়ে খুলবেন।</li>
+<li>পথ খ হলে: পুরোনো প্রজেক্টের backup-kit দিয়ে নেওয়া <b>কাঠামোর CSV</b> আর <b>ডেটার CSV</b>, একই সময়ের (backup-kit-এর নির্দেশিকা ৩ নম্বর অংশ)। নেওয়ার আগে সবাইকে অ্যাপে কাজ বন্ধ রাখতে বলুন।</li></ul></section>
+
+<section id="gh"><h2>১. GitHub: নতুন রিপোজিটরি</h2>
+<ol><li>নতুন Gmail দিয়ে github.com-এ অ্যাকাউন্ট খুলুন। ইউজারনেমটা মনে রাখুন (যেমন <code>newname</code>)।</li>
+<li>উপরে ডানে <b>+</b> → <b>New repository</b> → নাম: <code>WLF-Electrical-Solution</code> → <b>Public</b> (ফ্রি GitHub Pages-এর জন্য দরকার) → <b>Create repository</b>।</li>
+<li>খালি পাতায় <b>uploading an existing file</b> লিংকে চাপুন।</li>
+<li>GitHub একবারে ১০০টার বেশি ফাইল নেয় না, তাই ৫ বারে আপলোড করুন (<code>github/</code> ফোল্ডারের ভেতর থেকে ড্র্যাগ করুন, প্রতিবার <b>Commit changes</b>, তারপর আবার <b>Add file → Upload files</b>):
+<ol><li>মূল ফাইলগুলো (README.md, package.json, package-lock.json, SQL_RUN_ORDER.txt, START_HERE_V340_BN.html, THIRD_PARTY_NOTICES.md) আর ফোল্ডার <code>.github</code>, <code>data</code>, <code>docs</code>, <code>handover</code>, <code>scripts</code>, <code>shared</code></li>
+<li>ফোল্ডার <code>supabase</code></li>
+<li>ফোল্ডার <code>tests</code></li>
+<li>ফোল্ডার <code>web</code></li>
+<li>ফোল্ডার <code>dist</code></li></ol>
+Windows-এ <code>.github</code> ফোল্ডার না দেখলে File Explorer → View → Show → Hidden items।</li>
+<li><b>Settings</b> → বাঁ দিকে <b>Pages</b> → Build and deployment → Source: <b>GitHub Actions</b>।</li>
+<li>Actions এখন একবার লাল হতে পারে, কারণ <code>web/config.js</code>-এ এখনো পুরোনো প্রজেক্টের ঠিকানা আছে। ধাপ ৫-এ ঠিক হবে।</li>
+<li>সাইটের ঠিকানা হবে: <code>https://newname.github.io/WLF-Electrical-Solution/</code> (newname-এর জায়গায় আপনার ইউজারনেম)। লিখে রাখুন।</li></ol></section>
+
+<section id="sb"><h2>২. Supabase: নতুন প্রজেক্ট</h2>
+<ol><li>নতুন Gmail দিয়ে supabase.com-এ সাইন ইন → <b>New project</b>। নাম যেমন <code>WLF-Electrical Solution</code>, Region: <b>Singapore</b> (আগেরটার মতো)। <b>Database password</b> কোথাও নিরাপদে লিখে রাখুন।</li>
+<li><b>Authentication</b> → <b>Sign In / Providers</b>: Email চালু। "Confirm email" পুরোনো প্রজেক্টে যেমন ছিল তেমন রাখুন।</li>
+<li><b>Authentication</b> → <b>URL Configuration</b>: Site URL = ধাপ ১-এর সাইটের ঠিকানা; Redirect URLs-এ একই ঠিকানার শেষে <code>**</code> যোগ করে দিন।</li>
+<li>পুরোনো প্রজেক্টে SMTP বা অন্য Auth সেটিং দেওয়া থাকলে নতুনটাতেও একই দিন (এগুলো কোনো ব্যাকআপে আসে না)।</li>
+<li><b>Database</b> → <b>Extensions</b>: <code>pg_cron</code> আর <code>pg_net</code> চালু করুন (মাসিক Drive রিপোর্ট ও ব্যাকআপের জন্য)।</li></ol></section>
+
+<section id="db"><h2>৩. ডেটাবেস</h2>
+<h3>৩ক. পথ ক (ফাঁকা কপি)</h3>
+<ol><li><b>SQL Editor</b> → <b>New query</b> → <code>supabase/fresh-install-sql/PART_1_OF_4.sql</code> পুরোটা পেস্ট → <b>Run</b>। "Success" বা ফলাফল আসা পর্যন্ত অপেক্ষা করুন।</li>
+<li>একইভাবে <b>New query</b>-তে PART 2, তারপর PART 3, তারপর PART 4। ক্রম বদলাবেন না।</li>
+<li>PART 4-এর শেষ সারি: <code>fresh_install_complete</code> = true।</li></ol>
+<div class="note">পেস্ট করতে খুব ধীর বা ব্রাউজার আটকে গেলে: <code>supabase/fresh-install-sql/</code>-এর বদলে <code>github/supabase/</code> ফোল্ডার থেকে <code>SQL_RUN_ORDER.txt</code>-এর অংশ A-র ৬২টা ফাইল একটা একটা করে একই ক্রমে চালান। ফল একই।</div>
+<h3>৩খ. পথ খ (পুরো স্থানান্তর)</h3>
+<ol><li>৩ক-র SQL <b>চালাবেন না</b>। কাঠামো ব্যাকআপ থেকেই আসবে।</li>
+<li><code>supabase/backup-kit/00_START_HERE_BN.html</code> খুলুন, অংশ <b>৫ (নতুন প্রজেক্টে সব ফেরত)</b> অনুযায়ী:
+<ol><li><code>03_RESTORE_TOOL.html</code>-এ কাঠামোর CSV → রিস্টোর SQL → নতুন প্রজেক্টের SQL Editor-এ Run।</li>
+<li>ডেটার CSV → ধরন "ব্যাকআপের মানে ফিরিয়ে দিন" → <b>লগইন অ্যাকাউন্টও</b> টিক → সব টেবিল → Part ক্রমানুসারে Run। প্রতিটা ফলাফলে <code>failed</code> কলাম ০ কিনা দেখুন।</li></ol></li>
+<li><b>চ্যাটের ছবি</b> এই ব্যাকআপে আসে না। বন্ধ রিকুয়েস্টের ছবি Monthly chat backup-এ পুরোনো Google Drive-এ আছে। খোলা রিকুয়েস্টের ছবি দরকার হলে স্থানান্তরের আগে আমাকে জানান, কপির ব্যবস্থা করে দেব।</li></ol>
+<div class="danger">লগইন অ্যাকাউন্ট (পাসওয়ার্ড) নতুন প্রজেক্টে ঢোকানো Supabase-এর অনুমতির ওপর নির্ভর করে, আসল Supabase-এ এটা পরীক্ষা করা যায়নি। auth সারিতে <code>failed</code> এলে বাকি ডেটা ঠিকই আসে; তখন ইউজাররা Request access দিয়ে আবার রেজিস্টার করবে, অথবা ফলাফলের স্ক্রিনশট আমাকে পাঠান।</div></section>
+
+<section id="fn"><h2>৪. Edge Function (তিনটা)</h2>
+<ol><li>Supabase → <b>Edge Functions</b> → <b>Deploy a new function</b> → <b>Via Editor</b>।</li>
+<li>নাম হুবহু <code>wlf-maintenance</code> → কোডের জায়গায় <code>supabase/edge-function/wlf-maintenance/index.ts</code>-এর পুরোটা পেস্ট → <b>Deploy</b>।</li>
+<li>একইভাবে <code>wlf-admin</code> (<code>edge-function/wlf-admin/index.ts</code>) আর <code>wlf-push</code> (<code>edge-function/wlf-push/index.ts</code>)।</li>
+<li>প্রতিটা ফাংশন খুলে <b>Details</b>/<b>Settings</b>-এ <b>Verify JWT</b> (JWT verification) <b>বন্ধ</b> করে Save।</li>
+<li><b>Edge Functions</b> → <b>Secrets</b>:
+<ul><li><code>PUSH_SUBJECT</code> = <code>mailto:</code> + আপনার ইমেইল (যেমন <code>mailto:newname@gmail.com</code>)।</li>
+<li>Google Drive-এ রিপোর্ট ও ব্যাকআপ চাইলে <code>WLF_GOOGLE_CLIENT_ID</code>, <code>WLF_GOOGLE_CLIENT_SECRET</code>, <code>WLF_GOOGLE_REFRESH_TOKEN</code>। নতুন Gmail-এর জন্য নতুন করে বানাতে হবে: <code>github/docs/v210/GOOGLE_DRIVE_SETUP_BN.html</code>।</li>
+<li><code>SUPABASE_URL</code> ও key Supabase নিজেই দেয়, হাতে দিতে হবে না।</li></ul></li></ol></section>
+
+<section id="cfg"><h2>৫. অ্যাপকে নতুন প্রজেক্টে জোড়া</h2>
+<ol><li>Supabase → <b>Project Settings</b> → <b>API Keys</b>: <b>Publishable key</b> (<code>sb_publishable_</code> দিয়ে শুরু) কপি করুন। <b>Secret key কখনো নেবেন না।</b></li>
+<li>Project Settings → <b>Data API</b> (বা General): Project URL কপি করুন (<code>https://….supabase.co</code>)।</li>
+<li>নতুন GitHub রিপোজিটরিতে <code>web/config.js</code> খুলুন → পেন্সিল (Edit) → <code>supabaseUrl:'…'</code> আর <code>supabasePublishableKey:'…'</code>-এর ভেতরের লেখা নতুন দুটো দিয়ে বদলান → <b>Commit changes</b>।</li>
+<li>Actions-এ "Deploy WLF PWA to GitHub Pages" সবুজ হওয়া পর্যন্ত অপেক্ষা করুন (১৫–২০ মিনিট)। লাল হলে FAILURE SUMMARY আমাকে পাঠান।</li></ol></section>
+
+<section id="admin"><h2>৬. প্রথম Super Admin</h2>
+<p><b>পথ খ-তে এই ধাপ লাগে না</b>: পুরোনো ইউজার ও তাদের অ্যাক্সেস চলে এসেছে।</p>
+<ol><li>নতুন সাইট খুলুন → <b>Request access</b> → নিজের নাম, ID, সেকশন, ইমেইল, পাসওয়ার্ড দিয়ে রেজিস্টার।</li>
+<li><code>supabase/02_FIRST_SUPER_ADMIN.sql</code> (github ফোল্ডারে <code>supabase/</code>) Notepad-এ খুলুন, ভেতরের ইমেইলটা ঠিক আপনার রেজিস্টার করা ইমেইল দিয়ে বদলান।</li>
+<li>SQL Editor → New query → পেস্ট → Run। এরপর লগইন করলে আপনি Super Admin।</li></ol></section>
+
+<section id="after"><h2>৭. শেষ কাজ ও যাচাই</h2>
+<ol><li>Storage &amp; Backup → <b>System status</b>: App, Database, Edge Function তিনটাই <b>3.4.0</b>।</li>
+<li>পথ ক-তে পুরোনো সেটিং চাইলে: পুরোনো সাইটে Storage &amp; Backup → Settings and reference data → <b>Backup now</b> (ফাইল ডাউনলোড হয়) → নতুন সাইটে <b>Restore from a backup file</b>। এতে Components Data, Hardware Database, Troubleshooting, ফর্ম, সেটিং, Documents Links আসে; ইউজার আসে না।</li>
+<li>Storage &amp; Backup-এ মাসিক রিপোর্ট, Monthly Excel backup আর Monthly chat backup <b>Turn on</b> করুন (Google Drive secret দেওয়া থাকলে)।</li>
+<li>Super Admin, Admin, R&amp;I ও সাধারণ ইউজার দিয়ে লগইন করে কয়েকটা পুরোনো রিকুয়েস্ট, QMS রেকর্ড আর চ্যাট খুলে দেখুন (পথ খ)।</li>
+<li>সব ঠিক হলে সবাইকে নতুন লিংক দিন। প্রত্যেককে একবার লগইন করতে হবে, আর ফোনে নোটিফিকেশন আবার চালু করতে হবে; ফোনে ইনস্টল করা থাকলে নতুন লিংক থেকে আবার Install।</li>
+<li>পুরোনো সাইটে একটা Announcement দিন: "নতুন ঠিকানা: …"।</li></ol></section>
+
+<section id="problems"><h2>সমস্যা হলে</h2>
+<div class="scroll"><table>
+<tr><th>যা দেখছেন</th><th>কারণ</th><th>যা করবেন</th></tr>
+<tr><td>সাইটে "Setup required"</td><td><code>web/config.js</code> ঠিক হয়নি বা Actions শেষ হয়নি</td><td>দুটো মান আবার মিলিয়ে দেখুন, Actions সবুজ হওয়া পর্যন্ত অপেক্ষা করুন, Ctrl+F5</td></tr>
+<tr><td>Actions লাল: "Check public configuration"</td><td>key-টা publishable না, বা URL ভুল</td><td><code>sb_publishable_</code> দিয়ে শুরু হওয়া key দিন; secret key দেবেন না</td></tr>
+<tr><td>Upload-এ "Yowza, that's a lot of files"</td><td>একবারে ১০০টার বেশি</td><td>ধাপ ১-এর মতো ভাগে ভাগে আপলোড করুন</td></tr>
+<tr><td>PART চালাতে ERROR</td><td>ক্রম ভুল বা আগের PART অর্ধেক চলেছে</td><td>Error-এর স্ক্রিনশট পাঠান; খালি প্রজেক্টে নতুন করে শুরু করাই সহজ</td></tr>
+<tr><td>লগইনের পর মেনু নেই</td><td>Super Admin বানানো হয়নি</td><td>ধাপ ৬-এর SQL ঠিক ইমেইল দিয়ে চালান</td></tr>
+<tr><td>System status-এ Edge Function লাল</td><td>ফাংশনের নাম বা কোড ভুল, বা Verify JWT চালু</td><td>নাম হুবহু <code>wlf-maintenance</code>, কোড আবার পেস্ট করে Deploy, Verify JWT বন্ধ</td></tr>
+<tr><td>Excel Drive-এ যায় না</td><td>Google secret নেই</td><td>ধাপ ৪-এর Google অংশ; ডাউনলোড ততক্ষণ কাজ করে</td></tr>
+</table></div></section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer></main></body></html>

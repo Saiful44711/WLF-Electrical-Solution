@@ -1,117 +1,119 @@
-v2.9.7: run supabase/UPDATE_V297.sql after UPDATE_V296.sql (v297_ready = true, chat_tick_ready = true, photo_delete_rule_ready = true, monthly_chat_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.9.8: run supabase/UPDATE_V298.sql after UPDATE_V297.sql (v298_ready = true, qms_drafts_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package; only its version changed).
-v2.9.9: run supabase/UPDATE_V299.sql after UPDATE_V298.sql (v299_ready = true, auto_check_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package; only its version changed).
-v2.9.6: run supabase/UPDATE_V296.sql after UPDATE_V295.sql (v296_ready = true, site_wait_ready = true, chat_ready = true, photo_storage_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.9.5: run supabase/UPDATE_V295.sql after UPDATE_V294.sql (v295_ready = true, test_mark_ready = true, lift_history_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.9.4: run supabase/UPDATE_V294.sql after UPDATE_V293.sql (v294_ready = true, presence_protected = true, admin_log_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.9.3: run supabase/UPDATE_V293.sql after UPDATE_V292.sql (v293_ready = true, not_solved_closed = true, tick_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.9.2: run supabase/UPDATE_V292.sql after UPDATE_V291.sql (v292_ready = true, items_ready = true, ticks_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.9.1: run supabase/UPDATE_V291.sql after UPDATE_V290.sql (v291_ready = true, report_ready = true, status_tick_ready = true, warranty_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.9.0: run supabase/UPDATE_V290.sql after UPDATE_V289.sql (v290_ready = true, sales_ready = true, observation_ready = true, qms_breakdown_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.9: run supabase/UPDATE_V289.sql after UPDATE_V288.sql (v289_ready = true, qms_groups_ready = true, ri_access_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.8: run supabase/UPDATE_V288.sql after UPDATE_V287.sql (v288_ready = true, multi_assignee = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.7: run supabase/UPDATE_V287.sql after UPDATE_V286.sql (v287_ready = true, installation_area = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.6: run supabase/UPDATE_V286.sql after UPDATE_V285.sql (v286_ready = true, activity_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.5: run supabase/UPDATE_V285.sql after UPDATE_V284.sql (v285_ready = true, area_forms = 2), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.4: run supabase/UPDATE_V284.sql after UPDATE_V283.sql (v284_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.3: run supabase/UPDATE_V283.sql after UPDATE_V282.sql (v283_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-v2.8.2: run supabase/UPDATE_V282.sql after UPDATE_V281.sql (v282_ready = true, serial_312743 = 261129...2035).
-v2.8.1: run supabase/UPDATE_V281.sql after UPDATE_V280.sql (v281_ready = true).
-v2.8.0: run supabase/UPDATE_V280.sql after UPDATE_V278.sql (v280_ready = true).
-WLF Electrical Solution v2.8.3 - SQL run order
+WLF Electrical Solution - SQL run order (v3.4.0)
 
-v2.7.8: run supabase/UPDATE_V278.sql after UPDATE_V277.sql (v278_ready = true). Database only.
+A. NEW, EMPTY Supabase project: run these 62 files once, top to bottom (all in supabase/).
+   Or run handover/install_fresh.sh, or paste the 4 parts of handover/fresh-install-sql/ in the SQL Editor.
+   Then register in the app and run supabase/02_FIRST_SUPER_ADMIN.sql with your own email.
 
-v2.7.7: run supabase/UPDATE_V277.sql after UPDATE_V276.sql (v277_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+   01_SETUP.sql
+   UPDATE_V210.sql
+   UPDATE_V220.sql
+   UPDATE_SUPPORT_FORMS_20261107.sql
+   UPDATE_DAMAGE_DEMAND_20261107.sql
+   UPDATE_WORKSPACE_20261107.sql
+   UPDATE_SECTIONS_V230.sql
+   UPDATE_V240.sql
+   UPDATE_V250.sql
+   UPDATE_V251.sql
+   UPDATE_V252.sql
+   UPDATE_V253.sql
+   UPDATE_V254.sql
+   UPDATE_V255.sql
+   UPDATE_V256.sql
+   UPDATE_V257.sql
+   UPDATE_V258.sql
+   UPDATE_V259.sql
+   UPDATE_V260.sql
+   UPDATE_V261.sql
+   UPDATE_V262.sql
+   UPDATE_V263.sql
+   UPDATE_V264.sql
+   UPDATE_V265.sql
+   UPDATE_V266.sql
+   UPDATE_V267.sql
+   UPDATE_V268.sql
+   UPDATE_V270.sql
+   UPDATE_V271.sql
+   UPDATE_V272.sql
+   UPDATE_V273.sql
+   UPDATE_V274.sql
+   UPDATE_V275.sql
+   UPDATE_V276.sql
+   UPDATE_V277.sql
+   UPDATE_V278.sql
+   UPDATE_V280.sql
+   UPDATE_V281.sql
+   UPDATE_V282.sql
+   UPDATE_V283.sql
+   UPDATE_V284.sql
+   UPDATE_V285.sql
+   UPDATE_V286.sql
+   UPDATE_V287.sql
+   UPDATE_V288.sql
+   UPDATE_V289.sql
+   UPDATE_V290.sql
+   UPDATE_V291.sql
+   UPDATE_V292.sql
+   UPDATE_V293.sql
+   UPDATE_V294.sql
+   UPDATE_V295.sql
+   UPDATE_V296.sql
+   UPDATE_V297.sql
+   UPDATE_V298.sql
+   UPDATE_V299.sql
+   UPDATE_V300.sql
+   UPDATE_V310.sql
+   UPDATE_V311.sql
+   UPDATE_V320.sql
+   UPDATE_V330.sql
+   UPDATE_V340.sql
 
-v2.7.6: run supabase/UPDATE_V276.sql after UPDATE_V275.sql (v276_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-
-v2.7.5: run supabase/UPDATE_V275.sql after UPDATE_V274.sql (v275_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-
-v2.7.4: run supabase/UPDATE_V274.sql after UPDATE_V273.sql (v274_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-
-v2.7.3: run supabase/UPDATE_V273.sql after UPDATE_V272.sql (hide project; v273_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-
-v2.7.2: run supabase/UPDATE_V272.sql after UPDATE_V271.sql, then redeploy the wlf-maintenance Edge Function (index.ts from this package).
-
-v2.7.1: run supabase/UPDATE_V271.sql after UPDATE_V270.sql (Admin Panel QMS and Supplier Claim dashboards, read-only).
+B. EXISTING project: run only the files after the version you have (System status shows the database version).
+   Every file stops by itself if the one before it is missing, and can be run twice safely.
 
 v2.7.0 (monthly reports): run UPDATE_V270.sql once (needs UPDATE_V268.sql; v2.6.9 had no SQL)
    -> v270_ready = true. It also tries to switch on pg_cron and pg_net; if they stay off,
    switch them on in Database > Extensions and run UPDATE_V270.sql again.
    Then REPLACE the Edge Function wlf-maintenance with edge-function/wlf-maintenance/index.ts (ONE file),
    Deploy, Verify JWT OFF. Then upload WLF-GitHub-v2.7.0-UPLOAD.zip. Then Storage & Backup > Monthly reports > Turn on.
-
-A) EXISTING live project (v2.6.2 needs UPDATE_V261.sql, which needs UPDATE_V260.sql):
-   1. backup-kit: 01_STRUCTURE_BACKUP.sql and 02_DATA_BACKUP.sql (download both CSVs)
-   2a. UPDATE_V262.sql (needs UPDATE_V261.sql) -> documents_permission_ready = true, v262_ready = true
-   2b. UPDATE_V263.sql (needs UPDATE_V262.sql) -> usage_archive_ready = true, full_backup_ready = true, v263_ready = true
-   2c. UPDATE_V264.sql (needs UPDATE_V263.sql) -> admin_panel_ready = true, permission_label starts with "Admin Panel /", v264_ready = true
-   2d. UPDATE_V265.sql (needs UPDATE_V264.sql) -> mot_paid_rows = 12, nice_paid_rows = 18, paid_note_ready = true, v265_ready = true
-   2g. UPDATE_V268.sql (needs UPDATE_V267.sql) -> v268_ready = true  (Catalogue model import: replaceCatalogueTables)
-   2h. UPDATE_V270.sql (needs UPDATE_V268.sql) -> v270_ready = true  (monthly reports to Google Drive)
-       (Excel backup modules, history delete, QMS lifts in Recycle bin, Documents Links permission)
-   2. UPDATE_V261.sql FIRST (needs UPDATE_V260.sql, which needs UPDATE_V259.sql)
-      -> unconverted_parts = 0, v261_ready = true  (QMS shared snapshot rows, Storage & Backup actions)
-   2b. only if V260 is not applied yet: UPDATE_V260.sql first
-      (V260 result: mot_faceplates = 6, motcube_models = 3, forms_with_controller_model >= 3, v260_ready = true)
-         (COP Faceplate models, MOTCUBE tables, Controller Model on Support forms,
-          QMS serial/MOTCUBE checks, Components Data CSV import)
-   3. Edge Function wlf-maintenance (CHANGED in v2.6.4: QMS Output Tables sheet): REPLACE the code with edge-function/wlf-maintenance/index.ts (ONE file) and Deploy (Verify JWT OFF). wlf-admin and wlf-push: no change.
-   4. Upload the GitHub files (WLF-GitHub-v2.6.4-UPLOAD.zip)
-   5. Components Data page -> Import CSV -> Components-Data-2026-11-20.csv (replaces all rows)
-
-B) NEW empty project built from source (staging / disaster recovery without a backup):
-   full-source/supabase/01_SETUP.sql
-   full-source/supabase/UPDATE_V210.sql
-   full-source/supabase/UPDATE_V220.sql
-   full-source/supabase/UPDATE_SUPPORT_FORMS_20261107.sql
-   full-source/supabase/UPDATE_DAMAGE_DEMAND_20261107.sql
-   full-source/supabase/UPDATE_WORKSPACE_20261107.sql
-   full-source/supabase/UPDATE_SECTIONS_V230.sql
-   full-source/supabase/UPDATE_V240.sql
-   full-source/supabase/UPDATE_V250.sql
-   full-source/supabase/UPDATE_V251.sql
-   full-source/supabase/UPDATE_V252.sql
-   full-source/supabase/UPDATE_V253.sql
-   full-source/supabase/UPDATE_V254.sql
-   full-source/supabase/UPDATE_V255.sql
-   full-source/supabase/UPDATE_V256.sql
-   full-source/supabase/UPDATE_V257.sql
-   full-source/supabase/UPDATE_V258.sql
-   full-source/supabase/UPDATE_V259.sql
-   full-source/supabase/UPDATE_V260.sql
-   full-source/supabase/UPDATE_V261.sql
-   full-source/supabase/UPDATE_V262.sql
-   full-source/supabase/UPDATE_V263.sql
-   full-source/supabase/UPDATE_V264.sql
-   full-source/supabase/UPDATE_V265.sql
-   full-source/supabase/UPDATE_V266.sql
-   full-source/supabase/UPDATE_V267.sql
-   full-source/supabase/UPDATE_V268.sql
-   full-source/supabase/UPDATE_V270.sql
-   then create the first Super Admin (full-source/supabase/02_FIRST_SUPER_ADMIN.sql)
-   and deploy the Edge Functions in full-source/supabase/functions/
-   (wlf-admin, wlf-maintenance, wlf-push - all with Verify JWT OFF).
-
-C) NEW project from a backup (keeps all data): backup-kit/00_START_HERE_BN.html, section 5.
-   Note: the data backup also holds the notification keys and device list
-   (wlf_private.push_keys / push_subscriptions). Keep the data CSV private.
-
-D) The Recycle bin keeps deleted document links, folders, sub menus, project tasks
-   and announcements as rows of wlf_private.recycle_bin until Super Admin deletes them permanently.
-
+v2.7.1: run supabase/UPDATE_V271.sql after UPDATE_V270.sql (Admin Panel QMS and Supplier Claim dashboards, read-only).
+v2.7.2: run supabase/UPDATE_V272.sql after UPDATE_V271.sql, then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.7.3: run supabase/UPDATE_V273.sql after UPDATE_V272.sql (hide project; v273_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.7.4: run supabase/UPDATE_V274.sql after UPDATE_V273.sql (v274_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.7.5: run supabase/UPDATE_V275.sql after UPDATE_V274.sql (v275_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.7.6: run supabase/UPDATE_V276.sql after UPDATE_V275.sql (v276_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.7.7: run supabase/UPDATE_V277.sql after UPDATE_V276.sql (v277_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.7.8: run supabase/UPDATE_V278.sql after UPDATE_V277.sql (v278_ready = true). Database only.
+v2.8.0: run supabase/UPDATE_V280.sql after UPDATE_V278.sql (v280_ready = true).
+v2.8.1: run supabase/UPDATE_V281.sql after UPDATE_V280.sql (v281_ready = true).
+v2.8.2: run supabase/UPDATE_V282.sql after UPDATE_V281.sql (v282_ready = true, serial_312743 = 261129...2035).
+v2.8.3: run supabase/UPDATE_V283.sql after UPDATE_V282.sql (v283_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.8.4: run supabase/UPDATE_V284.sql after UPDATE_V283.sql (v284_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.8.5: run supabase/UPDATE_V285.sql after UPDATE_V284.sql (v285_ready = true, area_forms = 2), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.8.6: run supabase/UPDATE_V286.sql after UPDATE_V285.sql (v286_ready = true, activity_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.8.7: run supabase/UPDATE_V287.sql after UPDATE_V286.sql (v287_ready = true, installation_area = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.8.8: run supabase/UPDATE_V288.sql after UPDATE_V287.sql (v288_ready = true, multi_assignee = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.8.9: run supabase/UPDATE_V289.sql after UPDATE_V288.sql (v289_ready = true, qms_groups_ready = true, ri_access_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.0: run supabase/UPDATE_V290.sql after UPDATE_V289.sql (v290_ready = true, sales_ready = true, observation_ready = true, qms_breakdown_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.1: run supabase/UPDATE_V291.sql after UPDATE_V290.sql (v291_ready = true, report_ready = true, status_tick_ready = true, warranty_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.2: run supabase/UPDATE_V292.sql after UPDATE_V291.sql (v292_ready = true, items_ready = true, ticks_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.3: run supabase/UPDATE_V293.sql after UPDATE_V292.sql (v293_ready = true, not_solved_closed = true, tick_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.4: run supabase/UPDATE_V294.sql after UPDATE_V293.sql (v294_ready = true, presence_protected = true, admin_log_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.5: run supabase/UPDATE_V295.sql after UPDATE_V294.sql (v295_ready = true, test_mark_ready = true, lift_history_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.6: run supabase/UPDATE_V296.sql after UPDATE_V295.sql (v296_ready = true, site_wait_ready = true, chat_ready = true, photo_storage_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.7: run supabase/UPDATE_V297.sql after UPDATE_V296.sql (v297_ready = true, chat_tick_ready = true, photo_delete_rule_ready = true, monthly_chat_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package).
+v2.9.8: run supabase/UPDATE_V298.sql after UPDATE_V297.sql (v298_ready = true, qms_drafts_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package; only its version changed).
+v2.9.9: run supabase/UPDATE_V299.sql after UPDATE_V298.sql (v299_ready = true, auto_check_ready = true), then redeploy the wlf-maintenance Edge Function (index.ts from this package; only its version changed).
 v3.0.0: run supabase/UPDATE_V300.sql after UPDATE_V299.sql (Problem Analysis under Technical Support,
    new tick "support:analysis"; read only, no data changes). Then redeploy wlf-maintenance (version 3.0.0).
-
 v3.1.0: run supabase/UPDATE_V310.sql after UPDATE_V300.sql (Walton Standard solar calculation with its values in
    wlf_settings 'solar_standard'; QMS hidden serial status). Then redeploy wlf-maintenance (version 3.1.0).
-
 v3.1.1: run supabase/UPDATE_V311.sql after UPDATE_V310.sql (battery for a backup time in the Walton Standard solar
    calculation; adds the backup defaults to wlf_settings 'solar_standard'). Then redeploy wlf-maintenance (3.1.1).
-
 v3.2.0: run supabase/UPDATE_V320.sql after UPDATE_V311.sql (Troubleshooting sections NICE900 Door Inverter and
    NBSL G220 Door Inverter, English + Bangla; auto check for the two door drive categories). Then redeploy wlf-maintenance (3.2.0).
-
 v3.3.0: run supabase/UPDATE_V330.sql after UPDATE_V320.sql (Non-warranty: Hardware Issue Yes without a Damage Demand;
    QMS rear-side ticks for LOP, COP display and Transom display). Then redeploy wlf-maintenance (3.3.0).
+v3.4.0: run supabase/UPDATE_V340.sql after UPDATE_V330.sql (v340_ready = true; it only records the version), then redeploy
+   wlf-maintenance (3.4.0). Login page modules, User Management users by section and quick access panel.
+
+Older steps (before v2.7.0) are part of the list in A.

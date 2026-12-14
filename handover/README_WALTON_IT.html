@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF Electrical Solution - Walton IT Handover</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2b0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0;overflow-wrap:anywhere}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body><main>
+<header><p class="small" style="color:#cfe3ea">WLF Electrical Solution · version 3.4.0 · handover prepared 14/12/2026</p>
+<h1>Handover guide for Walton IT</h1>
+<p>How the system is built, how to install it from this source on a new server, and how to move the live data and users without loss.</p></header>
+<nav class="small"><a href="#arch">1. Architecture</a><a href="#pkg">2. Package</a><a href="#host">3. Hosting options</a><a href="#fresh">4. Fresh install</a><a href="#secrets">5. Secrets</a><a href="#move">6. Moving live data</a><a href="#self">7. Self-hosted changes</a><a href="#ops">8. Operating it</a><a href="#limits">9. Not verified</a></nav>
+
+<section id="arch"><h2>1. Architecture</h2>
+<div class="scroll"><table>
+<tr><th>Part</th><th>Technology</th><th>Where it is in the source</th></tr>
+<tr><td>Front end</td><td>Static PWA. It uses plain HTML, CSS and JavaScript, with no framework and no CDN at run time. The Supabase JS client is bundled at build time. It runs on any HTTPS static host; today it is on GitHub Pages.</td><td><code>web/</code> (source), <code>dist/</code> (built), <code>shared/</code> (logic used by browser and tests)</td></tr>
+<tr><td>Database</td><td>PostgreSQL on Supabase. All tables have RLS. Clients have no direct write access. Every action goes through one RPC (<code>public.wlf_rpc</code> → <code>wlf_private.rpc</code>), which checks role, permission tick, ownership and revision on the server.</td><td><code>supabase/01_SETUP.sql</code> + <code>supabase/UPDATE_*.sql</code></td></tr>
+<tr><td>Login</td><td>Supabase Auth (email + password). A sign-up creates a <i>Pending</i> profile. The Super Admin approves it and sets the role and permission ticks.</td><td>Trigger on <code>auth.users</code> in <code>01_SETUP.sql</code></td></tr>
+<tr><td>Server functions</td><td>Three Supabase Edge Functions (Deno), all deployed with <b>Verify JWT OFF</b>. Each checks the caller itself.
+<ul><li><code>wlf-maintenance</code>: Excel and PDF reports, backups, chat backup and Google Drive.</li>
+<li><code>wlf-admin</code>: password reset by the Super Admin.</li>
+<li><code>wlf-push</code>: Web Push notifications.</li></ul></td><td><code>supabase/functions/</code>. For the dashboard editor, use the bundled one-file version: <code>supabase/functions/wlf-maintenance/index.single.ts</code>.</td></tr>
+<tr><td>Files</td><td>Supabase Storage, private bucket <code>support-chat</code>, for chat photos (max 1 MB each). Document links point to Google Drive; the files themselves are not stored in the app.</td><td><code>UPDATE_V296.sql</code></td></tr>
+<tr><td>Live updates</td><td>Supabase Realtime (Postgres Changes), scoped by RLS.</td><td><code>web/live-workspace.js</code>, <code>web/pwa.js</code></td></tr>
+<tr><td>Scheduled jobs</td><td>pg_cron + pg_net call <code>wlf-maintenance</code> for the monthly reports, the monthly backup and the chat backup to Google Drive. These jobs are optional; the Super Admin turns them on in the app.</td><td><code>UPDATE_V270/V272/V297.sql</code></td></tr>
+<tr><td>Build and tests</td><td>Node 22+.
+<ul><li><code>npm ci</code> installs the packages.</li>
+<li><code>npm run build</code> builds the app.</li>
+<li><code>npm test</code> runs about 350 SQL and logic tests on PostgreSQL 16.</li>
+<li><code>npm run test:e2e</code> runs the Playwright browser tests.</li></ul></td><td><code>scripts/</code>, <code>tests/</code>, <code>.github/workflows/pages.yml</code></td></tr>
+</table></div>
+<p class="small">More detail: <code>docs/DEVELOPER_GUIDE.md</code> (security model, adding modules), <code>docs/BACKUP_AND_RESTORE.md</code>, <code>docs/SETUP_BN.md</code> (Bangla setup).</p></section>
+
+<section id="pkg"><h2>2. What is in the package</h2>
+<ul><li><code>WLF-GitHub-v3.4.0.zip</code> holds the complete source: the front end, all SQL from the first setup to 3.4.0, the three Edge Functions, tests, build scripts, the CI workflow and documents. This handover folder (<code>handover/</code>) is in it too.</li>
+<li><code>WLF-Supabase-v3.4.0.zip</code> holds the ready-to-paste Edge Function code, the SQL files, and the <b>backup-kit</b> (structure and data backup to CSV, plus a browser tool that turns the CSV back into restore SQL).</li></ul>
+<div class="attention"><b>Not in any package, on purpose:</b>
+<ul><li>The live data, user accounts and chat photos. They are in the live Supabase project; see section 6.</li>
+<li>Secret keys. Each new installation makes its own; see section 5.</li></ul></div></section>
+
+<section id="host"><h2>3. Hosting options</h2>
+<div class="scroll"><table>
+<tr><th>Option</th><th>What it means</th><th>Code changes</th></tr>
+<tr><td><b>A. Supabase Cloud under a Walton account</b> (recommended)</td><td>Walton IT owns a new Supabase project (Pro plan or higher for daily backups). The front end stays on GitHub Pages or moves to a Walton web server.</td><td><b>None.</b> Only <code>web/config.js</code> gets the new URL and key.</td></tr>
+<tr><td><b>B. Self-hosted Supabase</b> on a Walton server (Docker)</td><td>The full Supabase stack runs on Walton hardware: Postgres, Auth (GoTrue), Storage, Realtime, Edge Runtime and Kong. It needs HTTPS with a valid certificate.</td><td><b>Small changes needed</b>, see section 7. The app currently accepts only <code>https://*.supabase.co</code> addresses and the new <code>sb_publishable_</code> key format.</td></tr>
+<tr><td>Front end only on a Walton server</td><td>Copy <code>dist/</code> to any HTTPS static server (nginx, IIS). It works under a sub-path. The service worker needs HTTPS.</td><td>None. After a move, users log in once again and re-enable notifications, because browser storage belongs to the old web address.</td></tr>
+</table></div>
+<div class="note">The app does not run on a plain PHP/MySQL server. It needs the Supabase services listed in section 1.</div></section>
+
+<section id="fresh"><h2>4. Fresh install on an empty project</h2>
+<ol><li><b>Create the project.</b> In Authentication:
+<ul><li>Keep the Email provider on.</li>
+<li>Set the Site URL to the address where the front end will run.</li>
+<li>Set SMTP to a Walton mail server, so that sign-up and reset mails do not hit the low built-in limit.</li></ul></li>
+<li><b>Run the SQL.</b> Run the 62 files listed in <code>handover/FRESH_INSTALL_ORDER.txt</code>, in that order. Either:
+<ul><li>with the script: <code>./handover/install_fresh.sh 'postgresql://postgres:PASSWORD@HOST:5432/postgres'</code> (needs <code>psql</code>; it refuses to run on a database that already has WLF tables), or</li>
+<li>by pasting the 4 ready parts in <code>handover/fresh-install-sql/</code> (PART_1_OF_4.sql to PART_4_OF_4.sql) into the SQL Editor, one after the other, or each of the 62 files in the same order.</li></ul>
+Every file is a transaction and ends with a check row (for example <code>v330_ready = true</code>).</li>
+<li><b>Extensions.</b> Database → Extensions: turn on <code>pg_cron</code> and <code>pg_net</code>. They are needed only for the scheduled Drive reports.</li>
+<li><b>Edge Functions.</b> Deploy <code>wlf-maintenance</code>, <code>wlf-admin</code> and <code>wlf-push</code> with Verify JWT OFF. With the CLI: <code>supabase functions deploy &lt;name&gt; --no-verify-jwt</code>.</li>
+<li><b>Secrets.</b> Set the Edge Function secrets in section 5.</li>
+<li><b>Front end.</b> Put the project URL and the <i>publishable</i> key in <code>web/config.js</code>, then run <code>npm ci && npm run build</code> and publish <code>dist/</code>. On GitHub, committing is enough: the workflow builds, tests and deploys.</li>
+<li><b>First Super Admin.</b>
+<ol><li>Open the app and register with the Request access form.</li>
+<li>Edit the email in <code>supabase/02_FIRST_SUPER_ADMIN.sql</code>. It currently holds the present owner's address; change it to the new owner's email.</li>
+<li>Run the file. That account is now Super Admin and gives every other user their role and ticks in User Management.</li></ol></li>
+<li><b>Reference data.</b> As Super Admin, import the Components Data CSV and check Hardware Database, Troubleshooting and Support forms. Seed data comes with the SQL; Walton's own price lists and catalogues are in the live data (section 6).</li>
+<li><b>Check.</b> Log in as Super Admin, Admin, R&amp;I and User. In the side menu, Storage &amp; Backup → System status must show App, Database and Edge Function all at <b>3.4.0</b>.</li></ol>
+<p class="small">The fresh-install order was run on a blank PostgreSQL 16 database on 14/12/2026, using a stand-in for the Supabase auth schema. All 62 files (and the 4 parts) completed, 63 tables were created, and the build reports 3.4.0. It was not run on a real new Supabase project.</p></section>
+
+<section id="secrets"><h2>5. Secrets and settings checklist</h2>
+<div class="scroll"><table>
+<tr><th>Name</th><th>Where</th><th>Used for</th><th>Notes</th></tr>
+<tr><td><code>supabaseUrl</code>, <code>supabasePublishableKey</code></td><td><code>web/config.js</code></td><td>Front end connection</td><td>Public values. <b>Never</b> put a secret or service_role key here; the build refuses it.</td></tr>
+<tr><td><code>SUPABASE_URL</code>, <code>SUPABASE_SECRET_KEYS</code> or <code>SUPABASE_SERVICE_ROLE_KEY</code></td><td>Edge Function env</td><td>All three functions</td><td>Supabase Cloud sets these by itself. On self-hosted, give them to the Edge Runtime.</td></tr>
+<tr><td><code>WLF_GOOGLE_CLIENT_ID</code>, <code>WLF_GOOGLE_CLIENT_SECRET</code>, <code>WLF_GOOGLE_REFRESH_TOKEN</code></td><td>Edge Function secrets</td><td>Saving Excel reports and backups to Google Drive</td><td>Optional. Without them, downloads still work but Drive saving is off. Use a Walton Google account; see <code>docs/v210/GOOGLE_DRIVE_SETUP_BN.html</code>.</td></tr>
+<tr><td><code>PUSH_SUBJECT</code></td><td>Edge Function secret</td><td>Web Push contact</td><td>For example <code>mailto:it@waltonbd.com</code>. The VAPID keys are created by <code>wlf-push</code> on first use and kept in <code>wlf_private.push_keys</code>.</td></tr>
+<tr><td>Auth settings</td><td>Supabase dashboard</td><td>Login</td><td>Site URL, redirect URLs, SMTP and rate limits. These are not in any backup, so write them down.</td></tr>
+<tr><td>Monthly schedule</td><td>In the app (Super Admin)</td><td>Drive reports</td><td>Turn it on again after a move. It stores its own random token in the database.</td></tr>
+</table></div></section>
+
+<section id="move"><h2>6. Moving the live data and users</h2>
+<p>Recommended way (Postgres tools, keeps login passwords): plan a short freeze, about 30 minutes, when nobody uses the app.</p>
+<ol><li><b>Ask the present owner</b> for the database password, or have him run the commands. Take a full backup before anything else.</li>
+<li><b>Dump.</b> Follow Supabase's guide "Backup and restore using the CLI" (supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore). With the old project's connection string in <code>$OLD</code>:
+<ul><li><code>supabase db dump --remote="$OLD" -f roles.sql --role-only</code></li>
+<li><code>supabase db dump --remote="$OLD" -f schema.sql</code></li>
+<li><code>supabase db dump --remote="$OLD" -f data.sql --use-copy --data-only -x "storage.buckets_vectors" -x "storage.vector_indexes"</code></li></ul>
+The data dump should include <code>auth.users</code> and <code>auth.identities</code>, so passwords keep working. Check the user count after the restore.</li>
+<li><b>Restore</b> into the new, empty project:<br><code>psql --single-transaction --variable ON_ERROR_STOP=1 --file roles.sql --file schema.sql --command 'SET session_replication_role = replica' --file data.sql --dbname "$NEW"</code><br>Do <b>not</b> also run the fresh-install SQL: the schema dump already contains everything. Auth settings and API keys do not move; set them again.</li>
+<li><b>Chat photos.</b> The dump copies only Storage metadata, not the files. Copy the bucket <code>support-chat</code> with the Node.js script on the same Supabase guide page, which lists, downloads and re-uploads every file with the same path.</li>
+<li><b>Edge Functions and secrets.</b> Deploy them and set the secrets (sections 4 and 5).</li>
+<li><b>Switch over.</b> Change <code>web/config.js</code> and deploy. Users open the app and log in again. Push notifications must be turned on again on each phone.</li>
+<li><b>Check.</b> Compare row counts of the main tables between old and new projects. Log in with each role and open a few old requests, QMS records and chat photos.</li></ol>
+<div class="note"><b>Simpler alternative:</b> use the in-package <b>backup-kit</b> (<code>00_START_HERE_BN.html</code>, section 5). It works from the SQL Editor alone. The owner has used it for weekly backups.
+<ul><li>It does not copy Storage files. Its guide says the app uses no Storage; that note is older than the v2.9.6 chat photos.</li>
+<li>Loading <code>auth</code> rows through the SQL Editor may be refused on a hosted project. Prefer the CLI method for the final move.</li></ul></div></section>
+
+<section id="self"><h2>7. Changes needed only for self-hosted Supabase</h2>
+<p>These checks were written for Supabase Cloud. For a Walton domain, change them to accept the Walton address and the self-hosted anon key (a JWT):</p>
+<div class="scroll"><table>
+<tr><th>File</th><th>Line</th><th>Today</th><th>Change to</th></tr>
+<tr><td><code>web/transport.js</code></td><td><code>function configured()</code></td><td>URL must match <code>https://*.supabase.co</code>; key must start with <code>sb_publishable_</code></td><td>Accept the Walton HTTPS URL; accept an anon JWT key (but still refuse a service_role key)</td></tr>
+<tr><td><code>scripts/check-config.mjs</code></td><td>line 2</td><td>Same rule, used by the CI build</td><td>Same change</td></tr>
+<tr><td>SQL, monthly schedule</td><td><code>'Schedule address rejected'</code> in <code>UPDATE_V297.sql</code> (latest version of the rule)</td><td>Edge Function URL must be <code>https://*.supabase.co/functions/v1/wlf-maintenance</code></td><td>A new small UPDATE file that wraps the function and allows the Walton URL</td></tr>
+<tr><td><code>web/index.html</code> CSP</td><td><code>connect-src 'self' https: wss:</code></td><td>Any HTTPS/WSS</td><td>No change if the server has HTTPS; plain HTTP will not work</td></tr>
+</table></div>
+<p class="small">The owner's developer can make these four changes as one tested update on request.</p></section>
+
+<section id="ops"><h2>8. Operating it</h2>
+<ul><li><b>Updates.</b> Each release gives SQL files to run in order (listed in <code>SQL_RUN_ORDER.txt</code>), the Edge Function code and changed GitHub files. Every SQL file stops by itself if an earlier one is missing, and can be run twice safely.</li>
+<li><b>Before each update:</b> take a backup (backup-kit, or <code>supabase db dump</code>).</li>
+<li><b>Tests.</b> GitHub Actions runs the config check, the build, about 350 unit and SQL tests, and the full browser test before each deploy. A red run blocks the deploy; its last block, FAILURE SUMMARY, names the cause.</li>
+<li><b>Monitoring.</b> In the app, Storage &amp; Backup has two tools:
+<ul><li>System status shows the three version numbers.</li>
+<li>Error log shows browser and server errors.</li></ul></li>
+<li><b>Size today:</b> about 61–69 users. The Supabase free plan is enough for that, but it pauses after a week of no use and keeps no daily backup. For production at Walton, the Pro plan or self-hosting is advised.</li></ul></section>
+
+<section id="limits"><h2>9. What was not verified</h2>
+<div class="danger"><ul><li>The fresh install and the data move were not run on a real new Supabase project or on self-hosted Supabase. They ran only on local PostgreSQL 16 with a stand-in auth schema.</li>
+<li>Restoring <code>auth.users</code> depends on Supabase permissions on the target.</li>
+<li>The Storage copy script is Supabase's own, from their guide, and is not in this package.</li></ul></div></section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer></main></body></html>

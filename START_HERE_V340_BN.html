@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>WLF v3.4.0 Update Guide</title>
+<style>
+:root{--bg:#eef3f6;--card:#fff;--ink:#182f3b;--muted:#4c6573;--line:#d8e3e9;--head:#153e4c;--link:#087789;--code:#edf2f5;--okbg:#eaf6ef;--ok:#2a8158;--warnbg:#fff4d9;--warn:#d89523;--badbg:#fdecea;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1a20;--card:#17252d;--ink:#e3edf2;--muted:#9fb3bd;--line:#2b3d47;--head:#0d2b36;--link:#6fd0dc;--code:#0f1a20;--okbg:#14301f;--ok:#7fd49a;--warnbg:#3a2b0c;--warn:#ffd27a;--badbg:#3a1714;--bad:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 'Nirmala UI','Noto Sans Bengali',system-ui,sans-serif}
+main{max-width:920px;margin:24px auto;padding:0 16px}
+header{padding:26px 28px;background:var(--head);color:#fff;border-radius:14px}
+header h1{font-size:28px;line-height:1.35;margin:6px 0}
+header p{margin:6px 0}
+section{background:var(--card);padding:22px 26px;margin:16px 0;border:1px solid var(--line);border-radius:12px}
+h2{font-size:22px;line-height:1.5;margin:0 0 10px}
+h3{font-size:18px;margin:16px 0 6px}
+li{margin:8px 0}
+a{color:var(--link)}
+code{font:14px/1.7 Consolas,monospace;background:var(--code);padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15.5px}
+td,th{text-align:left;vertical-align:top;padding:9px;border-bottom:1px solid var(--line)}
+td{overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+.note{padding:12px 16px;background:var(--okbg);border-left:4px solid var(--ok);border-radius:6px;margin:10px 0}
+.attention{padding:12px 16px;background:var(--warnbg);border-left:4px solid var(--warn);border-radius:6px;margin:10px 0}
+.danger{padding:12px 16px;background:var(--badbg);border-left:4px solid var(--bad);border-radius:6px;margin:10px 0}
+.small{font-size:14px;color:var(--muted)}
+nav{display:flex;flex-wrap:wrap;gap:6px 14px}
+nav a{white-space:nowrap}
+footer{text-align:center;color:var(--muted);font-size:14px;margin:24px 0}
+</style>
+</head>
+<body><main>
+<header><p class="small" style="color:#cfe3ea">WLF Electrical Solution · ভার্সন 3.3.0 → 3.4.0 · ১৪ ডিসেম্বর ২০২৬</p>
+<h1>লগইন পেজ, সেকশন অনুযায়ী ইউজার, পুরোনো ফাইল পরিষ্কার</h1>
+<p>3.3.0 চালু আছে ধরে এই নির্দেশিকা। একটা ছোট SQL, Edge Function একবার Deploy, আর GitHub-এ একবার আপলোড। পুরোনো নির্দেশিকা ফাইলগুলো GitHub নিজেই মুছে দেবে।</p></header>
+<nav class="small"><a href="#what">কী আছে</a><a href="#steps">ধাপে ধাপে</a><a href="#clean">পুরোনো ফাইল মোছা</a><a href="#check">যাচাই</a><a href="#verified">যাচাই হয়েছে / হয়নি</a><a href="#full">পুরো সোর্স ও স্থানান্তর</a></nav>
+<section id="what"><h2>কী আছে (3.4.0)</h2>
+<h3>১. লগইন পেজ</h3>
+<ul><li>বাম দিকে এখন ১৫টা মডিউল, তিন কলামে: নতুন Lift History, Problem Analysis, Documents Links, Repair and Waste, Admin Panel, Announcements; আর Damage Demand ও Supplier Claim আলাদা।</li>
+<li>ফিচারের ৮টা লাইন: Walton Standard সোলার, NICE900/G220 ডোর ইনভার্টার, চ্যাট-ছবি-অটো চেক, Repair/Waste/ওয়ারেন্টি, Lift History ও Problem Analysis, QMS ড্রাফট, পুশ ও অটো ব্যাকআপ। "new" ট্যাগ নেই।</li>
+<li>লগইন বক্স আগের মতো। ফোনে চিপ দুই কলামে।</li></ul>
+<h3>২. User Management (শুধু Super Admin)</h3>
+<ul><li>উপরে <b>Users by section</b>: ১৩টা সেকশনের প্রতিটার কার্ডে অনুমোদিত ইউজারের সংখ্যা, সাথে All sections আর Pending।</li>
+<li>কার্ডে ক্লিক করলে বাম দিকে ওই সেকশনের ইউজার; নামে ক্লিক করলে ডান দিকে তার সব অ্যাক্সেস, মেনু অনুযায়ী গ্রুপ করে।</li>
+<li><b>Remove</b> চাপলে লাইন কাটা দেখায় (Undo আছে)। <b>+ Add access</b>-এ লিখে খুঁজে টিক দিলে উপরে সবুজ "+" দিয়ে বসে।</li>
+<li><b>Save changes</b> চাপলে তবেই সার্ভারে যায়, আগের মতোই সার্ভার যাচাই করে আর Change history-তে লেখা থাকে। ওই সময়ে অন্য কেউ একই ইউজার বদলালে সেভ হয় না, বার্তা দেখায়।</li>
+<li><b>Open full edit</b> চাপলে নিচের পুরোনো পুরো এডিটর খোলে (রোল, সেকশন, নাম বদলাতে)। Super Admin-এর অ্যাক্সেস এখানে বদলানো যায় না।</li>
+<li>নিচের সার্চ, স্ট্যাটাস ফিল্টার, Online now, Duplicate ID সব আগের মতো।</li></ul>
+<h3>৩. GitHub পরিষ্কার</h3>
+<ul><li>পুরোনো সব START_HERE ফাইল (আপনার রিপোজিটরিতে ৫০টার বেশি) আর ৬টা পুরোনো চেক/নির্দেশিকা ফাইল মুছে যাবে; থাকবে শুধু <code>START_HERE_V340_BN.html</code>।</li>
+<li><code>README.md</code> নতুন করে লেখা; পুরোনো পরিবর্তনের ইতিহাস গেল <code>docs/CHANGELOG.md</code>-এ। <code>SQL_RUN_ORDER.txt</code> গুছানো: শূন্য থেকে বসানোর ৬২টা ফাইলের তালিকা আর প্রতিটা আপডেটের ক্রম।</li>
+<li>নতুন ফোল্ডার <code>handover/</code>: শূন্য থেকে বসানোর SQL (৪ ভাগে), স্ক্রিপ্ট, IT-র নির্দেশিকা আর বাংলা স্থানান্তর নির্দেশিকা।</li>
+<li>backup-kit-এর নির্দেশিকায় চ্যাটের ছবি নিয়ে পুরোনো ভুল লাইন ঠিক করা হয়েছে।</li></ul></section>
+<section id="steps"><h2>ধাপে ধাপে</h2>
+<h3>ধাপ ১: Supabase SQL</h3>
+<ol><li>Supabase → <b>SQL Editor</b> → <b>New query</b>।</li>
+<li><code>WLF-Supabase-v3.4.0.zip</code>-এর <code>UPDATE_V340.sql</code> পেস্ট করে <b>Run</b>। শেষ সারি: <code>v340_ready</code> = true। (এটা শুধু ভার্সন নম্বর বদলায়, কোনো টেবিল বদলায় না।)</li></ol>
+<h3>ধাপ ২: Edge Function (wlf-maintenance)</h3>
+<ol><li>Supabase → <b>Edge Functions</b> → <b>wlf-maintenance</b> → <b>Code</b>।</li>
+<li>প্যাকেজের <code>edge-function/wlf-maintenance/index.ts</code>-এর পুরো কোড পেস্ট → <b>Deploy</b>। Verify JWT Off রাখুন।</li></ol>
+<h3>ধাপ ৩: GitHub</h3>
+<ol><li>রিপোজিটরি → <b>Add file</b> → <b>Upload files</b>।</li>
+<li><code>WLF-GitHub-v3.4.0-UPLOAD.zip</code> খুলে ভেতরের <b>সব</b> ফোল্ডার ও ফাইল ড্র্যাগ করুন, <code>.github</code> ফোল্ডারসহ। Windows-এ <code>.github</code> না দেখলে File Explorer → View → Show → Hidden items চালু করুন।</li>
+<li><b>Commit changes</b>। দুটো কাজ চলবে: Deploy (সবুজ হওয়া পর্যন্ত অপেক্ষা করুন) আর পুরোনো ফাইল মোছা (নিচে)।</li></ol></section>
+<section id="clean"><h2>পুরোনো ফাইল মোছা (নিজে থেকে)</h2>
+<ul><li>আপলোডে একটা এককালীন কাজ আছে: <code>.github/workflows/cleanup-old-files.yml</code>। Commit-এর পর Actions-এ "One-time cleanup of old instruction files" নিজে চলে, পুরোনো ফাইল মুছে দেয়, তারপর নিজেকেও মুছে ফেলে।</li>
+<li>অ্যাপ, SQL ফাইল, <code>docs/</code> আর <code>handover/</code>-এ হাত দেয় না।</li>
+<li>লাল হয়ে "Push was refused" এলে: রিপোজিটরি → <b>Settings</b> → <b>Actions</b> → <b>General</b> → নিচে <b>Workflow permissions</b> → <b>Read and write permissions</b> → <b>Save</b>। তারপর <b>Actions</b> → বাঁ দিকে "One-time cleanup…" → <b>Run workflow</b>।</li>
+<li>শেষে রিপোজিটরির মূল পাতায় শুধু একটা START_HERE ফাইল (V340) থাকবে।</li></ul></section>
+<section id="check"><h2>যাচাই</h2>
+<ol><li>লগআউট করে লগইন পেজ দেখুন: ১৫টা মডিউল আর ৮টা লাইন।</li>
+<li>অ্যাপ রিফ্রেশ করে Storage &amp; Backup → System status: তিনটাই <b>3.4.0</b>।</li>
+<li>User Management → একটা সেকশন কার্ড → একজন টেস্ট ইউজার → একটা অ্যাক্সেস Remove আর একটা Add → Save changes। নিচের পুরো এডিটরেও একই টিক দেখাবে। শেষে আগের অবস্থায় ফিরিয়ে দিন।</li></ol></section>
+<section id="verified"><h2>যা যাচাই হয়েছে, যা হয়নি</h2>
+<div class="note"><b>যাচাই হয়েছে:</b><ul><li>৩৫১টি ইউনিট টেস্ট সব পাস; নতুন টেস্টে সেভ, Change history, পুরোনো revision আটকানো, সেকশনের গোনা আর লগইন পেজের লেখা দেখা হয়েছে।</li>
+<li>পুরো ব্রাউজার টেস্ট (Playwright) পাস: লগইন পেজ ডেস্কটপ ও ফোনে, সেকশন কার্ডের সংখ্যা ডেটাবেসের সাথে মেলে, Remove, Undo, Add, Save, পুরো এডিটরে টিক, ফোনে ডার্ক মোড। স্ক্রিনশট দেখা হয়েছে।</li>
+<li>পুরোনো ফাইল মোছার কাজটা একটা পরীক্ষামূলক git রিপোজিটরিতে চালিয়ে দেখা হয়েছে।</li>
+<li>শূন্য থেকে বসানোর ৪ ভাগের SQL খালি PostgreSQL 16-এ চালিয়ে দেখা হয়েছে: শেষে 3.4.0।</li></ul></div>
+<div class="danger"><b>জেনে রাখুন:</b><ul><li>আসল Supabase আর GitHub Actions-এ চালানো হয়নি। পুরোনো ফাইল মোছার কাজ আপনার রিপোজিটরির Actions অনুমতির ওপর নির্ভর করে (উপরে সমাধান আছে)।</li></ul></div></section>
+<section id="full"><h2>পুরো সোর্স কোড ও অন্য অ্যাকাউন্টে স্থানান্তর</h2>
+<p><code>WLF-Full-Source-v3.4.0.zip</code>-এ GitHub-এর পুরো কোড, Supabase-এর সব কিছু (Edge Function, শূন্য থেকে বসানোর SQL, backup-kit) আর <code>SOFTWARE_MOVE_GUIDE_BN.html</code> আছে। নতুন Supabase ও GitHub অ্যাকাউন্টে সরানোর ধাপ ওই নির্দেশিকায়।</p></section>
+<footer>Design &amp; Developed by Md. Saiful Islam</footer></main></body></html>

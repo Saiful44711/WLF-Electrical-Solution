@@ -113,6 +113,8 @@ loadUsers=async function(){if(!superUser())return;var run=fetchEpoch,who=SESSION
      return '<li><div class="access-history-when">'+h(dt(x.at))+' · by '+h(x.by||'—')+'</div><ul>'+parts.join('')+'</ul></li>';}).join('')+'</ol>':'<p class="note">No changes recorded yet. Changes are recorded from v2.5.0.</p>');
    }catch(err){hist.innerHTML='<p class="msg error">'+h(error(err))+'</p>';}finally{btn.disabled=false;}};});
  markDuplicates();
+ /* v3.4.0: users by section and quick access panel */
+ if(window.WlfUserSections)WlfUserSections.mount(root,d,{save:function(p){return liveCall('saveAppUserAccess',[T(),p]);},reload:function(){return loadUsers();}});
  syncSaved=function(box,updated){var u=d.users.find(function(x){return x.email===box.dataset.accessUser;});if(u){Object.assign(u,{empId:updated.empId!=null?updated.empId:box.querySelector('.access-empid').value.trim(),name:updated.name,label:updated.label,section:updated.section,role:updated.role,status:updated.status,permissions:updated.permissions||u.permissions,accessRevision:updated.accessRevision});}markDuplicates();var hist=box.querySelector('.access-history');if(hist)hist.hidden=true;};
  root.querySelectorAll('.access-reset').forEach(function(b){b.onclick=async function(){try{var x=await liveCall('resetAppUserPassword',[T(),b.closest('[data-access-user]').dataset.accessUser]);setStatus('accessStatus',x.email+' temporary password: '+x.tempPassword);}catch(err){setStatus('accessStatus',error(err));}};});
  }catch(err){showMsg(error(err),'error');}};

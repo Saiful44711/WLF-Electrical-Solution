@@ -108,5 +108,5 @@ test('v3.1.0 front end', () => {
   assert.match(readFileSync('web/index.html', 'utf8'), /solar-standard\.js/);
   assert.match(readFileSync('scripts/build-pwa.mjs', 'utf8'), /'solar-standard\.js'/);
   assert.match(readFileSync('web/hardware.js', 'utf8'), /Saved ✓ \(hidden\)/);
-  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.[1-3]\.[01]'/);
+  assert.match(readFileSync('supabase/functions/wlf-maintenance/index.ts', 'utf8'), /EDGE_VERSION='3\.[1-4]\.[01]'/);
 });

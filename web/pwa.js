@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded',function(){
  el('installWlf').onclick=async()=>{if(!installEvent)return;await installEvent.prompt();installEvent=null;el('installWlf').hidden=true;};
  var start=startApp;startApp=function(s){start(s);subscribe();};
  setInterval(()=>{if(SESSION&&!navigator.onLine&&SESSION.offlineUntil<=Date.now())forceLogout('Offline access expired. Reconnect and log in.');},15000);
- if(!configured())el('authMsg').innerHTML='<div class="msg info">Setup required: configure Supabase URL and publishable key. Read START_HERE_BN.html in your package.</div>';
+ if(!configured())el('authMsg').innerHTML='<div class="msg info">Setup required: configure Supabase URL and publishable key. See README.md in the repository.</div>';
  if ('serviceWorker' in navigator) {
   const serviceWorkers = navigator.serviceWorker;
   serviceWorkers.register('./sw.js').then(registration => {
