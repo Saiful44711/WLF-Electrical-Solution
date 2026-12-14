@@ -2985,6 +2985,15 @@ fs.mkdirSync('test-results/v268',{recursive:true});
  await page.locator('#usAddSearch').fill('');const back=page.locator(`#usBlock [data-us-add="${removedKey}"]`);await back.click();await page.locator('#usSave').click();
  await page.waitForFunction(()=>/Saved: 1 added, 1 removed/.test((document.getElementById('usMsg')||{}).textContent||''),null,{timeout:20000});
  assert.deepEqual([...(await h.db.query('select permissions from public.wlf_profiles where email=$1',[rniEmail])).rows[0].permissions].sort(),[...before].sort(),'restored');
+ // v3.4.0 fix: Close button, discard question, and a fresh start after leaving the menu
+ await page.locator('#usClose').click();await page.locator('#usBlock .us-empty').waitFor();
+ await page.locator(`#usBlock [data-us-user="${rniEmail}"]`).click();await page.locator('#usBlock [data-us-remove]').first().click();
+ page.once('dialog',dl=>dl.dismiss());await page.locator('#usClose').click();await page.locator('#usBlock .us-acc.removed').waitFor();
+ page.once('dialog',dl=>dl.accept());await page.keyboard.press('Escape');await page.locator('#usBlock .us-empty').waitFor();
+ await page.locator('#usBlock [data-us-section="R&I Electrical"]').click();await page.locator(`#usBlock [data-us-user="${rniEmail}"]`).click();await page.locator('#usBlock .us-panel h4').waitFor();
+ await tab('calculation');await tab('users');await page.locator('#usBlock .us-card.on').waitFor({timeout:20000});
+ assert.match(await page.locator('#usBlock .us-card.on').innerText(),/All sections/,'back to All sections');
+ assert.equal(await page.locator('#usBlock .us-empty').count(),1,'no user selected after coming back');
  await page.locator('#usBlock').scrollIntoViewIfNeeded();
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>{setAppearance('dark');if(typeof closeSidebar==='function')closeSidebar();});await page.waitForTimeout(400);
  await page.locator('#usBlock').scrollIntoViewIfNeeded();await shot('05-users-phone-dark');

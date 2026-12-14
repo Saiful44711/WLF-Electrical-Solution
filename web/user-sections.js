@@ -6,7 +6,7 @@
 (function () {
   'use strict';
   const h = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[c]));
-  const state = {section: 'R&I Electrical', email: '', q: '', addQ: '', removed: new Set(), added: new Set(), busy: false, msg: '', msgError: false};
+  const state = {section: 'All sections', email: '', q: '', addQ: '', removed: new Set(), added: new Set(), busy: false, msg: '', msgError: false};
   let ctx = null;
 
   const sectionList = () => { const l = (window.LiftCore && window.LiftCore.sections) || window.SECTIONS; return Array.isArray(l) ? l.slice() : []; };
@@ -44,6 +44,36 @@
     return [...out.entries()].sort((a, b) => a[0].localeCompare(b[0]));
   }
   function resetEdits() { state.removed = new Set(); state.added = new Set(); state.addQ = ''; }
+  const pending = () => state.added.size + state.removed.size > 0;
+  /* v3.4.0 fix: ask before unsaved changes are dropped */
+  function okToLeave() { return !pending() || window.confirm('Discard the unsaved changes?'); }
+  function closePanel() { if (!okToLeave()) return; state.email = ''; resetEdits(); state.msg = ''; state.msgError = false; render(); }
+  /* v3.4.0 fix: leaving User Management starts it fresh next time (All sections, no user, top of the page) */
+  function resetAll() { state.section = 'All sections'; state.email = ''; state.q = ''; resetEdits(); state.msg = ''; state.msgError = false; state.busy = false; }
+  function scrollTop(el) {
+    for (let n = el; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (/(auto|scroll)/.test(cs.overflowY) && n.scrollHeight > n.clientHeight) n.scrollTop = 0; }
+    if (document.scrollingElement) document.scrollingElement.scrollTop = 0;
+  }
+  let watched = null;
+  function watchTab(root) {
+    const tab = root.closest('#tab-users') || document.getElementById('tab-users');
+    if (!tab || watched === tab) return;
+    watched = tab;
+    let wasHidden = tab.classList.contains('hidden');
+    new MutationObserver(() => {
+      const hidden = tab.classList.contains('hidden');
+      if (hidden && !wasHidden) { resetAll(); if (ctx) render(); }
+      if (!hidden && wasHidden) scrollTop(tab);
+      wasHidden = hidden;
+    }).observe(tab, {attributes: true, attributeFilter: ['class']});
+  }
+  if (typeof document !== 'undefined') document.addEventListener('keydown', e => {
+    if (e.key !== 'Escape' || !state.email || !ctx || !ctx.root.isConnected) return;
+    const tab = document.getElementById('tab-users');
+    if (tab && tab.classList.contains('hidden')) return;
+    if (document.querySelector('dialog[open]')) return;
+    closePanel();
+  });
 
   function render() {
     if (!ctx || !ctx.root.isConnected) return;
@@ -72,7 +102,7 @@
   function panel(u) {
     const {d, root} = ctx, cat = d.catalog || [];
     const head = `<div class="us-ph"><div><h4>${h(u.name)}${u.empId ? ' (' + h(u.empId) + ')' : ''}</h4><p class="note">${h(u.email)} · ${h(u.role || '')} · ${h(u.section || 'No section')} · ${h(u.status)}</p></div>
-      <button type="button" class="btn ghost" id="usFull">Open full edit</button></div>`;
+      <div class="us-ph-actions"><button type="button" class="btn ghost" id="usFull">Open full edit</button><button type="button" class="btn ghost us-close" id="usClose" aria-label="Close this user">× Close</button></div></div>`;
     if (isSuper(u)) return head + '<p class="note">Super Admin has every access. Change the role in the full editor if needed.</p>';
     const have = (u.permissions || []).slice();
     const shown = [...have, ...state.added];
@@ -96,8 +126,8 @@
 
   function bind() {
     const {root} = ctx, el = root.querySelector('#usBlock');
-    el.querySelectorAll('[data-us-section]').forEach(b => { b.onclick = () => { state.section = b.dataset.usSection; state.q = ''; render(); }; });
-    el.querySelectorAll('[data-us-user]').forEach(b => { b.onclick = () => { if (state.email !== b.dataset.usUser) { state.email = b.dataset.usUser; resetEdits(); state.msg = ''; } render(); }; });
+    el.querySelectorAll('[data-us-section]').forEach(b => { b.onclick = () => { if (state.section === b.dataset.usSection) return; if (!okToLeave()) return; state.section = b.dataset.usSection; state.q = ''; state.email = ''; resetEdits(); state.msg = ''; render(); }; });
+    el.querySelectorAll('[data-us-user]').forEach(b => { b.onclick = () => { if (state.email !== b.dataset.usUser) { if (!okToLeave()) return; state.email = b.dataset.usUser; resetEdits(); state.msg = ''; state.msgError = false; } render(); }; });
     const s = el.querySelector('#usSearch');
     if (s) s.oninput = () => { state.q = s.value; const pos = s.selectionStart; render(); const n = root.querySelector('#usSearch'); n.focus(); n.setSelectionRange(pos, pos); };
     const a = el.querySelector('#usAddSearch');
@@ -107,6 +137,8 @@
     el.querySelectorAll('[data-us-add]').forEach(c => { c.onchange = () => { if (c.checked) state.added.add(c.dataset.usAdd); state.msg = ''; render(); }; });
     const cancel = el.querySelector('#usCancel');
     if (cancel) cancel.onclick = () => { resetEdits(); state.msg = ''; render(); };
+    const close = el.querySelector('#usClose');
+    if (close) close.onclick = closePanel;
     const full = el.querySelector('#usFull');
     if (full) full.onclick = () => {
       const box = [...root.querySelectorAll('[data-access-user]')].find(x => x.dataset.accessUser === state.email);
@@ -145,6 +177,7 @@
   function mount(root, d, api) {
     if (!root || !d || !Array.isArray(d.users)) return;
     ctx = {root, d, save: api.save, reload: api.reload};
+    watchTab(root);
     let el = root.querySelector('#usBlock');
     if (!el) { el = document.createElement('section'); el.id = 'usBlock'; el.className = 'card us-block'; root.prepend(el); }
     const keepMsg = state.msg && !state.msgError ? state.msg : '';

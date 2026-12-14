@@ -45,3 +45,6 @@ html[data-theme=dark] .us-acc.added{color:#86efac;background:rgba(22,163,74,.18)
 html[data-theme=dark] .us-card.warn b{color:#fbbf24}
 @media(max-width:860px){.us-split{grid-template-columns:minmax(0,1fr)}.us-rows{max-height:300px}}
 @media(max-width:420px){.us-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* v3.4.0 fix: close button */
+.us-ph-actions{display:flex;gap:8px;flex-wrap:wrap}
+.us-ph-actions .btn{padding:6px 12px;min-height:34px;font-size:13px}
